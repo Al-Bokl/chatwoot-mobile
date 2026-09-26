@@ -66,6 +66,37 @@ export const repairPersistedWebSocketUrl = (state: any) => {
 };
 
 /**
+ * STG/PRD modes: when EXPO_PUBLIC_CHATWOOT_BASE_URL is set (.env.stg / .env.prd),
+ * the mode's backend always wins over whatever a previous session persisted —
+ * otherwise a reinstall on a device used against another installation would keep
+ * silently talking to the old one. Auth headers from the previous backend become
+ * stale and the normal 401 handling logs that session out.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const applyEnvBackendUrl = (state: any) => {
+  const envUrl = process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL;
+  if (!envUrl || !state?.settings) {
+    return state;
+  }
+
+  const host = envUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const installationUrl = `${URL_TYPE}${host}/`;
+  if (state.settings.installationUrl === installationUrl) {
+    return state;
+  }
+
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      installationUrl,
+      baseUrl: host,
+      webSocketUrl: buildWebSocketUrl(host),
+    },
+  };
+};
+
+/**
  * Takes an absolute URL. Whitespace is rejected on its own, since the URL
  * constructor accepts more than the platform's networking stack does.
  */
