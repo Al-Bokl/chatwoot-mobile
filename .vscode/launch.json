@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "STG",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm android:stg",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "Waiting on (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome"
+      },
+      "icon": "beaker"
+    },
+    {
+      "name": "PRD",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm android:prd",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "Waiting on (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome"
+      },
+      "icon": "rocket"
+    }
+  ]
+}

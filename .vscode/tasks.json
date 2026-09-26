@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Metro: STG only",
+      "type": "shell",
+      "command": "pnpm start:stg",
+      "isBackground": true,
+      "problemMatcher": [],
+      "detail": "Start Metro with stg-chat.albokl.com (app already installed on device)"
+    },
+    {
+      "label": "Metro: PRD only",
+      "type": "shell",
+      "command": "pnpm start:prd",
+      "isBackground": true,
+      "problemMatcher": [],
+      "detail": "Start Metro with chat.albokl.com (app already installed on device)"
+    },
+    {
+      "label": "Android: list devices",
+      "type": "shell",
+      "command": "adb devices -l",
+      "problemMatcher": []
+    },
+    {
+      "label": "Checks: lint + typecheck + tests",
+      "type": "shell",
+      "command": "pnpm lint && npx tsc --noEmit && pnpm test",
+      "problemMatcher": []
+    }
+  ]
+}

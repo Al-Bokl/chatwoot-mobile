@@ -28,9 +28,17 @@ const ConfigURLScreen = () => {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<{ url: string }>({
     defaultValues: {
-      url: baseUrl ? baseUrl : appName === 'Chatwoot' ? 'app.chatwoot.com' : '',
+      // STG/PRD mode: EXPO_PUBLIC_CHATWOOT_BASE_URL (from .env.stg / .env.prd)
+      // pre-selects the backend; the field stays editable for other installations.
+      url: process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL
+        ? process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL.replace(/^https?:\/\//, '')
+        : baseUrl
+          ? baseUrl
+          : appName === 'Chatwoot'
+            ? 'app.chatwoot.com'
+            : '',
     },
   });
 

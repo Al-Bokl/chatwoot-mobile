@@ -53,26 +53,43 @@ The app reads these at runtime/build time (see `.env.example`):
 won't function, everything else does). `google-services.json` is gitignored —
 never commit real Firebase credentials.
 
-## Run
+## Run (STG / PRD modes)
+
+Two development modes exist, selected purely by which env file Metro loads
+(the app code is always local — nothing is deployed):
+
+| Mode | Backend | Run command | VS Code |
+|---|---|---|---|
+| **STG** | `https://stg-chat.albokl.com` | `pnpm android:stg` | Run & Debug → **STG** |
+| **PRD** | `https://chat.albokl.com` | `pnpm android:prd` | Run & Debug → **PRD** |
+
+`android:*` builds/installs on the connected device and starts Metro with the
+matching `.env.stg` / `.env.prd`. If the debug app is already installed,
+`pnpm start:stg` / `pnpm start:prd` (Terminal → Run Task → "Metro: …") is enough.
+
+- The login screen pre-fills the backend from the mode's env file (still editable
+  for arbitrary installations), and Metro prints `[Chatwoot] Mode: STG|PRD — backend: …`.
+- Physical device: enable USB debugging; Expo CLI wires `adb reverse` automatically.
+  With Metro-only mode, run `adb reverse tcp:8081 tcp:8081` once after plugging in.
+- Never commit `.env` (personal); `.env.stg` / `.env.prd` hold only URLs and are committed.
+
+## Git workflow
+
+```text
+SWE-Abdullah  →  beta  →  main
+ development     STG      PRD
+```
+
+`origin` = `https://github.com/Al-Bokl/chatwoot-mobile.git`,
+`upstream` = `chatwoot/chatwoot-mobile-app` (kept for future merges).
+
+## Legacy / plain commands
 
 ```bash
-pnpm android              # build + install + launch on a connected device/emulator
-pnpm start                # Metro dev server (dev client)
+pnpm start                # Metro with whatever .env contains (personal file)
+pnpm android              # expo run:android without a mode env
 pnpm ios                  # macOS only
 ```
-
-Emulator (Linux, headless):
-
-```bash
-avdmanager create avd -n test -k "system-images;android-36;google_apis;x86_64" -d pixel_5
-$ANDROID_HOME/emulator/emulator -avd test -no-window -gpu swiftshader_indirect -no-audio
-adb devices               # wait for `device` state, then: pnpm android
-```
-
-> **Fedora/SELinux note:** if the emulator segfaults during boot, SELinux is the
-> likely cause. Verify with `sudo setenforce 0` (test only) — if the emulator then
-> boots, add a proper SELinux policy module instead of leaving permissive.
-> A physical device over USB (`pnpm android`) needs no emulator at all.
 
 ## Checks
 

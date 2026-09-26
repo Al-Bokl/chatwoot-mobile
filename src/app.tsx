@@ -8,6 +8,15 @@ import { AppErrorBoundary } from '@/components-next/error-boundary';
 
 import i18n from '@/i18n';
 
+// STG/PRD mode indicator — printed by Metro and visible via `adb logcat` so the
+// active backend is never ambiguous during development.
+if (__DEV__) {
+  const backend = process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL;
+  console.log(
+    `[Chatwoot] Mode: ${backend?.includes('stg-') ? 'STG' : backend?.includes('chat.albokl.com') ? 'PRD' : 'manual'} — backend: ${backend || 'not set (enter URL manually)'}`,
+  );
+}
+
 const Chatwoot = () => {
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', handleBackButtonClick);
