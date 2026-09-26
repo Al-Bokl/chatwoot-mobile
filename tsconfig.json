@@ -3,12 +3,13 @@
   "compilerOptions": {
     "strict": true,
     "baseUrl": ".",
+    "moduleSuffixes": [".ios", ".android", ""],
     "paths": {
       "@/*": [
         "src/*"
       ],
-      "*": ["src/*"],
-    },
+      "*": ["src/*"]
+    }
   },
   "include": [
     "**/*.ts",

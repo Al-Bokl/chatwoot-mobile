@@ -97,7 +97,7 @@ export const UserAvatar: React.FC<Partial<UserAvatarProps>> = props => {
       ]}
       {...boxProps}>
       {imageAvailable && src ? (
-        <AvatarImage src={src} handleFallback={loadFallback} />
+        <AvatarImage src={src as ImageSourcePropType} handleFallback={loadFallback} />
       ) : name ? (
         <Text
           style={[

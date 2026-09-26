@@ -142,11 +142,11 @@ export const getLastEmailInSelectedChat = createDraftSafeSelector(
   ],
   conversation => {
     if (!conversation) {
-      return [];
+      return null;
     }
     const lastEmail = [...conversation.messages].reverse().find(message => {
       const { contentAttributes = {}, messageType } = message;
-      const { email = {} } = contentAttributes || {};
+      const { email = {} } = (contentAttributes || {}) as { email?: { from?: string } };
       const isIncomingOrOutgoing =
         messageType === MESSAGE_TYPES.OUTGOING || messageType === MESSAGE_TYPES.INCOMING;
       if (email.from && isIncomingOrOutgoing) {

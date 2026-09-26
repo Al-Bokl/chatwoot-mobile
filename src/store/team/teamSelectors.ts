@@ -1,4 +1,5 @@
 import type { RootState } from '@/store';
+import type { Team } from '@/types/Team';
 import { teamAdapter } from './teamSlice';
 import { createSelector } from '@reduxjs/toolkit';
 
@@ -11,9 +12,9 @@ export const { selectAll: selectAllTeams } = teamAdapter.getSelectors<RootState>
 export const filterTeams = createSelector(
   [selectAllTeams, (state: RootState, searchTerm: string) => searchTerm],
   (teams, searchTerm) => {
-    const teamsList = [
+    const teamsList: Team[] = [
       {
-        id: '0',
+        id: 0,
         name: 'None',
         description: null,
         allowAutoAssign: false,

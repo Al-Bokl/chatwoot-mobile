@@ -27,7 +27,15 @@ const ContextMenuTrigger = ContextMenu.create<React.ComponentProps<typeof Contex
     </ContextMenu.Trigger>
   ),
   'Trigger',
-);
+) as unknown as React.FC<PropsWithChildren>;
+
+// zeego's Item re-exports radix-web props; narrow to the native surface used here.
+type ContextMenuItemProps = {
+  key?: string;
+  onSelect: () => void;
+  destructive?: boolean;
+  children: React.ReactNode;
+};
 
 const ContextMenuItem = ContextMenu.create<React.ComponentProps<typeof ContextMenu.Item>>(
   props => (
@@ -38,7 +46,7 @@ const ContextMenuItem = ContextMenu.create<React.ComponentProps<typeof ContextMe
     </ContextMenu.Item>
   ),
   'Item',
-);
+) as unknown as React.FC<ContextMenuItemProps>;
 
 // Mounted only while the menu is open so idle rows don't build a bottom sheet.
 const MessageActionsSheet = ({

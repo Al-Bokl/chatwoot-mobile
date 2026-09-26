@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { Icon } from '@/components-next/common';
 import { tailwind } from '@/theme';
+import type { Channel } from '@/types/common/Channel';
 import type { Conversation } from '@/types/Conversation';
 import { HighlightedText } from '../shared/HighlightedText';
 import { useScaleAnimation } from '@/utils';
@@ -76,7 +77,10 @@ export const SearchResultConversationItem = ({
                       style={tailwind.style(
                         'h-4 w-4 rounded-full bg-gray-100 items-center justify-center',
                       )}>
-                      <Icon icon={getChannelIcon(channelType, medium, additionalType)} size={10} />
+                      <Icon
+                        icon={getChannelIcon(channelType as Channel, medium, additionalType)}
+                        size={10}
+                      />
                     </Animated.View>
                   )}
                   <Animated.Text

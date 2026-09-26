@@ -22,7 +22,15 @@ const DropdownMenuTrigger = DropdownMenu.create<React.ComponentProps<typeof Drop
     </DropdownMenu.Trigger>
   ),
   'Trigger',
-);
+) as unknown as React.FC<PropsWithChildren>;
+
+// zeego's Item re-exports radix-web props (ReactElement-only children, pointer
+// handlers). Narrow to the props the native menu actually uses.
+type DropdownMenuItemProps = {
+  key?: string;
+  onSelect: () => void;
+  children: React.ReactNode;
+};
 
 const DropdownMenuItem = DropdownMenu.create<React.ComponentProps<typeof DropdownMenu.Item>>(
   props => (
@@ -38,7 +46,7 @@ const DropdownMenuItem = DropdownMenu.create<React.ComponentProps<typeof Dropdow
     </DropdownMenu.Item>
   ),
   'Item',
-);
+) as unknown as React.FC<DropdownMenuItemProps>;
 
 type ChatDropdownMenuProps = {
   dropdownMenuList: DashboardList[];

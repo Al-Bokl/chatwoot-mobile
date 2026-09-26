@@ -89,6 +89,10 @@ const preserveLocalStatus = (
   existingConversation: Conversation | undefined,
   incomingConversation: Conversation,
 ) => {
+  if (!existingConversation) {
+    return { ...incomingConversation };
+  }
+
   if (!shouldKeepLocalStatusMarker(existingConversation, incomingConversation)) {
     return {
       ...incomingConversation,

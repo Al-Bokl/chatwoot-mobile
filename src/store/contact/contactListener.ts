@@ -1,19 +1,20 @@
 // This listener adds the contacts to the store when there are new conversations are added to the store. It may be created in bulk or individually.
 
-import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
+import { createListenerMiddleware, isAnyOf, PayloadAction } from '@reduxjs/toolkit';
 import { conversationActions } from '../conversation/conversationActions';
 import { notificationActions } from '../notification/notificationAction';
 import { addNotification } from '../notification/notificationSlice';
 import { addContact, addContacts } from './contactSlice';
 import { Conversation } from '@/types/Conversation';
 import { Notification } from '@/types/Notification';
+import type { NotificationResponse } from '../notification/notificationTypes';
 
 export const contactListenerMiddleware = createListenerMiddleware();
 
 contactListenerMiddleware.startListening({
   matcher: isAnyOf(conversationActions.fetchConversations.fulfilled),
   effect: (action, listenerApi) => {
-    const { payload } = action;
+    const { payload } = action as PayloadAction<{ conversations: Conversation[] }>;
     const { conversations } = payload;
     const contacts = conversations.map((conversation: Conversation) => conversation.meta.sender);
     if (contacts.length > 0) {
@@ -36,7 +37,7 @@ contactListenerMiddleware.startListening({
 contactListenerMiddleware.startListening({
   matcher: isAnyOf(notificationActions.fetchNotifications.fulfilled),
   effect: (action, listenerApi) => {
-    const { payload: notifications } = action.payload;
+    const { payload: notifications } = (action as PayloadAction<NotificationResponse>).payload;
     const conversationNotifications = notifications.filter(
       (notification: Notification) =>
         notification.primaryActorType === 'Conversation' && notification.primaryActor?.meta?.sender,
@@ -53,8 +54,7 @@ contactListenerMiddleware.startListening({
 contactListenerMiddleware.startListening({
   matcher: isAnyOf(addNotification),
   effect: (action, listenerApi) => {
-    const { payload } = action;
-    const { notification } = payload;
+    const { notification } = (action as PayloadAction<{ notification: Notification }>).payload;
     const contact = notification?.primaryActor?.meta?.sender;
     if (contact) {
       listenerApi.dispatch(addContact(contact));

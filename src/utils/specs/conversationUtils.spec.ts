@@ -35,6 +35,7 @@ export const conversation: Conversation = {
       createdAt: 1,
       identifier: null,
       lastActivityAt: 1,
+      type: 'contact',
     },
     assignee: {
       id: 1,
@@ -50,6 +51,7 @@ export const conversation: Conversation = {
   timestamp: 1,
   slaPolicyId: null,
   appliedSla: null,
+  slaEvents: [],
   messages: [
     {
       id: 438072,
@@ -62,6 +64,7 @@ export const conversation: Conversation = {
       private: false,
       status: 'sent',
       sourceId: null,
+      senderId: 1,
       attachments: [],
       contentAttributes: null,
       contentType: 'text',
@@ -81,6 +84,7 @@ export const conversation: Conversation = {
       private: false,
       status: 'sent',
       sourceId: null,
+      senderId: 1,
       attachments: [],
       contentAttributes: null,
       contentType: 'text',
@@ -103,6 +107,7 @@ const lastMessage = {
   private: false,
   status: 'sent' as MessageStatus,
   sourceId: null,
+  senderId: 1,
   attachments: [],
   contentAttributes: null,
   contentType: 'text' as ContentType,

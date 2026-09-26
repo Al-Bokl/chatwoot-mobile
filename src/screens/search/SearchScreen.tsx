@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
+import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Tabs, type TabItem } from '@/components-next/common/tabs';
@@ -42,7 +43,13 @@ const SearchScreen = () => {
   } = useSearchScreen();
 
   const renderItem = useMemo(
-    () => createRenderItem(searchQuery, allSectionsData, navigation, dispatch),
+    () =>
+      createRenderItem(
+        searchQuery,
+        allSectionsData,
+        navigation as NavigationProp<ParamListBase>,
+        dispatch,
+      ),
     [searchQuery, allSectionsData, navigation, dispatch],
   );
 

@@ -85,6 +85,14 @@ export interface MessagesResponse {
   conversationId: number;
 }
 
+export interface AttachmentFile {
+  uri?: string;
+  fileName?: string;
+  name?: string;
+  type?: string;
+  size?: number;
+}
+
 export interface SendMessagePayload {
   conversationId: number;
   message: string;
@@ -93,7 +101,7 @@ export interface SendMessagePayload {
     id: number;
     thumbnail?: string;
   };
-  file?: File;
+  file?: AttachmentFile;
   contentAttributes?: {
     inReplyTo: number;
   };
@@ -171,12 +179,12 @@ export interface BulkActionLabels {
 export interface AssigneePayload {
   conversationId: number;
   assigneeId?: number;
-  teamId?: string;
+  teamId?: number;
 }
 
 export interface AssignTeamPayload {
   conversationId: number;
-  teamId: string;
+  teamId: number;
 }
 
 export interface AssignTeamAPIResponse {
