@@ -30,8 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# env files
+.env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -41,5 +42,5 @@ android/
 
 google-services.json
 GoogleService-Info.plist
-.env
-.env.local
+
+.zcodeignore

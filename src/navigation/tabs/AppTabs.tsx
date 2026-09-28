@@ -14,6 +14,7 @@ import {
   selectPubSubToken,
   selectUserId,
   selectCurrentUserAccountId,
+  selectIsSuperAdmin,
 } from '@/store/auth/authSelectors';
 import { selectWebSocketUrl } from '@/store/settings/settingsSelectors';
 
@@ -85,6 +86,7 @@ const Tabs = () => {
   const pubSubToken = useAppSelector(selectPubSubToken);
   const userId = useAppSelector(selectUserId);
   const accountId = useAppSelector(selectCurrentUserAccountId);
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
   const webSocketUrl = useAppSelector(selectWebSocketUrl);
 
   useEffect(() => {
@@ -175,17 +177,23 @@ const Tabs = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Inbox (notifications) and the admin conversation filters/bulk actions are Super-Admin-only.
+  const canAccessInbox = hasConversationPermission && isSuperAdminUser;
+
+  // Conversations is the default tab; users without conversation permission land on Settings.
+  const initialRouteName = hasConversationPermission ? 'Conversations' : 'Settings';
+
   return (
-    <Tab.Navigator tabBar={CustomTabBar} initialRouteName="Inbox">
-      {hasConversationPermission && (
-        <Tab.Screen name="Inbox" component={InboxStack} options={{ headerShown: false }} />
-      )}
+    <Tab.Navigator tabBar={CustomTabBar} initialRouteName={initialRouteName}>
       {hasConversationPermission && (
         <Tab.Screen
           name="Conversations"
           options={{ headerShown: false }}
           component={ConversationStack}
         />
+      )}
+      {canAccessInbox && (
+        <Tab.Screen name="Inbox" component={InboxStack} options={{ headerShown: false }} />
       )}
       <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
     </Tab.Navigator>

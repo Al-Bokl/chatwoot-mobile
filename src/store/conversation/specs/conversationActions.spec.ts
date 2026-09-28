@@ -15,6 +15,7 @@ jest.mock('../conversationService', () => ({
   ConversationService: {
     retryMessage: jest.fn(),
     sendMessage: jest.fn(),
+    forwardMessage: jest.fn(),
   },
 }));
 
@@ -121,5 +122,63 @@ describe('conversationActions.retryMessage', () => {
         meta: { error: 'Network unreachable' },
       }),
     );
+  });
+});
+
+describe('conversationActions.forwardMessage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const runForwardThunk = async () => {
+    const dispatch = jest.fn();
+    const thunk = conversationActions.forwardMessage({
+      conversationId: 1,
+      messageId: 7,
+      destinationConversationIds: [5, 6],
+      includeAttachments: true,
+      asPrivate: false,
+    });
+    await thunk(dispatch, () => ({}), undefined);
+    return dispatch;
+  };
+
+  it('upserts each forwarded message into its destination conversation', async () => {
+    (ConversationService.forwardMessage as jest.Mock).mockResolvedValueOnce({
+      forwarded: [
+        { id: 91, content: 'Hello', conversationId: 5, contentAttributes: {} },
+        { id: 92, content: 'Hello', conversationId: 6, contentAttributes: {} },
+      ],
+      failed: [],
+    });
+
+    const dispatch = await runForwardThunk();
+
+    expect(ConversationService.forwardMessage).toHaveBeenCalledWith({
+      conversationId: 1,
+      messageId: 7,
+      destinationConversationIds: [5, 6],
+      includeAttachments: true,
+      asPrivate: false,
+    });
+    // This upsert is what makes forwarded messages show up when a destination conversation is
+    // already open, matching how messages arriving over ActionCable are inserted.
+    const payloads = addOrUpdateMessagePayloads(dispatch);
+    expect(payloads).toHaveLength(2);
+    expect(payloads.map(payload => payload.id)).toEqual([91, 92]);
+    expect(payloads.map(payload => payload.conversationId)).toEqual([5, 6]);
+  });
+
+  it('keeps per-destination failures without dispatching anything for them', async () => {
+    (ConversationService.forwardMessage as jest.Mock).mockResolvedValueOnce({
+      forwarded: [{ id: 91, content: 'Hello', conversationId: 5, contentAttributes: {} }],
+      failed: [{ conversation_id: 6, error: 'Conversation cannot be replied to' }],
+    });
+
+    const dispatch = await runForwardThunk();
+
+    const payloads = addOrUpdateMessagePayloads(dispatch);
+    expect(payloads).toHaveLength(1);
+    expect(payloads[0].conversationId).toBe(5);
   });
 });

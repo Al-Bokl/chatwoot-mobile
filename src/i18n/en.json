@@ -14,7 +14,7 @@
   },
   "CONFIGURE_URL": {
     "ENTER_URL": "Installation URL",
-    "DESCRIPTION": "If you are using a self-hosted Chatwoot installation, input your server URL. Otherwise, use app.chatwoot.com.",
+    "DESCRIPTION": "If you are using a self-hosted Chatwoot installation, input your server URL. Otherwise, use chat.albokl.com.",
     "URL_ERROR": "Enter a valid URL",
     "URL_REQUIRED": "URL is required",
     "CONNECT": "Connect",
@@ -252,8 +252,22 @@
     "LONG_PRESS_ACTIONS": {
       "COPY": "Copy",
       "REPLY": "Reply",
+      "FORWARD": "Forward",
       "DELETE_MESSAGE": "Delete message",
       "TRANSLATE": "Translate"
+    },
+    "FORWARDED_MESSAGE": "Forwarded",
+    "FORWARD_MESSAGE": {
+      "TITLE": "Forward message",
+      "SEARCH_PLACEHOLDER": "Search conversations",
+      "ACTION": "Forward",
+      "EMPTY": "No conversations found",
+      "FETCH_ERROR": "Couldn't load conversations",
+      "RETRY": "Retry",
+      "INCLUDE_ATTACHMENTS": "Include attachments",
+      "SUCCESS": "Message forwarded",
+      "PARTIAL_FAILURE": "Message forwarded, but some conversations failed",
+      "ERROR": "Failed to forward message"
     },
     "FAILED_TO_SEND": "Failed to send",
     "RETRY_MESSAGE": "Retry",

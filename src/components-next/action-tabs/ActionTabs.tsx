@@ -17,6 +17,7 @@ import { useHaptic, useScaleAnimation } from '@/utils';
 import { Icon } from '../common';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectCurrentState } from '@/store/conversation/conversationHeaderSlice';
+import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import { setActionState } from '@/store/conversation/conversationActionSlice';
 
 const ACTION_TAB_HEIGHT = 58;
@@ -137,6 +138,7 @@ const ActionItem = (props: ActionItemProps) => {
 export const ActionTabs = () => {
   const { bottom } = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
 
   const { actionsModalSheetRef } = useRefsContext();
 
@@ -170,6 +172,12 @@ export const ActionTabs = () => {
       onPress: handleBulkChangeStatus,
     },
   ];
+
+  // Bulk actions are Super-Admin-only; the entry point is the long-press gate, this keeps the
+  // toolbar from rendering even if selection state is ever set by another path.
+  if (!isSuperAdminUser) {
+    return null;
+  }
 
   return (
     <ActionTabBarBackground

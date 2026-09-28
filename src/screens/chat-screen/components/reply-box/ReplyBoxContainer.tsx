@@ -138,13 +138,17 @@ const BottomSheetContent = () => {
 
   // Reset copilot state and abort in-flight requests when conversation changes or unmount
   useEffect(() => {
+    // Captured at mount so cleanup dismisses the sheet instance this screen presented
+    // (dismissing on mount itself hits a never-presented native sheet and TrueSheet
+    // throws a TypeError toast on every chat open).
+    const toneSelectionSheet = toneSelectionSheetRef.current;
     copilotAbortRef.current?.abort();
     dispatch(resetCopilot());
     setIsCopilotMenuOpen(false);
-    toneSelectionSheetRef.current?.dismiss();
     return () => {
       copilotAbortRef.current?.abort();
       dispatch(resetCopilot());
+      toneSelectionSheet?.dismiss();
     };
   }, [conversationId, dispatch, setIsCopilotMenuOpen, toneSelectionSheetRef]);
 

@@ -76,7 +76,6 @@ export const Instagram: Story = {
                     onEndReached={() => {}}
                     onStartReached={() => {}}
                     isEmailInbox={false}
-                    currentUserId={1}
                   />
                 </PlatformSpecificKeyboardWrapperComponent>
               </ScrollView>

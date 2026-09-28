@@ -1,6 +1,7 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
 import { Account } from '@/types/Account';
+import { isSuperAdmin } from '@/utils/permissionUtils';
 
 export const selectAuth = (state: RootState) => state.auth;
 
@@ -53,6 +54,8 @@ export const selectCurrentUserAccount = createSelector(selectAuth, auth => {
 export const selectMfaToken = createSelector(selectAuth, auth => auth.mfaToken);
 
 export const selectIsMfaRequired = createSelector(selectAuth, auth => auth.mfaToken !== null);
+
+export const selectIsSuperAdmin = createSelector(selectUser, user => isSuperAdmin(user));
 
 export const selectVerificationChannel = createSelector(
   selectAuth,

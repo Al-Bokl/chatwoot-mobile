@@ -84,7 +84,6 @@ export const EmailMessageList: Story = {
                     onEndReached={() => {}}
                     onStartReached={() => {}}
                     isEmailInbox={true}
-                    currentUserId={1}
                   />
                 </PlatformSpecificKeyboardWrapperComponent>
               </ScrollView>
@@ -114,7 +113,6 @@ export const EmailAttachmentsList: Story = {
                     onEndReached={() => {}}
                     onStartReached={() => {}}
                     isEmailInbox={true}
-                    currentUserId={1}
                   />
                 </PlatformSpecificKeyboardWrapperComponent>
               </ScrollView>

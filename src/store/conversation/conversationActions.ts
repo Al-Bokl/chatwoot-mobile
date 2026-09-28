@@ -28,6 +28,9 @@ import type {
   TranslateMessagePayload,
   TranslateMessageAPIResponse,
   PendingMessage,
+  ForwardMessagePayload,
+  ForwardMessageAPIResponse,
+  ForwardDestinationFailure,
 } from './conversationTypes';
 import { AxiosError } from 'axios';
 import { MESSAGE_STATUS } from '@/constants';
@@ -121,6 +124,9 @@ export const conversationActions = {
             status: MESSAGE_STATUS.SENT,
           },
         });
+        // A conversation only counts as read once this account actually sent a message
+        // here; opening it alone never clears the unread state (server: update_last_seen).
+        dispatch(conversationActions.markMessageRead({ conversationId }));
         return response;
       } catch (error) {
         const { response } = error as AxiosError<ApiErrorResponse>;
@@ -180,6 +186,9 @@ export const conversationActions = {
             status: MESSAGE_STATUS.SENT,
           },
         });
+        // A conversation only counts as read once this account actually sent a message
+        // here; opening it alone never clears the unread state (server: update_last_seen).
+        dispatch(conversationActions.markMessageRead({ conversationId }));
         return response;
       } catch (error) {
         const { response } = error as AxiosError<ApiErrorResponse>;
@@ -336,6 +345,34 @@ export const conversationActions = {
         conversationId: payload.conversationId,
         messageId: payload.messageId,
         targetLanguage: payload.targetLanguage,
+      };
+    } catch (error) {
+      const { response } = error as AxiosError<ApiErrorResponse>;
+      if (!response) {
+        throw error;
+      }
+      return rejectWithValue(response.data);
+    }
+  }),
+  forwardMessage: createAsyncThunk<
+    {
+      forwardedMessages: Message[];
+      failed: ForwardDestinationFailure[];
+      sourceConversationId: number;
+    },
+    ForwardMessagePayload
+  >('conversations/forwardMessage', async (payload, { dispatch, rejectWithValue }) => {
+    try {
+      const response: ForwardMessageAPIResponse = await ConversationService.forwardMessage(payload);
+      // Insert the created messages into their destination conversations when loaded, the same
+      // way live messages arriving over ActionCable are upserted.
+      (response.forwarded as Message[]).forEach(message => {
+        dispatch({ type: 'conversation/addOrUpdateMessage', payload: message });
+      });
+      return {
+        forwardedMessages: response.forwarded as Message[],
+        failed: response.failed,
+        sourceConversationId: payload.conversationId,
       };
     } catch (error) {
       const { response } = error as AxiosError<ApiErrorResponse>;

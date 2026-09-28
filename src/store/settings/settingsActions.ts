@@ -21,8 +21,7 @@ import type {
   PushPayload,
 } from './settingsTypes';
 import I18n from '@/i18n';
-import { URL_TYPE } from '@/constants/url';
-import { checkValidUrl, extractDomain, handleApiError, buildWebSocketUrl } from './settingsUtils';
+import { checkValidUrl, buildInstallationUrls, handleApiError } from './settingsUtils';
 import { showToast } from '@/utils/toastUtils';
 import { isUnactionablePushError } from '@/utils/sentryUtils';
 
@@ -45,9 +44,11 @@ export const settingsActions = {
     'settings/setInstallationUrl',
     async (url, { rejectWithValue }) => {
       try {
-        const installationUrl = extractDomain({ url });
-        const INSTALLATION_URL = `${URL_TYPE}${installationUrl}/`;
-        const WEB_SOCKET_URL = buildWebSocketUrl(installationUrl);
+        const {
+          host,
+          installationUrl: INSTALLATION_URL,
+          webSocketUrl: WEB_SOCKET_URL,
+        } = buildInstallationUrls(url);
 
         if (!checkValidUrl({ url: INSTALLATION_URL })) {
           throw new Error(I18n.t('CONFIGURE_URL.ERROR'));
@@ -62,7 +63,7 @@ export const settingsActions = {
         return {
           installationUrl: INSTALLATION_URL,
           webSocketUrl: WEB_SOCKET_URL,
-          baseUrl: installationUrl,
+          baseUrl: host,
         };
       } catch (error) {
         const message = error instanceof Error ? error.message : I18n.t('CONFIGURE_URL.ERROR');

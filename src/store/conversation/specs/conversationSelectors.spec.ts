@@ -22,11 +22,22 @@ describe('getFilteredConversations', () => {
     expect(getFilteredConversations(state, defaultFilterState, userId)).toEqual([assignedToMe]);
   });
 
-  it('skips records without meta', () => {
+  it('skips records without meta when filtering by assignee', () => {
+    const withoutMeta = { ...conversation, id: 3, meta: undefined } as unknown as Conversation;
+    const state = buildState({ 1: assignedToMe, 3: withoutMeta });
+    const filters = { ...defaultFilterState, assignee_type: 'me' };
+
+    expect(getFilteredConversations(state, filters, userId)).toEqual([assignedToMe]);
+  });
+
+  it('includes records without meta when no assignee filter is applied', () => {
     const withoutMeta = { ...conversation, id: 3, meta: undefined } as unknown as Conversation;
     const state = buildState({ 1: assignedToMe, 3: withoutMeta });
 
-    expect(getFilteredConversations(state, defaultFilterState, userId)).toEqual([assignedToMe]);
+    expect(getFilteredConversations(state, defaultFilterState, userId)).toEqual([
+      assignedToMe,
+      withoutMeta,
+    ]);
   });
 
   it('treats a record without meta as unassigned', () => {

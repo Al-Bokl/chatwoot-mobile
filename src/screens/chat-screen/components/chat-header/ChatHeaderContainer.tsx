@@ -1,21 +1,14 @@
-import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { StackActions, useNavigation } from '@react-navigation/native';
-import { useChatWindowContext, useRefsContext } from '@/context';
-import { showToast } from '@/utils/toastUtils';
+import { useChatWindowContext } from '@/context';
 import i18n from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/hooks';
-import { conversationActions } from '@/store/conversation/conversationActions';
 import { selectConversationById } from '@/store/conversation/conversationSelectors';
-import { CONVERSATION_STATUS } from '@/constants';
-import { ConversationStatus } from '@/types/common/ConversationStatus';
 import { ChatHeader } from './ChatHeader';
-import { DashboardList } from './DropdownMenu';
 import { ImageSourcePropType } from 'react-native';
 import { SLAStatus } from '@/types/common/SLA';
 import { evaluateSLAStatus } from '@chatwoot/utils';
 import { resetSentMessage } from '@/store/conversation/sendMessageSlice';
-import { selectAllDashboardApps } from '@/store/dashboard-app/dashboardAppSlice';
-import { selectUser } from '@/store/auth/authSelectors';
 
 type ChatScreenHeaderProps = {
   name: string;
@@ -30,17 +23,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
   const conversation = useAppSelector(state => selectConversationById(state, conversationId));
-  const currentUser = useAppSelector(selectUser);
-  const dashboardApps = useAppSelector(selectAllDashboardApps);
 
   const appliedSla = conversation?.appliedSla;
 
   const [slaStatus, setSlaStatus] = useState<SLAStatus | null>(null);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const conversationStatus = conversation?.status;
-  const isResolved = conversationStatus === CONVERSATION_STATUS.RESOLVED;
 
   const updateSlaStatus = useCallback(() => {
     if (appliedSla) {
@@ -66,9 +54,6 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
       setSlaStatus(status);
     }
   }, [appliedSla, conversation]);
-
-  const { chatPagerView } = useRefsContext();
-  const { pagerViewIndex } = useChatWindowContext();
 
   const createTimer = useCallback(() => {
     timerRef.current = setTimeout(() => {
@@ -101,56 +86,6 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
     navigation.dispatch(navigateToScreen);
   };
 
-  const handleNavigation = (url?: string, title?: string) => {
-    if (url) {
-      const navigateToScreen = StackActions.push('Dashboard', {
-        url,
-        title,
-        conversation,
-        currentUser,
-      });
-      navigation.dispatch(navigateToScreen);
-    } else {
-      chatPagerView.current?.setPage(1);
-    }
-  };
-
-  const toggleChatStatus = async () => {
-    const updatedStatus =
-      conversationStatus === CONVERSATION_STATUS.RESOLVED
-        ? CONVERSATION_STATUS.OPEN
-        : CONVERSATION_STATUS.RESOLVED;
-    await dispatch(
-      conversationActions.toggleConversationStatus({
-        conversationId,
-        payload: { status: updatedStatus as ConversationStatus, snoozed_until: null },
-      }),
-    );
-
-    showToast({
-      message: i18n.t('CONVERSATION.STATUS_CHANGE'),
-    });
-  };
-
-  const dashboardRoutes = dashboardApps.map(dashboardApp => ({
-    title: dashboardApp.title,
-    url: dashboardApp.content[0].url,
-    onSelect: handleNavigation,
-  }));
-
-  const dashboardsList = useMemo(() => {
-    return [
-      pagerViewIndex === 0
-        ? {
-            title: i18n.t('CONVERSATION_ACTION.TITLE'),
-            onSelect: handleNavigation,
-          }
-        : undefined,
-      ...dashboardRoutes,
-    ].filter((item): item is DashboardList => item !== undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagerViewIndex]);
-
   const sLAStatusText = () => {
     const upperCaseType = slaStatus?.type?.toUpperCase(); // FRT, NRT, or RT
     const statusKey = slaStatus?.isSlaMissed ? 'MISSED' : 'DUE';
@@ -162,15 +97,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
     <ChatHeader
       name={name}
       imageSrc={imageSrc}
-      isResolved={isResolved}
-      dashboardsList={dashboardsList}
       isSlaMissed={slaStatus?.isSlaMissed}
       hasSla={!!appliedSla}
       slaEvents={conversation?.slaEvents}
       statusText={`${sLAStatusText()}: ${slaStatus?.threshold}`}
       onBackPress={handleBackPress}
       onContactDetailsPress={handleNavigationToContactDetails}
-      onToggleChatStatus={toggleChatStatus}
     />
   );
 };

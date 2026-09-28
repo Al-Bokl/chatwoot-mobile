@@ -1,0 +1,7 @@
+{
+  "ignore_dirs": [
+    "android",
+    "ios",
+    ".git"
+  ]
+}

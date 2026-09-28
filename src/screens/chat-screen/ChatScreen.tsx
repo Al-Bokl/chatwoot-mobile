@@ -18,7 +18,7 @@ import {
   selectConversationError,
 } from '@/store/conversation/conversationSelectors';
 import { useAppDispatch, useAppSelector } from '@/hooks';
-import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
+import { selectCurrentUserAccountId, selectIsSuperAdmin } from '@/store/auth/authSelectors';
 
 import { notificationActions } from '@/store/notification/notificationAction';
 import { MarkAsReadPayload } from '@/store/notification/notificationTypes';
@@ -52,6 +52,10 @@ type ChatScreenProps = NativeStackScreenProps<TabBarExcludedScreenParamList, 'Ch
 const ConversationPagerView = (props: ChatScreenProps) => {
   const { chatPagerView } = useRefsContext();
   const { setPagerViewIndex } = useChatWindowContext();
+  // The quick-control panel (Status/Assignment/Team/Labels/…) on page 2 is restricted to
+  // Super Admins: disabling paging blocks the swipe gesture itself, so agents can neither
+  // open the panel nor trigger anything through the gesture.
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
   const onPageSelected = (e: PagerViewOnPageSelectedEvent) => {
     setPagerViewIndex(e.nativeEvent.position);
   };
@@ -61,7 +65,7 @@ const ConversationPagerView = (props: ChatScreenProps) => {
       orientation="horizontal"
       overdrag
       style={tailwind.style('flex-1')}
-      scrollEnabled
+      scrollEnabled={isSuperAdminUser}
       initialPage={0}
       onPageSelected={onPageSelected}>
       <ChatWindow {...props} />

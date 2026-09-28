@@ -13,6 +13,16 @@ const config = {
   ...sentryConfig,
 };
 
+// Use watchman and block build output directories from file watchers to avoid ENOSPC
+config.resolver.useWatchman = true;
+config.resolver.blockList = [
+  ...(Array.isArray(config.resolver?.blockList) ? config.resolver.blockList : []),
+  /.*[\\/]android[\\/]build([\\/].*)?$/,
+  /.*[\\/]ios[\\/]Pods([\\/].*)?$/,
+  /.*[\\/]\.gradle([\\/].*)?$/,
+  /.*[\\/]\.git([\\/].*)?$/,
+];
+
 module.exports = withStorybook(config, {
   enabled: true,
   configPath: path.resolve(__dirname, './.storybook'),

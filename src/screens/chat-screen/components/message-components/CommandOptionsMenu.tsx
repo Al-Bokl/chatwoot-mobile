@@ -14,13 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { updateAttachments } from '@/store/conversation/sendMessageSlice';
 import { useChatWindowContext, useRefsContext } from '@/context';
-import {
-  AttachFileIcon,
-  CameraIcon,
-  MacrosIcon,
-  PhotosIcon,
-  WhatsAppMonochromeIcon,
-} from '@/svg-icons';
+import { AttachFileIcon, CameraIcon, PhotosIcon, WhatsAppMonochromeIcon } from '@/svg-icons';
 import { tailwind } from '@/theme';
 import { isAWhatsAppChannel, useHaptic, useScaleAnimation } from '@/utils';
 import { Icon } from '@/components-next/common';
@@ -177,19 +171,13 @@ const ADD_MENU_OPTIONS = [
     titleKey: 'CONVERSATION_ATTACHMENT.OPTIONS.ATTACH_FILE',
     handlePress: handleAttachFile,
   },
-  {
-    id: 'macros',
-    icon: <MacrosIcon />,
-    titleKey: 'CONVERSATION_ATTACHMENT.OPTIONS.MACROS',
-    handlePress: () => {},
-  },
 ];
 
 const TEMPLATES_MENU_OPTION = {
   id: 'whatsapp_templates',
   icon: <WhatsAppMonochromeIcon />,
   titleKey: 'CONVERSATION_ATTACHMENT.OPTIONS.WHATSAPP_TEMPLATES',
-  handlePress: () => {},
+  handlePress: async () => {},
 };
 
 export const validateFileAndSetAttachments = async (dispatch: AppDispatch, attachment: Asset) => {
@@ -209,7 +197,7 @@ type MenuOptionProps = {
 const MenuOption = (props: MenuOptionProps) => {
   const { index, menuOption } = props;
   const dispatch = useAppDispatch();
-  const { macrosListSheetRef, whatsAppTemplatesSheetRef } = useRefsContext();
+  const { whatsAppTemplatesSheetRef } = useRefsContext();
 
   const { animatedStyle, handlers } = useScaleAnimation();
   const hapticSelection = useHaptic();
@@ -217,9 +205,6 @@ const MenuOption = (props: MenuOptionProps) => {
   const handlePress = () => {
     hapticSelection?.();
     menuOption?.handlePress(dispatch);
-    if (menuOption.id === 'macros') {
-      macrosListSheetRef.current?.present();
-    }
     if (menuOption.id === 'whatsapp_templates') {
       whatsAppTemplatesSheetRef.current?.present();
     }

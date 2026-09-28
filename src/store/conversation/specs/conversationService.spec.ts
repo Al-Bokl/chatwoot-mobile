@@ -1,7 +1,12 @@
 import { ConversationService } from '../conversationService';
 import { apiService } from '@/services/APIService';
 import { conversation, conversationListResponse } from './conversationMockData';
-import { transformConversation, transformConversationListMeta } from '@/utils/camelCaseKeys';
+import {
+  transformConversation,
+  transformConversationListMeta,
+  transformMessage,
+} from '@/utils/camelCaseKeys';
+import type { Message } from '@/types';
 
 jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
@@ -104,5 +109,51 @@ describe('ConversationService', () => {
 
     expect(apiService.post).toHaveBeenCalledWith('conversations/1/messages/12/retry');
     expect(result).toEqual({ id: 12 });
+  });
+
+  it('should forward a message to destination conversations', async () => {
+    const forwardedMessage = {
+      id: 99,
+      content: 'urgne غرفة عمليات',
+      conversation_id: 5,
+      message_type: 1,
+      content_attributes: {
+        forwarded_from: {
+          message_id: 7,
+          conversation_id: 1,
+          conversation_display_id: 12288,
+          inbox_name: '003 - WhatsApp',
+          sender_name: 'احمد فؤاد',
+        },
+      },
+      created_at: 1690000000,
+    };
+    (apiService.post as jest.Mock).mockResolvedValueOnce({
+      data: {
+        forwarded: [forwardedMessage],
+        failed: [{ conversation_id: 6, error: 'Conversation cannot be replied to' }],
+      },
+    });
+
+    const result = await ConversationService.forwardMessage({
+      conversationId: 1,
+      messageId: 7,
+      destinationConversationIds: [5, 6],
+      includeAttachments: true,
+      asPrivate: false,
+    });
+
+    expect(apiService.post).toHaveBeenCalledWith('conversations/1/messages/7/forward', {
+      destination_conversation_ids: [5, 6],
+      include_attachments: true,
+      as_private: false,
+    });
+    expect(result.forwarded).toEqual([transformMessage(forwardedMessage)]);
+    expect(result.failed).toEqual([
+      { conversation_id: 6, error: 'Conversation cannot be replied to' },
+    ]);
+    expect((result.forwarded[0] as Message).contentAttributes?.forwardedFrom?.inboxName).toBe(
+      '003 - WhatsApp',
+    );
   });
 });

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, RefreshControl, StatusBar } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, RefreshControl, StatusBar } from 'react-native';
 import Animated, { LinearTransition, SharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
+import { useIsFocused } from '@react-navigation/native';
 
 import {
   ConversationItemContainer,
@@ -29,8 +30,11 @@ import { Conversation } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import {
   selectBottomSheetState,
+  selectCurrentState,
   setBottomSheetState,
+  setCurrentState,
 } from '@/store/conversation/conversationHeaderSlice';
+import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 import { resetActionState } from '@/store/conversation/conversationActionSlice';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import {
@@ -68,6 +72,9 @@ const ConversationList = () => {
 
   // This is used to prevent the infinite scrolling before the list is ready
   const [isFlashListReady, setFlashListReady] = useState(false);
+  // Distinguishes "first fetch of the session still running" (show a loader) from
+  // "fetch completed and the account genuinely has no conversations" (show empty state).
+  const [hasInitialFetchCompleted, setHasInitialFetchCompleted] = useState(false);
   // This is used for pull to refresh
   const [isRefreshing, setIsRefreshing] = useState(false);
   // This is used for pagination
@@ -113,7 +120,8 @@ const ConversationList = () => {
     await dispatch(clearAllConversations());
     await dispatch(clearAllContacts());
     await dispatch(clearAssignableAgents());
-    fetchConversations(filters);
+    await fetchConversations(filters);
+    setHasInitialFetchCompleted(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -179,7 +187,7 @@ const ConversationList = () => {
         inboxId: parseInt(filters.inbox_id),
       } as ConversationPayload;
 
-      dispatch(conversationActions.fetchConversations(conversationFilters));
+      return dispatch(conversationActions.fetchConversations(conversationFilters));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -210,7 +218,11 @@ const ConversationList = () => {
     getFilteredConversations(state, filters, userId),
   );
 
-  const shouldShowEmptyLoader = isConversationsLoading && allConversations.length === 0;
+  // Show a loader while the initial fetch is in flight (or pending start) so the empty
+  // state never flashes before the first response arrives; after it completes, an empty
+  // account shows the real empty state and a failed fetch falls back to it with pull-to-refresh.
+  const shouldShowEmptyLoader =
+    allConversations.length === 0 && (isConversationsLoading || !hasInitialFetchCompleted);
 
   return shouldShowEmptyLoader ? (
     <Animated.View
@@ -248,7 +260,9 @@ const ConversationList = () => {
 
 const ConversationScreen = () => {
   const currentBottomSheet = useAppSelector(selectBottomSheetState);
+  const currentState = useAppSelector(selectCurrentState);
   const dispatch = useAppDispatch();
+  const isFocused = useIsFocused();
 
   const { filtersModalSheetRef } = useRefsContext();
 
@@ -260,6 +274,25 @@ const ConversationScreen = () => {
     dispatch(setBottomSheetState('none'));
     dispatch(resetActionState());
   };
+
+  // In selection mode the tab bar is hidden and becomes untappable, so a hardware back would
+  // otherwise bubble to the tab router and switch tabs while the bar stays hidden. Back must
+  // leave selection mode instead, restoring the bottom navigation shell.
+  useEffect(() => {
+    if (currentState !== 'Select') {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      // Screens in a tab navigator stay mounted, so only handle back when this tab is focused.
+      if (!isFocused) {
+        return false;
+      }
+      dispatch(clearSelection());
+      dispatch(setCurrentState('none'));
+      return true;
+    });
+    return () => subscription.remove();
+  }, [currentState, isFocused, dispatch]);
 
   const isInbox = currentBottomSheet === 'inbox_id';
 

@@ -268,3 +268,21 @@ export interface TranslateMessagePayload {
 export interface TranslateMessageAPIResponse {
   content: string;
 }
+
+export interface ForwardMessagePayload {
+  conversationId: number;
+  messageId: number;
+  destinationConversationIds: number[];
+  includeAttachments: boolean;
+  asPrivate: boolean;
+}
+
+export interface ForwardDestinationFailure {
+  conversation_id: number;
+  error: string;
+}
+
+export interface ForwardMessageAPIResponse {
+  forwarded: unknown[];
+  failed: ForwardDestinationFailure[];
+}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Channel, Message } from '@/types';
 import Animated from 'react-native-reanimated';
 import { useAppDispatch, useAppSelector } from '@/hooks';
@@ -34,13 +34,14 @@ import {
 } from '@/constants';
 import i18n from '@/i18n';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { CopyIcon, Trash, ReplyIcon, TranslateIcon } from '@/svg-icons';
+import { CopyIcon, Trash, ReplyIcon, TranslateIcon, ForwardIcon } from '@/svg-icons';
 import { setQuoteMessage } from '@/store/conversation/sendMessageSlice';
 import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
 import { MenuOption, MessageMenu } from '../message-menu';
+import { ForwardMessageSheet } from '../forward-message/ForwardMessageSheet';
 import { tailwind } from '@/theme';
 import { Dimensions, View, Text } from 'react-native';
-import { Avatar } from '@/components-next';
+import { Avatar, Icon } from '@/components-next';
 import { useTargetMessageAnimation } from './useTargetMessageAnimation';
 import { useMessageEntrance } from './useMessageEntrance';
 
@@ -64,7 +65,6 @@ type MessageComponentProps = {
   item: Message;
   index: number;
   isEmailInbox: boolean;
-  currentUserId: number;
   isTargetMessage?: boolean;
 };
 
@@ -97,8 +97,10 @@ const variantBaseMap = {
   [MESSAGE_VARIANTS.AGENT]: 'bg-gray-100',
   [MESSAGE_VARIANTS.PRIVATE]: 'bg-amber-100',
   [MESSAGE_VARIANTS.USER]: 'bg-blue-700',
-  [MESSAGE_VARIANTS.BOT]: 'bg-blue-100',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-blue-100',
+  // Bot replies and channel template messages are agent-side: they use the same
+  // gray bubble as agent messages so bubble style never varies by channel.
+  [MESSAGE_VARIANTS.BOT]: 'bg-gray-100',
+  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-gray-100',
   [MESSAGE_VARIANTS.ERROR]: 'bg-ruby-700',
   [MESSAGE_VARIANTS.EMAIL]: 'bg-gray-100',
   [MESSAGE_VARIANTS.UNSUPPORTED]: 'bg-amber-100 border border-dashed border-amber-700',
@@ -150,6 +152,11 @@ const MessageWrapper = ({
   // Only the search-target row animates, so only it needs an Animated.View.
   const Bubble = isTargetMessage ? Animated.View : View;
 
+  const isForwarded = !!item.contentAttributes?.forwardedFrom;
+  // White foreground variants (customer-facing blue bubbles and error bubbles) need a white label.
+  const forwardedLabelColor =
+    variant === MESSAGE_VARIANTS.USER || variant === MESSAGE_VARIANTS.ERROR ? '#FFFFFF' : undefined;
+
   return (
     <Animated.View
       entering={entering}
@@ -192,6 +199,18 @@ const MessageWrapper = ({
               ),
               isTargetMessage && zoomStyle,
             ]}>
+            {isForwarded ? (
+              <View style={tailwind.style('flex flex-row items-center pb-1')}>
+                <Icon icon={<ForwardIcon stroke={forwardedLabelColor} />} size={16} />
+                <Text
+                  style={tailwind.style(
+                    'text-xs font-inter-420-20 tracking-[0.32px] pl-1',
+                    forwardedLabelColor ? '' : variantTextMap[variant],
+                  )}>
+                  {i18n.t('CONVERSATION.FORWARDED_MESSAGE')}
+                </Text>
+              </View>
+            ) : null}
             {children}
             {/* Highlight overlay for target message */}
             {isTargetMessage && (
@@ -242,17 +261,9 @@ const MessageWrapper = ({
 export const MessageComponent = (props: MessageComponentProps) => {
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
-  const { item, currentUserId, isEmailInbox, isTargetMessage = false } = props;
-  const {
-    messageType,
-    contentType,
-    status,
-    sender,
-    groupWithNext,
-    groupWithPrevious,
-    senderId,
-    senderType,
-  } = item;
+  const { item, isEmailInbox, isTargetMessage = false } = props;
+  const [isForwardSheetOpen, setIsForwardSheetOpen] = useState(false);
+  const { messageType, contentType, status, sender, groupWithNext, groupWithPrevious } = item;
 
   const hapticSelection = useHaptic();
   const conversation = useAppSelector(state => selectConversationById(state, conversationId));
@@ -380,6 +391,17 @@ export const MessageComponent = (props: MessageComponentProps) => {
       });
     }
 
+    // Forward any message that carries content the server can copy, mirroring the web condition:
+    // no activity/deleted (already excluded above), nothing still sending or failed.
+    if ((hasText || hasAttachments) && !isFailedOrProcessing) {
+      menuOptions.push({
+        title: i18n.t('CONVERSATION.LONG_PRESS_ACTIONS.FORWARD'),
+        icon: <ForwardIcon />,
+        handleOnPressMenuOption: () => setIsForwardSheetOpen(true),
+        destructive: false,
+      });
+    }
+
     if (hasAttachments || hasText) {
       menuOptions.push({
         title: i18n.t('CONVERSATION.LONG_PRESS_ACTIONS.DELETE_MESSAGE'),
@@ -398,29 +420,24 @@ export const MessageComponent = (props: MessageComponentProps) => {
     return true;
   };
 
-  const isMyMessage = () => {
-    if (status === MESSAGE_STATUS.PROGRESS && messageType === MESSAGE_TYPES.OUTGOING) {
-      return true;
-    }
-
-    const senderIdentifier = senderId ?? sender?.id;
-    const senderTypeValue = senderType ?? sender?.type;
-
-    if (!senderTypeValue || !senderIdentifier) {
-      return false;
-    }
-
-    return (
-      senderTypeValue.toLowerCase() === SENDER_TYPES.USER.toLowerCase() &&
-      currentUserId === senderIdentifier
-    );
-  };
-
+  // Alignment: our side (any agent identity, bot, template) on the right, the customer
+  // on the left, activity entries centered. The sender type is authoritative when the
+  // API provides one, so every agent account resolves identically; message type covers
+  // everything else (pending sends, bot/template entries, messages without a sender).
   const orientation = () => {
-    if (isMyMessage()) {
+    if (messageType === MESSAGE_TYPES.ACTIVITY) {
+      return ORIENTATION.CENTER;
+    }
+    const senderTypeValue = String(sender?.type ?? '').toLowerCase();
+    if (senderTypeValue === SENDER_TYPES.CONTACT.toLowerCase()) {
+      return ORIENTATION.LEFT;
+    }
+    if (senderTypeValue === SENDER_TYPES.USER.toLowerCase()) {
       return ORIENTATION.RIGHT;
     }
-    if (messageType === MESSAGE_TYPES.ACTIVITY) return ORIENTATION.CENTER;
+    if (messageType === MESSAGE_TYPES.OUTGOING || messageType === MESSAGE_TYPES.TEMPLATE) {
+      return ORIENTATION.RIGHT;
+    }
     return ORIENTATION.LEFT;
   };
 
@@ -524,5 +541,16 @@ export const MessageComponent = (props: MessageComponentProps) => {
     );
   };
 
-  return renderMessageContent();
+  return (
+    <React.Fragment>
+      {renderMessageContent()}
+      {isForwardSheetOpen ? (
+        <ForwardMessageSheet
+          message={item}
+          sourceConversationId={conversationId}
+          onClose={() => setIsForwardSheetOpen(false)}
+        />
+      ) : null}
+    </React.Fragment>
+  );
 };

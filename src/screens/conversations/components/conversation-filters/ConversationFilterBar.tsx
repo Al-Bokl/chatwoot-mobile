@@ -5,8 +5,10 @@ import { BottomSheetType, setBottomSheetState } from '@/store/conversation/conve
 import { selectFilters } from '@/store/conversation/conversationFilterSlice';
 import { BaseFilterOption, FilterBar } from '@/components-next';
 import { AssigneeOptions, StatusOptions, SortOptions } from '@/types/common/ConversationStatus';
+import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import i18n from '@/i18n';
 
+// Assignee type, status and sort order are admin-level controls; the inbox filter stays for everyone.
 export const ConversationFilterOptions: BaseFilterOption[] = [
   {
     type: 'assignee_type',
@@ -29,6 +31,7 @@ export const ConversationFilterBar = () => {
   const dispatch = useAppDispatch();
   const inboxes = useAppSelector(selectAllInboxes);
   const selectedFilters = useAppSelector(selectFilters);
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
 
   const getInboxOptions = (inboxes: { id: number; name: string }[]) => {
     const options: Record<string, string> = {
@@ -41,7 +44,7 @@ export const ConversationFilterBar = () => {
   };
 
   const dynamicFilterOptions = [
-    ...ConversationFilterOptions,
+    ...(isSuperAdminUser ? ConversationFilterOptions : []),
     {
       type: 'inbox_id' as const,
       options: getInboxOptions(inboxes),

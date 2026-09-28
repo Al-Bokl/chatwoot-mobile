@@ -23,7 +23,6 @@ import { conversationParticipantActions } from '@/store/conversation-participant
 import { MESSAGE_TYPES, SCREENS } from '@/constants';
 import { Message } from '@/types';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
-import { selectUserId } from '@/store/auth/authSelectors';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
 
 type DateSeparator = { date: string; type: 'date' };
@@ -98,12 +97,8 @@ export const MessagesListContainer = () => {
     setAddMenuOptionSheetState(false);
   }, [attachments]);
 
-  useEffect(() => {
-    if (conversation) {
-      dispatch(conversationActions.markMessageRead({ conversationId }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Opening the conversation deliberately does NOT mark it read; the conversation only
+  // becomes read once this account sends an outgoing message (see sendMessage/retryMessage).
 
   const lastMessageId = useCallback(() => {
     if (messages && messages.length) {
@@ -285,7 +280,6 @@ export const MessagesListContainer = () => {
   const { inboxId } = conversation || {};
   const inbox = useAppSelector(state => (inboxId ? selectInboxById(state, inboxId) : undefined));
   const isEmailInbox = isAnEmailChannel(inbox);
-  const userId = useAppSelector(selectUserId);
 
   const clearScrollToMessageId = useCallback(
     () => setScrollToMessageId(undefined),
@@ -328,7 +322,6 @@ export const MessagesListContainer = () => {
           onEndReached={onEndReached}
           onStartReached={onStartReached}
           isEmailInbox={isEmailInbox}
-          currentUserId={userId as number}
           isSearchNavigation={messageId !== undefined}
           highlightedMessageId={highlightedMessageId}
         />

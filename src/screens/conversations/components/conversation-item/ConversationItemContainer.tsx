@@ -19,6 +19,7 @@ import { selectContactById } from '@/store/contact/contactSelectors';
 import { selectTypingUsersByConversationId } from '@/store/conversation/conversationTypingSlice';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { selectAllLabels } from '@/store/label/labelSelectors';
+import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 
 import { isContactTyping, getLastMessage, getTypingUsersText } from '@/utils';
 import { Icon, Swipeable } from '@/components-next/common';
@@ -96,6 +97,7 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   const typingUsers = useAppSelector(selectTypingUsersByConversationId(id));
   const selected = useAppSelector(selectSelected);
   const currentState = useAppSelector(selectCurrentState);
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
 
   const { availabilityStatus, name: contactName, thumbnail: contactThumbnail } = contact || {};
   const isSelected = useMemo(() => id in selected, [selected, id]);
@@ -119,9 +121,13 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   }, [dispatch, conversationItem, actionsModalSheetRef]);
 
   const onLongPressAction = useCallback(() => {
+    // Bulk selection and its actions are restricted to Super Admins.
+    if (!isSuperAdminUser) {
+      return;
+    }
     dispatch(clearSelection());
     dispatch(setCurrentState('Select'));
-  }, [dispatch]);
+  }, [dispatch, isSuperAdminUser]);
 
   const onPressAction = useCallback(() => {
     if (currentState === 'Select') {
@@ -164,15 +170,20 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     typingText: typingText as string | undefined,
   };
 
+  // The Status swipe is restricted to Super Admins: omitting the right element disables
+  // the right-swipe gesture entirely (Swipeable gates on the element being provided),
+  // so agents get no swipe UI and no action path — it is not just visually hidden.
+  const rightSwipeElement = isSuperAdminUser ? <StatusComponent /> : undefined;
+
   return (
     <Swipeable
       spacing={27}
       leftElement={unreadCount > 0 ? <ReadComponent /> : <UnreadComponent />}
-      rightElement={<StatusComponent />}
+      rightElement={rightSwipeElement}
       handleLeftElementPress={markMessageReadOrUnread}
       handleOnLeftOverswiped={markMessageReadOrUnread}
-      handleRightElementPress={onStatusAction}
-      handleOnRightOverswiped={onStatusAction}
+      handleRightElementPress={isSuperAdminUser ? onStatusAction : undefined}
+      handleOnRightOverswiped={isSuperAdminUser ? onStatusAction : undefined}
       handleLongPress={onLongPressAction}
       handlePress={onPressAction}
       triggerOverswipeOnFlick

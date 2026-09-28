@@ -13,6 +13,17 @@ describe('conversationFilter reducer', () => {
     });
   });
 
+  describe('defaultFilterState', () => {
+    it('defaults assignee type, status and sort order for every user', () => {
+      expect(defaultFilterState).toEqual({
+        assignee_type: 'all',
+        status: 'all',
+        sort_by: 'latest',
+        inbox_id: '0',
+      });
+    });
+  });
+
   describe('setFilters', () => {
     it('should update filter value for given key', () => {
       const initialState = {

@@ -32,6 +32,8 @@ import type {
   TranslateMessagePayload,
   TranslateMessageAPIResponse,
   RetryMessagePayload,
+  ForwardMessagePayload,
+  ForwardMessageAPIResponse,
 } from './conversationTypes';
 
 import {
@@ -241,5 +243,22 @@ export class ConversationService {
       { target_language: targetLanguage },
     );
     return response.data;
+  }
+
+  static async forwardMessage(payload: ForwardMessagePayload): Promise<ForwardMessageAPIResponse> {
+    const { conversationId, messageId, destinationConversationIds, includeAttachments, asPrivate } =
+      payload;
+    const response = await apiService.post<ForwardMessageAPIResponse>(
+      `conversations/${conversationId}/messages/${messageId}/forward`,
+      {
+        destination_conversation_ids: destinationConversationIds,
+        include_attachments: includeAttachments,
+        as_private: asPrivate,
+      },
+    );
+    return {
+      forwarded: (response.data.forwarded || []).map(transformMessage),
+      failed: response.data.failed || [],
+    };
   }
 }

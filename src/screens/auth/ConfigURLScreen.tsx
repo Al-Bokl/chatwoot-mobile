@@ -30,14 +30,16 @@ const ConfigURLScreen = () => {
     formState: { errors },
   } = useForm<{ url: string }>({
     defaultValues: {
-      // STG/PRD mode: EXPO_PUBLIC_CHATWOOT_BASE_URL (from .env.stg / .env.prd)
-      // pre-selects the backend; the field stays editable for other installations.
+      // Development mode: EXPO_PUBLIC_CHATWOOT_BASE_URL (from .env.development /
+      // .env.prd) pre-selects the backend; the field stays editable for other
+      // installations. Only the implied https:// scheme is stripped — an
+      // explicit http:// marks a local backend and has to survive to submit.
       url: process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL
-        ? process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL.replace(/^https?:\/\//, '')
+        ? process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL.replace(/^https:\/\//i, '')
         : baseUrl
           ? baseUrl
           : appName === 'Chatwoot'
-            ? 'app.chatwoot.com'
+            ? 'chat.albokl.com'
             : '',
     },
   });

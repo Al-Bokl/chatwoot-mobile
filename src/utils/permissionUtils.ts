@@ -25,3 +25,16 @@ export const getUserPermissions = (user: User | null, accountId: number | null):
     return [];
   }
 };
+
+// Super Admin is the instance-level `SuperAdmin` user type or an account `administrator`.
+// Single source of truth for gating the Inbox tab, admin conversation filters and bulk selection.
+export const isSuperAdmin = (user: User | null): boolean => {
+  if (!user) {
+    return false;
+  }
+  if (user.type === 'SuperAdmin') {
+    return true;
+  }
+  const currentAccount = getCurrentAccount(user, user.account_id);
+  return currentAccount?.role === 'administrator';
+};

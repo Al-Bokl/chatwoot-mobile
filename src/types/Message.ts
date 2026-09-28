@@ -42,10 +42,19 @@ export type ImageMetadata = {
   coordinatesLong: number;
 };
 
+export type ForwardedMessageSource = {
+  messageId: number;
+  conversationId: number;
+  conversationDisplayId: number;
+  inboxName: string;
+  senderName: string;
+};
+
 export type MessageContentAttributes = {
   inReplyTo: number;
   inReplyToExternalId: null;
   deleted?: boolean;
+  forwardedFrom?: ForwardedMessageSource | null;
   email?: {
     subject: string;
     from?: string[]; // Ensure this line is present

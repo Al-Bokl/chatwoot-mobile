@@ -39,7 +39,6 @@ type MessagesListPresentationProps = {
   onEndReached: () => void;
   onStartReached: () => void;
   isEmailInbox: boolean;
-  currentUserId: number;
   isSearchNavigation?: boolean;
   highlightedMessageId?: number;
 };
@@ -51,7 +50,6 @@ export const MessagesList = ({
   onEndReached,
   onStartReached,
   isEmailInbox,
-  currentUserId,
   isSearchNavigation = false,
   highlightedMessageId,
 }: MessagesListPresentationProps) => {
@@ -73,7 +71,6 @@ export const MessagesList = ({
         item={item}
         index={index}
         isEmailInbox={isEmailInbox}
-        currentUserId={currentUserId}
         isTargetMessage={isTarget}
       />
     );

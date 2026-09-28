@@ -216,7 +216,9 @@
     "LONG_PRESS_ACTIONS": {
       "COPY": "نسخ",
       "REPLY": "إضافة رد",
-      "DELETE_MESSAGE": "Delete message"
+      "DELETE_MESSAGE": "Delete message",
+      "FORWARD": "إعادة توجيه",
+      "TRANSLATE": "ترجمة"
     },
     "EMAIL_HEADER": {
       "FROM": "من",
@@ -240,7 +242,20 @@
         "EMPTY": "No priority added",
         "EDIT": "تعديل"
       }
-    }
+    },
+    "FORWARD_MESSAGE": {
+      "TITLE": "إعادة توجيه الرسالة",
+      "SEARCH_PLACEHOLDER": "البحث في المحادثات",
+      "ACTION": "إعادة توجيه",
+      "EMPTY": "لا توجد محادثات",
+      "FETCH_ERROR": "تعذّر تحميل المحادثات",
+      "RETRY": "إعادة المحاولة",
+      "INCLUDE_ATTACHMENTS": "تضمين المرفقات",
+      "SUCCESS": "تمت إعادة توجيه الرسالة",
+      "PARTIAL_FAILURE": "تمت إعادة توجيه الرسالة، لكن فشلت بعض المحادثات",
+      "ERROR": "فشلت إعادة توجيه الرسالة"
+    },
+    "FORWARDED_MESSAGE": "تم التوجيه"
   },
   "FILTER": {
     "ALL_INBOXES": "كل البريد",

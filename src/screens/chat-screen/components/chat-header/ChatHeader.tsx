@@ -1,12 +1,11 @@
 import React from 'react';
-import { ImageSourcePropType, Keyboard, Platform, Pressable } from 'react-native';
+import { ImageSourcePropType, Keyboard, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Avatar, Icon } from '@/components-next';
-import { ChevronLeft, Overflow, ResolvedIcon, SLAIcon } from '@/svg-icons';
+import { ChevronLeft, SLAIcon } from '@/svg-icons';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import { tailwind } from '@/theme';
-import { ChatDropdownMenu, DashboardList } from './DropdownMenu';
 import { SLAEvent } from '@/types/common';
 import { useRefsContext } from '@/context';
 import { SlaEvents } from './SlaEvents';
@@ -14,29 +13,23 @@ import { SlaEvents } from './SlaEvents';
 type ChatHeaderProps = {
   name: string;
   imageSrc: ImageSourcePropType;
-  isResolved: boolean;
   isSlaMissed?: boolean;
   hasSla?: boolean;
   slaEvents?: SLAEvent[];
-  dashboardsList: DashboardList[];
   statusText?: string;
   onBackPress: () => void;
   onContactDetailsPress: () => void;
-  onToggleChatStatus: () => void;
 };
 
 export const ChatHeader = ({
   name,
   imageSrc,
-  isResolved,
   slaEvents,
   isSlaMissed,
   hasSla,
   statusText,
-  dashboardsList,
   onBackPress,
   onContactDetailsPress,
-  onToggleChatStatus,
 }: ChatHeaderProps) => {
   const { slaEventsSheetRef } = useRefsContext();
 
@@ -74,31 +67,11 @@ export const ChatHeader = ({
         </Animated.View>
 
         <Animated.View
-          style={tailwind.style(
-            `flex flex-row flex-1 justify-end ${Platform.OS === 'ios' ? 'gap-4' : ''}`,
-          )}>
-          <Animated.View style={tailwind.style('flex flex-row items-center gap-4')}>
-            {hasSla && (
-              <Pressable hitSlop={8} onPress={toggleSlaEventsSheet}>
-                <Icon icon={<SLAIcon color={isSlaMissed ? '#E13D45' : '#BBBBBB'} />} size={24} />
-              </Pressable>
-            )}
-            <Pressable hitSlop={8} onPress={onToggleChatStatus}>
-              <Icon
-                icon={
-                  <ResolvedIcon
-                    strokeWidth={2}
-                    {...(isResolved && { stroke: tailwind.color('bg-green-700') })}
-                  />
-                }
-                size={24}
-              />
+          style={tailwind.style('flex flex-row flex-1 justify-end items-center gap-4')}>
+          {hasSla && (
+            <Pressable hitSlop={8} onPress={toggleSlaEventsSheet}>
+              <Icon icon={<SLAIcon color={isSlaMissed ? '#E13D45' : '#BBBBBB'} />} size={24} />
             </Pressable>
-          </Animated.View>
-          {dashboardsList.length > 0 && (
-            <ChatDropdownMenu dropdownMenuList={dashboardsList}>
-              <Icon icon={<Overflow strokeWidth={2} />} size={24} />
-            </ChatDropdownMenu>
           )}
         </Animated.View>
       </Animated.View>

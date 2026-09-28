@@ -1,18 +1,29 @@
 {
+  // Chatwoot mobile run configurations — two modes, nothing else.
+  //
+  //   Local Dev → Metro against a Chatwoot server on this machine (http://localhost:3001)
+  //   PRD       → Metro against the production backend (https://chat.albokl.com)
+  //
+  // Both modes run the app from LOCAL SOURCE with Metro and Fast Refresh; the
+  // only difference is the backend .env.development / .env.prd selects. Neither
+  // deploys anything. `android:*` builds and installs the debug app on the
+  // connected device, then starts Metro.
+  //
+  // Secondary commands live in Terminal → Run Task… (see .vscode/tasks.json).
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "STG",
+      "name": "Local Dev",
       "type": "node-terminal",
       "request": "launch",
-      "command": "pnpm android:stg",
+      "command": "pnpm android:dev",
       "cwd": "${workspaceFolder}",
       "serverReadyAction": {
         "pattern": "Waiting on (https?://\\S+)",
         "uriFormat": "%s",
         "action": "debugWithChrome"
       },
-      "icon": "beaker"
+      "icon": "device-mobile"
     },
     {
       "name": "PRD",

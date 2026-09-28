@@ -2,12 +2,12 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Metro: STG only",
+      "label": "Metro: Local Dev only",
       "type": "shell",
-      "command": "pnpm start:stg",
+      "command": "pnpm start:dev",
       "isBackground": true,
       "problemMatcher": [],
-      "detail": "Start Metro with stg-chat.albokl.com (app already installed on device)"
+      "detail": "Start Metro with http://localhost:3001 (debug app already installed on device)"
     },
     {
       "label": "Metro: PRD only",
@@ -15,7 +15,14 @@
       "command": "pnpm start:prd",
       "isBackground": true,
       "problemMatcher": [],
-      "detail": "Start Metro with chat.albokl.com (app already installed on device)"
+      "detail": "Start Metro with https://chat.albokl.com (debug app already installed on device)"
+    },
+    {
+      "label": "Android: reverse backend port (:3001)",
+      "type": "shell",
+      "command": "adb reverse tcp:3001 tcp:3001",
+      "problemMatcher": [],
+      "detail": "Expose the locally running backend to a physical device"
     },
     {
       "label": "Android: list devices",

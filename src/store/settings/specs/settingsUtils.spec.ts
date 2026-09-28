@@ -1,4 +1,5 @@
 import {
+  buildInstallationUrls,
   buildWebSocketUrl,
   checkValidUrl,
   extractDomain,
@@ -70,8 +71,54 @@ describe('buildWebSocketUrl', () => {
   it.each([
     ['app.chatwoot.com', 'wss://app.chatwoot.com/cable'],
     ['chatwoot.example.com:3000', 'wss://chatwoot.example.com:3000/cable'],
-  ])('builds the cable endpoint for %s', (host, expected) => {
+  ])('builds the secure cable endpoint for %s by default', (host, expected) => {
     expect(buildWebSocketUrl(host)).toBe(expected);
+  });
+
+  it('builds a plain ws:// endpoint when secure is false', () => {
+    expect(buildWebSocketUrl('localhost:3001', { secure: false })).toBe(
+      'ws://localhost:3001/cable',
+    );
+  });
+});
+
+describe('buildInstallationUrls', () => {
+  it('derives a plain-scheme API and cable endpoint from an http:// value', () => {
+    expect(buildInstallationUrls('http://localhost:3001')).toEqual({
+      host: 'localhost:3001',
+      installationUrl: 'http://localhost:3001/',
+      webSocketUrl: 'ws://localhost:3001/cable',
+    });
+  });
+
+  it('derives a secure API and cable endpoint from an https:// value', () => {
+    expect(buildInstallationUrls('https://chat.albokl.com')).toEqual({
+      host: 'chat.albokl.com',
+      installationUrl: 'https://chat.albokl.com/',
+      webSocketUrl: 'wss://chat.albokl.com/cable',
+    });
+  });
+
+  it('treats a bare host as secure', () => {
+    expect(buildInstallationUrls('chat.albokl.com').webSocketUrl).toBe(
+      'wss://chat.albokl.com/cable',
+    );
+  });
+
+  it('treats bare localhost loopback as plain http', () => {
+    expect(buildInstallationUrls('localhost:3001')).toEqual({
+      host: 'localhost:3001',
+      installationUrl: 'http://localhost:3001/',
+      webSocketUrl: 'ws://localhost:3001/cable',
+    });
+  });
+
+  it('treats bare 10.0.2.2 emulator loopback as plain http', () => {
+    expect(buildInstallationUrls('10.0.2.2:3001')).toEqual({
+      host: '10.0.2.2:3001',
+      installationUrl: 'http://10.0.2.2:3001/',
+      webSocketUrl: 'ws://10.0.2.2:3001/cable',
+    });
   });
 });
 
@@ -102,6 +149,16 @@ describe('repairPersistedWebSocketUrl', () => {
     const state = stateWith({
       baseUrl: 'app.chatwoot.com',
       webSocketUrl: 'wss://app.chatwoot.com/cable',
+    });
+
+    expect(repairPersistedWebSocketUrl(state)).toBe(state);
+  });
+
+  it('leaves a plain ws:// endpoint for a locally served backend alone', () => {
+    const state = stateWith({
+      baseUrl: 'localhost:3001',
+      installationUrl: 'http://localhost:3001/',
+      webSocketUrl: 'ws://localhost:3001/cable',
     });
 
     expect(repairPersistedWebSocketUrl(state)).toBe(state);

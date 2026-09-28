@@ -10,14 +10,8 @@ const meta: Meta<typeof ChatHeader> = {
   args: {
     name: 'John Doe',
     imageSrc: { uri: 'https://i.pravatar.cc/300' },
-    isResolved: false,
-    dashboardsList: [
-      { title: 'Dashboard 1', onSelect: () => {} },
-      { title: 'Dashboard 2', onSelect: () => {} },
-    ],
     onBackPress: () => {},
     onContactDetailsPress: () => {},
-    onToggleChatStatus: () => {},
   },
   decorators: [
     Story => (
@@ -34,7 +28,6 @@ type Story = StoryObj<typeof ChatHeader>;
 export const Default: Story = {
   args: {
     name: 'John Doe',
-    isResolved: false,
   },
 };
 
@@ -58,30 +51,8 @@ export const AllVariants: Story = {
         <ChatHeader
           name="John Doe"
           imageSrc={{ uri: 'https://i.pravatar.cc/300' }}
-          isResolved={false}
-          dashboardsList={[
-            { title: 'Dashboard 1', onSelect: () => {} },
-            { title: 'Dashboard 2', onSelect: () => {} },
-          ]}
           onBackPress={() => {}}
           onContactDetailsPress={() => {}}
-          onToggleChatStatus={() => {}}
-        />
-      </HeaderContainer>
-
-      <Title title="Resolved Chat" />
-      <HeaderContainer>
-        <ChatHeader
-          name="Jane Smith"
-          imageSrc={{ uri: 'https://i.pravatar.cc/300' }}
-          isResolved={true}
-          dashboardsList={[
-            { title: 'Dashboard 1', onSelect: () => {} },
-            { title: 'Dashboard 2', onSelect: () => {} },
-          ]}
-          onBackPress={() => {}}
-          onContactDetailsPress={() => {}}
-          onToggleChatStatus={() => {}}
         />
       </HeaderContainer>
 
@@ -90,14 +61,8 @@ export const AllVariants: Story = {
         <ChatHeader
           name="This is a very long name that should be truncated properly in the UI"
           imageSrc={{ uri: 'https://i.pravatar.cc/300' }}
-          isResolved={false}
-          dashboardsList={[
-            { title: 'Dashboard 1', onSelect: () => {} },
-            { title: 'Dashboard 2', onSelect: () => {} },
-          ]}
           onBackPress={() => {}}
           onContactDetailsPress={() => {}}
-          onToggleChatStatus={() => {}}
         />
       </HeaderContainer>
 
@@ -106,14 +71,8 @@ export const AllVariants: Story = {
         <ChatHeader
           name="This is a very long name that should be truncated properly in the UI"
           imageSrc={{ uri: 'https://i.pravatar.cc/300' }}
-          isResolved={false}
-          dashboardsList={[
-            { title: 'Dashboard 1', onSelect: () => {} },
-            { title: 'Dashboard 2', onSelect: () => {} },
-          ]}
           onBackPress={() => {}}
           onContactDetailsPress={() => {}}
-          onToggleChatStatus={() => {}}
           isSlaMissed={true}
           hasSla={true}
         />
@@ -124,14 +83,8 @@ export const AllVariants: Story = {
         <ChatHeader
           name="This is a very long name that should be truncated properly in the UI"
           imageSrc={{ uri: 'https://i.pravatar.cc/300' }}
-          isResolved={false}
-          dashboardsList={[
-            { title: 'Dashboard 1', onSelect: () => {} },
-            { title: 'Dashboard 2', onSelect: () => {} },
-          ]}
           onBackPress={() => {}}
           onContactDetailsPress={() => {}}
-          onToggleChatStatus={() => {}}
           isSlaMissed={false}
           hasSla={true}
         />
