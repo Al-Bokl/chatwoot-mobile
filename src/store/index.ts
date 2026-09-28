@@ -91,6 +91,13 @@ export const store = configureStore({
           'auth/setCurrentUserAvailability',
           'contact/updateContactsPresence',
         ],
+        // The store persists an offline cache of every conversation, message
+        // list and contact, so the dev-only full-state scan exceeds the 32ms
+        // default on its first cache-cold walk after rehydration. warnAfter
+        // only gates this perf hint — non-serializable values are still
+        // reported at any threshold. 256 matches immutableCheck below, which
+        // was raised for the same large-state reason.
+        warnAfter: 256,
       },
       immutableCheck: { warnAfter: 256 },
     }).concat(middlewares) as typeof getDefaultMiddleware extends (...args: unknown[]) => infer R

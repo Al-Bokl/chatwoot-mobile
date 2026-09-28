@@ -33,7 +33,10 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { contactLabelActions } from '@/store/contact/contactLabelActions';
 import { getContactCustomAttributes } from '@/store/custom-attribute/customAttributeSlice';
 import { selectContactById } from '@/store/contact/contactSelectors';
-import { selectContactLabelsByContactId } from '@/store/contact/contactLabelSlice';
+import {
+  EMPTY_CONTACT_LABELS,
+  selectContactLabelsByContactId,
+} from '@/store/contact/contactLabelSlice';
 import i18n from '@/i18n';
 
 type ContactDetailsScreenProps = NativeStackScreenProps<
@@ -172,7 +175,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   const hasContactCustomAttributes = usedContactCustomAttributes.length > 0;
 
   const contactLabels = useAppSelector(state =>
-    contactId ? selectContactLabelsByContactId(contactId)(state) : [],
+    contactId ? selectContactLabelsByContactId(contactId)(state) : EMPTY_CONTACT_LABELS,
   );
 
   useEffect(() => {

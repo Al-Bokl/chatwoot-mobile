@@ -28,7 +28,12 @@ const contactLabelsSlice = createSlice({
 
 export const selectContactLabels = (state: RootState) => state.contactLabels.records;
 
+// Stable fallback so selectors for contacts without stored labels return the
+// same reference on every call; a fresh `[]` per call trips react-redux's
+// "returned a different result" re-render warning.
+export const EMPTY_CONTACT_LABELS: string[] = [];
+
 export const selectContactLabelsByContactId = (contactId: number) => (state: RootState) =>
-  state.contactLabels.records[contactId] || [];
+  state.contactLabels.records[contactId] ?? EMPTY_CONTACT_LABELS;
 
 export default contactLabelsSlice.reducer;

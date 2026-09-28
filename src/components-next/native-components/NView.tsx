@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+import { unstable_NativeView } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-export const NativeView =
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  require('react-native/Libraries/Components/View/ViewNativeComponent').default;
+export const NativeView = unstable_NativeView;
 
-export const AnimatedNativeView = Animated.createAnimatedComponent(
-  NativeView,
-) as unknown as typeof NativeView;
+// No cast back down to typeof NativeView: call sites pass reanimated props
+// (layout/entering, animated style handles) that only the AnimatedComponent
+// type accepts.
+export const AnimatedNativeView = Animated.createAnimatedComponent(NativeView);

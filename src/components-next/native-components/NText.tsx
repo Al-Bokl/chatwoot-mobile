@@ -1,4 +1,5 @@
-// eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-export const NativeText = require('react-native/Libraries/Text/TextNativeComponent');
+import { unstable_NativeText } from 'react-native';
+
+export const NativeText = unstable_NativeText;
 
 // export const AnimatedNativeText = Animated.createAnimatedComponent(NativeText);

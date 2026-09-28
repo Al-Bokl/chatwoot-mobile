@@ -73,15 +73,35 @@ export const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
 
   const { height: windowHeight } = useWindowDimensions();
   const innerRef = useRef<TrueSheet>(null);
+  // Mirrors the native sheet's presented state. TrueSheet logs a warning for
+  // every redundant imperative call (dismiss-when-closed, present-when-
+  // presented), so gate them here. Kept accurate by the native did-present /
+  // did-dismiss events — which also cover drag and back-button dismissals —
+  // and rolled back if a present/dismiss promise rejects.
+  const presentedRef = useRef(false);
 
   useImperativeHandle(
     ref,
     () => ({
       present: (index?: number) => {
-        innerRef.current?.present(index).catch(noop);
+        // Native no-ops (and warns on) a repeated present, so mirror that
+        // silently here; call sites rely on the extra call doing nothing.
+        if (presentedRef.current) {
+          return;
+        }
+        presentedRef.current = true;
+        innerRef.current?.present(index).catch(() => {
+          presentedRef.current = false;
+        });
       },
       dismiss: () => {
-        innerRef.current?.dismiss().catch(noop);
+        if (!presentedRef.current) {
+          return;
+        }
+        presentedRef.current = false;
+        innerRef.current?.dismiss().catch(() => {
+          presentedRef.current = true;
+        });
       },
       resize: (index: number) => {
         innerRef.current?.resize(index).catch(noop);
@@ -89,6 +109,16 @@ export const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
     }),
     [],
   );
+
+  const handleDidPresent = () => {
+    presentedRef.current = true;
+    onPresent?.();
+  };
+
+  const handleDidDismiss = () => {
+    presentedRef.current = false;
+    onDismiss?.();
+  };
 
   const resolvedDetents: SheetDetent[] = detents
     ? detents
@@ -115,8 +145,8 @@ export const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
       grabber
       grabberOptions={GRABBER_OPTIONS}
       style={[styles.content, contentStyle]}
-      onDidDismiss={onDismiss}
-      onDidPresent={onPresent}>
+      onDidDismiss={handleDidDismiss}
+      onDidPresent={handleDidPresent}>
       {children}
     </TrueSheet>
   );

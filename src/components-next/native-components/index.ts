@@ -1,5 +1,7 @@
 // A Function from TamagUI - Open Source Library
 // Credit goes to the Author
+import { unstable_NativeView, unstable_TextAncestorContext } from 'react-native';
+
 export function getBaseViews() {
   // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
   const native = require('react-native');
@@ -8,10 +10,11 @@ export function getBaseViews() {
   let TextAncestor;
 
   if (process.env.NODE_ENV !== 'test') {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    View = require('react-native/Libraries/Components/View/ViewNativeComponent').default;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    TextAncestor = require('react-native/Libraries/Text/TextAncestor');
+    // Package-root exports; the old `react-native/Libraries/...` deep imports
+    // they replace are deprecated and warn at bundle time.
+    View = unstable_NativeView;
+    // `react-native/Libraries/Text/TextAncestor` re-exports this context as-is.
+    TextAncestor = unstable_TextAncestorContext;
   }
 
   if (!View) {
