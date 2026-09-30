@@ -1,50 +1,84 @@
-import { formatTimeToShortForm, formatRelativeTime } from '@/utils/dateTimeUtils';
+import i18n from '@/i18n';
+import {
+  formatDate,
+  formatShortRelativeTime,
+  formatRelativeTime,
+  unixTimestampToReadableTime,
+} from '@/utils/dateTimeUtils';
 
-describe('#dynamicTime', () => {
-  it('returns correct value', () => {
-    Date.now = jest.fn(() => new Date(Date.UTC(2023, 1, 14)).valueOf());
+const NOW = new Date(Date.UTC(2023, 1, 14)).valueOf();
+
+describe('formatRelativeTime', () => {
+  beforeEach(() => {
+    // eslint-disable-next-line no-undef
+    Date.now = jest.fn(() => NOW);
+    i18n.locale = 'en';
+  });
+
+  it('returns an English relative string in the en locale', () => {
     expect(formatRelativeTime(1612971343)).toEqual('about 2 years ago');
+  });
+
+  it('returns an Arabic relative string in the ar locale', () => {
+    i18n.locale = 'ar';
+    const value = formatRelativeTime(1612971343);
+    // date-fns Arabic uses grammatical numbers (e.g. عامين for two years)
+    expect(value).toContain('منذ');
   });
 });
 
-describe('formatTimeToShortForm', () => {
-  it('should handle special cases', () => {
-    expect(formatTimeToShortForm('less than a minute ago')).toBe('now');
-    expect(formatTimeToShortForm('a minute ago')).toBe('1m');
-    expect(formatTimeToShortForm('an hour ago')).toBe('1h');
-    expect(formatTimeToShortForm('a day ago')).toBe('1d');
-    expect(formatTimeToShortForm('a month ago')).toBe('1mo');
-    expect(formatTimeToShortForm('a year ago')).toBe('1y');
+describe('formatShortRelativeTime', () => {
+  beforeEach(() => {
+    // eslint-disable-next-line no-undef
+    Date.now = jest.fn(() => NOW);
+    i18n.locale = 'en';
   });
 
-  it('should handle special cases with "ago" suffix', () => {
-    expect(formatTimeToShortForm('less than a minute ago', true)).toBe('now');
-    expect(formatTimeToShortForm('a minute ago', true)).toBe('1m ago');
-    expect(formatTimeToShortForm('an hour ago', true)).toBe('1h ago');
-    expect(formatTimeToShortForm('a day ago', true)).toBe('1d ago');
-    expect(formatTimeToShortForm('a month ago', true)).toBe('1mo ago');
-    expect(formatTimeToShortForm('a year ago', true)).toBe('1y ago');
+  it.each([
+    // [secondsAgo, en, enWithAgo, ar, arWithAgo]
+    [30, 'now', 'now', 'الآن', 'الآن'],
+    [90, '1m', '1m ago', '1د', 'منذ 1د'],
+    [2 * 3600, '2h', '2h ago', '2س', 'منذ 2س'],
+    [3 * 86400, '3d', '3d ago', '3يوم', 'منذ 3يوم'],
+    [6 * 2592000, '6mo', '6mo ago', '6شهر', 'منذ 6شهر'],
+    [2 * 31536000, '2y', '2y ago', '2سنة', 'منذ 2سنة'],
+  ])('%ss ago: en "%s"/"%s", ar "%s"/"%s"', (secondsAgo, en, enAgo, ar, arAgo) => {
+    const timestamp = NOW / 1000 - secondsAgo;
+    expect(formatShortRelativeTime(timestamp)).toBe(en);
+    expect(formatShortRelativeTime(timestamp, true)).toBe(enAgo);
+    i18n.locale = 'ar';
+    expect(formatShortRelativeTime(timestamp)).toBe(ar);
+    expect(formatShortRelativeTime(timestamp, true)).toBe(arAgo);
+    i18n.locale = 'en';
+  });
+});
+
+describe('locale-aware formatting', () => {
+  afterEach(() => {
+    i18n.locale = 'en';
   });
 
-  it('should handle regular time formats', () => {
-    expect(formatTimeToShortForm('2 minutes ago')).toBe('2m');
-    expect(formatTimeToShortForm('5 hours ago')).toBe('5h');
-    expect(formatTimeToShortForm('3 days ago')).toBe('3d');
-    expect(formatTimeToShortForm('6 months ago')).toBe('6mo');
-    expect(formatTimeToShortForm('2 years ago')).toBe('2y');
+  it('formats dates with English months in en', () => {
+    i18n.locale = 'en';
+    // 2023-01-05 12:00 UTC
+    expect(formatDate(1672915200)).toBe('Jan 05, 2023');
   });
 
-  it('should handle regular time formats with "ago" suffix', () => {
-    expect(formatTimeToShortForm('2 minutes ago', true)).toBe('2m ago');
-    expect(formatTimeToShortForm('5 hours ago', true)).toBe('5h ago');
-    expect(formatTimeToShortForm('3 days ago', true)).toBe('3d ago');
-    expect(formatTimeToShortForm('6 months ago', true)).toBe('6mo ago');
-    expect(formatTimeToShortForm('2 years ago', true)).toBe('2y ago');
+  it('formats dates with Arabic months and western numerals in ar', () => {
+    i18n.locale = 'ar';
+    const value = formatDate(1672915200);
+    expect(value).toContain('05');
+    expect(value).toMatch(/2023/);
+    expect(value).not.toMatch(/[٠-٩]/);
+    expect(value).toContain('يناير');
   });
 
-  it('should handle time strings with "about/over/almost"', () => {
-    expect(formatTimeToShortForm('about 2 minutes ago')).toBe(' 2m');
-    expect(formatTimeToShortForm('over 5 hours ago')).toBe(' 5h');
-    expect(formatTimeToShortForm('almost 3 days ago')).toBe(' 3d');
+  it('formats time with localized meridiem', () => {
+    // 21:05 local time on 2023-01-01
+    const timestamp = new Date(2023, 0, 1, 21, 5).getTime() / 1000;
+    i18n.locale = 'en';
+    expect(unixTimestampToReadableTime(timestamp)).toBe('9:05 PM');
+    i18n.locale = 'ar';
+    expect(unixTimestampToReadableTime(timestamp)).toBe('9:05 م');
   });
 });

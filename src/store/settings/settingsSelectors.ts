@@ -1,5 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
+import { isRTLLocale } from '@/utils/rtlUtils';
 
 export const selectSettings = (state: RootState) => state.settings;
 
@@ -9,6 +10,8 @@ export const selectInstallationUrl = createSelector(
 );
 
 export const selectLocale = createSelector(selectSettings, settings => settings.localeValue);
+
+export const selectIsRTL = createSelector(selectLocale, locale => isRTLLocale(locale));
 
 export const selectIsLocaleSet = createSelector(
   selectSettings,

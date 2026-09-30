@@ -1,29 +1,24 @@
 {
-  "WELCOME": "Welcome",
   "COMMON": {
     "ERROR": "Error",
     "ERROR_TITLE": "Unexpected error occurred",
     "REPORT_MESSAGE": "We have reported this to our team ! Please close the app and start again!",
-    "CLOSE": "Close"
-  },
-  "FOOTER": {
-    "HOME": "Home",
-    "CONVERSATION": "Conversations",
-    "NOTIFICATION": "Notifications",
-    "SETTINGS": "Settings"
+    "CLOSE": "Close",
+    "OK": "OK",
+    "YES": "Yes",
+    "NO": "No",
+    "COPIED_TO_CLIPBOARD": "%{value} copied to clipboard"
   },
   "CONFIGURE_URL": {
     "ENTER_URL": "Installation URL",
     "DESCRIPTION": "If you are using a self-hosted installation, input your server URL. Otherwise, use chat.albokl.com.",
     "URL_ERROR": "Enter a valid URL",
     "URL_REQUIRED": "URL is required",
-    "CONNECT": "Connect",
-    "CHANGE_LANGUAGE": "Change language",
-    "ERROR": "Invalid installation url"
+    "CONNECT": "Connect"
   },
   "LOGIN": {
     "TITLE": "Log in to your account",
-    "DESCRIPTION": "You are connected to {{baseUrl}}.",
+    "DESCRIPTION": "You are connected to %{baseUrl}.",
     "EMAIL": "Email",
     "PASSWORD": "Password",
     "EMAIL_REQUIRED": "Email is required",
@@ -37,28 +32,20 @@
     "SSO_INVALID_RESPONSE": "Invalid SSO response. Please try again.",
     "SSO_UNEXPECTED_ERROR": "An unexpected error occurred during SSO login. Please try again.",
     "FORGOT_PASSWORD": "Forgot your password?",
-    "RESET_HERE": "Reset here",
-    "NO_ACCOUNT": "Don't have an account?",
-    "CREATE_ACCOUNT": "Create new account",
-    "SETTINGS": "Settings",
     "CHANGE_LANGUAGE": "Change language",
-    "TERMS": "Terms & Conditions",
     "CHANGE_URL": "Change URL",
     "MFA_SETUP_REQUIRED": {
       "TITLE": "Two-factor authentication required",
       "MESSAGE": "Your account requires two-factor authentication. Sign in on the web to set it up, then come back here.",
       "OPEN_WEB": "Open web app",
       "DISMISS": "OK"
-    }
+    },
+    "OR": "OR"
   },
   "FORGOT_PASSWORD": {
-    "EMAIL": "Please enter your email",
-    "EMAIL_ERROR": "Enter a valid email",
     "RESET_HERE": "Reset password",
-    "HEADER_TITLE": "Reset password",
     "TITLE": "Forgot Password?",
-    "SUB_TITLE": "Don't worry! We got your back",
-    "API_SUCCESS": "Password reset link has been sent to your email address"
+    "SUB_TITLE": "Don't worry! We got your back"
   },
   "MFA": {
     "TITLE": "Two-Factor Authentication",
@@ -75,7 +62,7 @@
     },
     "INSTRUCTIONS": {
       "AUTHENTICATOR": "Enter 6-digit code from your authenticator app",
-      "BACKUP": "Enter your one of your backup code"
+      "BACKUP": "Enter one of your backup codes"
     },
     "PLACEHOLDERS": {
       "BACKUP_CODE": "Enter backup code"
@@ -144,18 +131,10 @@
       }
     },
     "DEFAULT_HEADER_TITLE": "Conversations",
-    "UPDATING": "Updating...",
-    "MINE": "Mine",
-    "UN_ASSIGNED": "Unassigned",
-    "ALL": "All",
     "EMPTY": "There are no active conversations in this group.",
-    "PICTURE_CONTENT": "Picture message",
-    "ATTACHMENT_CONTENT": "File Attachment",
-    "DOWNLOAD": "Download",
     "TODAY": "Today",
     "YESTERDAY": "Yesterday",
     "TYPE_MESSAGE": "Type message",
-    "TYPING": "typing",
     "ALL_CONVERSATION_LOADED": "All conversations loaded",
     "ASSIGN": "Assign conversation",
     "FILE_SIZE_LIMIT": "File exceeds the 5MB attachment limit",
@@ -170,7 +149,7 @@
       "TITLE": "Unable to fetch conversation",
       "RETRY": "Retry",
       "BACK_TO_HOME": "Go back to home",
-      "DESCRIPTION": "It seems like that conversation is not able fetch properly. It could be due to a network issue or the conversation is not available anymore. Please click on the retry button to try again."
+      "DESCRIPTION": "We couldn't load this conversation. It may be due to a network issue, or the conversation may no longer be available. Please tap retry to try again."
     },
     "BOT": "Bot",
     "EMAIL_HEAD": {
@@ -199,10 +178,10 @@
     "DELETE_MESSAGE_SUCCESS": "Message deleted successfully",
     "NO_CONTENT": "No content available",
     "ASSIGN_CHANGE": "Conversation Assignee changed",
-    "TEAM_CHANGE": "Conversation Team changed",
-    "STATUS_CHANGE": "Conversation Status changed",
-    "PRIORITY_CHANGE": "Conversation Priority changed",
-    "PARTICIPANT_CHANGE": "Conversation Participant changed",
+    "TEAM_CHANGE": "Conversation team changed",
+    "STATUS_CHANGE": "Conversation status changed",
+    "PRIORITY_CHANGE": "Conversation priority changed",
+    "PARTICIPANT_CHANGE": "Conversation participant changed",
     "CHANGE_STATUS": "Change status",
     "SEARCH_TEAM": "Search teams",
     "PRIORITY": {
@@ -298,7 +277,17 @@
         "EMPTY": "No priority added",
         "EDIT": "Edit"
       }
-    }
+    },
+    "SELECT_ACTION": "Select action",
+    "SEE_ON_MAP": "See on map",
+    "PRIVATE_NOTE": "Private note",
+    "REPLYING_TO": "Replying to %{name}",
+    "EMAILS_PLACEHOLDER": "Emails separated by commas",
+    "UNDEFINED_VARIABLES_MESSAGE": "You have %{count} undefined variable(s) in your message: %{variables}. Please fix them and try again.",
+    "AUDIO_PREPARE_ERROR": "Error preparing audio file",
+    "RECORDING_ERROR": "Recording error",
+    "FILE_PREVIEW_ERROR": "Could not preview the file",
+    "FILE_LOAD_ERROR": "Could not load the file"
   },
   "FILTER": {
     "ALL_INBOXES": "All inboxes",
@@ -422,7 +411,7 @@
     "SELECT_PARTICIPANTS": "Select agents",
     "ADD_PARTICIPANTS": "Select participants",
     "REMAINING_PARTICIPANTS_TEXT": "others",
-    "REMAINING_PARTICIPANT_TEXT": "other",
+    "REMAINING_PARTICIPANT_TEXT": "others",
     "ADD_PARTICIPANT": "Add Participant"
   },
   "CONTACT_ATTRIBUTES": {
@@ -443,7 +432,7 @@
       "CAMERA": "Camera",
       "ATTACH_FILE": "Attach File",
       "MACROS": "Macros",
-      "WHATSAPP_TEMPLATES": "Whatsapp Templates"
+      "WHATSAPP_TEMPLATES": "WhatsApp Templates"
     }
   },
   "CONVERSATION_TEAMS": {
@@ -485,7 +474,7 @@
     "CHANGE_TEAMS": "Conversation team changed"
   },
   "ERRORS": {
-    "COMMON_ERROR": "Could not connect to the server, Please try again later",
+    "COMMON_ERROR": "Could not connect to the server. Please try again later.",
     "UNABLE_TO_OPEN_LINK": "Could not open this link",
     "OfFLINE": "You must connect to Wi-fi or a cellular network to get online again",
     "CANNOT_FETCH": "There was an error fetching the information, please try again",
@@ -531,16 +520,27 @@
       "TITLE": "SLA Misses",
       "FRT": "First response time",
       "NRT": "Next response time",
-      "RT": "Resolution time",
-      "SHOW_MORE": "{count} more",
-      "HIDE": "Hide {count} rows"
+      "RT": "Resolution time"
     }
   },
   "MACRO": {
     "TITLE": "Macros",
     "SELECT_MACRO": "Select macro",
     "ACTIONS": {
-      "RUN": "Run"
+      "RUN": "Run",
+      "ASSIGN_TEAM": "Assign a team",
+      "ASSIGN_AGENT": "Assign an agent",
+      "ADD_LABEL": "Add a label",
+      "REMOVE_LABEL": "Remove a label",
+      "REMOVE_ASSIGNED_TEAM": "Remove assigned team",
+      "SEND_EMAIL_TRANSCRIPT": "Send an email transcript",
+      "MUTE_CONVERSATION": "Mute conversation",
+      "SNOOZE_CONVERSATION": "Snooze conversation",
+      "RESOLVE_CONVERSATION": "Resolve conversation",
+      "SEND_ATTACHMENT": "Send attachment",
+      "SEND_MESSAGE": "Send a message",
+      "ADD_PRIVATE_NOTE": "Add a private note",
+      "CHANGE_PRIORITY": "Change Priority"
     },
     "EXECUTION_SUCCESS": "Macro executed successfully",
     "EXECUTION_ERROR": "Macro execution failed",
@@ -567,20 +567,25 @@
   },
   "SEARCH": {
     "PLACEHOLDER": "Type 2 or more characters to search",
-    "HINT": "Search by conversation id, email, phone number, messages for better search results.",
+    "HINT": "Search by name, email, phone number, conversation id or message content.",
     "ALL_RESULTS": "All Results",
     "RECENT_SEARCHES": "Recent Searches",
     "CLEAR_ALL": "Clear all",
     "VIEW_MORE": "View more",
     "TAP_TO_RETRY": "Tap to retry",
-    "NO_RESULTS": "No {{sectionLabel}} found for query '{{searchQuery}}'",
+    "NO_RESULTS": "No %{sectionLabel} found for query '%{searchQuery}'",
     "ERROR_CANCELLED": "Couldn't load results.",
     "ERROR_GENERIC": "Something went wrong. Please try again.",
     "SECTIONS": {
       "CONTACTS": "Contacts",
       "CONVERSATIONS": "Conversations",
       "MESSAGES": "Messages"
-    }
+    },
+    "RESULTS": "Results",
+    "WROTE": "wrote:",
+    "FROM": "From",
+    "EMAIL": "Email",
+    "EMAIL_SUBJECT": "Email Subject"
   },
   "COPILOT": {
     "IMPROVE_REPLY": "Improve reply",
@@ -598,5 +603,34 @@
     "TONE_CONFIDENT": "Confident",
     "GENERATION_FAILED": "Failed to generate content. Please try again.",
     "FOLLOW_UP_FAILED": "Failed to send follow-up. Please try again."
+  },
+  "PERMISSIONS": {
+    "TITLE": "Permission Denied",
+    "PHOTO_LIBRARY_BODY": "Permission to access the photo library was denied and cannot be requested again. Enable it in device settings if you want to attach photos.",
+    "CAMERA_BODY": "Permission to access the camera was denied and cannot be requested again. Enable it in device settings if you want to take photos.",
+    "CANCEL": "Cancel",
+    "OPEN_SETTINGS": "Open Settings"
+  },
+  "DEBUG": {
+    "SERVER_VERSION": "Server Version",
+    "INSTALLATION_URL": "Installation URL",
+    "WEB_SOCKET_URL": "Web Socket URL"
+  },
+  "A11Y": {
+    "SEND_MESSAGE": "Send message",
+    "SEND_PRIVATE_NOTE": "Send private note",
+    "TABS_CONVERSATIONS": "Conversations list",
+    "TABS_NOTIFICATIONS": "Notifications inbox",
+    "TABS_SETTINGS": "Settings",
+    "BACK": "Back"
+  },
+  "TIME": {
+    "NOW": "now",
+    "SHORT_AGO": "%{value} ago",
+    "MINUTE": "m",
+    "HOUR": "h",
+    "DAY": "d",
+    "MONTH": "mo",
+    "YEAR": "y"
   }
 }

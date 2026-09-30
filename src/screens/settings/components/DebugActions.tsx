@@ -12,6 +12,8 @@ import {
   selectWebSocketUrl,
 } from '@/store/settings/settingsSelectors';
 
+import i18n from '@/i18n';
+
 type DebugActionCellProps = {
   item: DebugAction;
   index: number;
@@ -27,17 +29,17 @@ interface DebugAction {
 const DEBUG_ACTIONS: DebugAction[] = [
   {
     key: 'chatwoot_version',
-    label: 'Server Version',
+    label: i18n.t('DEBUG.SERVER_VERSION'),
     value: '',
   },
   {
     key: 'installation_url',
-    label: 'Installation URL',
+    label: i18n.t('DEBUG.INSTALLATION_URL'),
     value: '',
   },
   {
     key: 'web_socket_url',
-    label: 'Web Socket URL',
+    label: i18n.t('DEBUG.WEB_SOCKET_URL'),
     value: '',
   },
 ];
@@ -54,7 +56,7 @@ const DebugActionCell = ({ item, index, isLastItem }: DebugActionCellProps) => {
     hapticSelection?.();
     if (value) {
       Clipboard.setString(value);
-      showToast({ message: `${item.label} copied to clipboard` });
+      showToast({ message: i18n.t('COMMON.COPIED_TO_CLIPBOARD', { value: item.label }) });
     }
   };
 

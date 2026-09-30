@@ -9,8 +9,7 @@ import type { Notification } from '@/types/Notification';
 import type { MarkAsReadPayload } from '@/store/notification/notificationTypes';
 import { MarkAsRead, MarkAsUnRead, DeleteIcon } from '@/svg-icons';
 import { InboxItem } from './InboxItem';
-import { formatRelativeTime } from '@/utils/dateTimeUtils';
-import { formatTimeToShortForm } from '@/utils/dateTimeUtils';
+import { formatShortRelativeTime } from '@/utils/dateTimeUtils';
 import { tailwind } from '@/theme';
 import { Icon, Swipeable } from '@/components-next';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
@@ -112,8 +111,7 @@ export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   };
 
   const lastActivityAt = useCallback(() => {
-    const time = formatRelativeTime(item.lastActivityAt);
-    return formatTimeToShortForm(time, true);
+    return formatShortRelativeTime(item.lastActivityAt, true);
   }, [item.lastActivityAt]);
 
   const inbox = useAppSelector(state => selectInboxById(state, inboxId));

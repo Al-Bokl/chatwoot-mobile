@@ -27,9 +27,9 @@ describe('#emptyMacro', () => {
 
 describe('#resolveActionName', () => {
   it('resolve action name from key and return the correct label', () => {
-    expect(resolveActionName(MACRO_ACTION_TYPES[0].key)).toEqual(MACRO_ACTION_TYPES[0].label);
-    expect(resolveActionName(MACRO_ACTION_TYPES[1].key)).toEqual(MACRO_ACTION_TYPES[1].label);
-    expect(resolveActionName(MACRO_ACTION_TYPES[1].key)).not.toEqual(MACRO_ACTION_TYPES[0].label);
+    expect(resolveActionName(MACRO_ACTION_TYPES[0].key)).toEqual('Assign a team');
+    expect(resolveActionName(MACRO_ACTION_TYPES[1].key)).toEqual('Assign an agent');
+    expect(resolveActionName(MACRO_ACTION_TYPES[1].key)).not.toEqual('Assign a team');
     expect(resolveActionName('change_priority')).toEqual('Change Priority');
   });
 

@@ -21,6 +21,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { tailwind } from '@/theme';
 import { useHaptic } from '@/utils';
+import { useAppSelector } from '@/hooks';
+import { selectIsRTL } from '@/store/settings/settingsSelectors';
 import { AnimatedNativeView } from '@/components-next/native-components';
 
 const WIDTH = Dimensions.get('screen').width;
@@ -130,6 +132,13 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
   const hapticWarning = useHaptic('success');
   const hapticSelection = useHaptic();
 
+  // Under RTL the row content mirrors, so gesture translations are converted
+  // to LOGICAL space (+ = toward the left element, - = toward the right
+  // element). Physical transforms re-multiply by dirSign below, keeping the
+  // semantic action (read/unread, status) on the mirrored swipe direction.
+  const isRTL = useAppSelector(selectIsRTL);
+  const dirSign = isRTL ? -1 : 1;
+
   const animStatePos = useSharedValue(0);
   const isGestureActive = useSharedValue(false);
 
@@ -223,7 +232,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
       openedRowIndex.value = index;
     })
     .onUpdate(evt => {
-      const translationX = (evt.translationX + DRAG_TOSS * evt.velocityX) / 1!;
+      const translationX = dirSign * (evt.translationX + DRAG_TOSS * evt.velocityX);
       const rawVal = translationX + startX.value;
       const clampedVal = interpolate(
         rawVal,
@@ -280,7 +289,11 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
        * The below two conditions takes care of triggering the over swipe
        * when `triggerOverswipeOnFlick` is set to true
        */
-      if (hasLeftElement && evt.translationX > maxSnapPointRight && triggerOverswipeOnFlick) {
+      if (
+        hasLeftElement &&
+        evt.translationX * dirSign > maxSnapPointRight &&
+        triggerOverswipeOnFlick
+      ) {
         // The case where you are swiping towards right and the left element is present
         handleOnLeftOverswiped && scheduleOnRN(handleOnLeftOverswiped);
         if (!dragOverSwiped.value) {
@@ -289,7 +302,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         }
         animStatePos.value = withSpring(
           0,
-          { ...rowCloseSpringConfig, velocity: evt.velocityX / 15 },
+          { ...rowCloseSpringConfig, velocity: (evt.velocityX * dirSign) / 15 },
           finished => {
             if (finished) {
               isGestureActive.value = false;
@@ -300,7 +313,11 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         );
         return;
       }
-      if (hasRightElement && evt.translationX < maxSnapPointLeft && triggerOverswipeOnFlick) {
+      if (
+        hasRightElement &&
+        evt.translationX * dirSign < maxSnapPointLeft &&
+        triggerOverswipeOnFlick
+      ) {
         // The case where you are swiping towards left and the right element is present
         handleOnRightOverswiped && scheduleOnRN(handleOnRightOverswiped);
         if (!dragOverSwiped.value) {
@@ -309,7 +326,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         }
         animStatePos.value = withSpring(
           0,
-          { ...rowCloseSpringConfig, velocity: evt.velocityX / 15 },
+          { ...rowCloseSpringConfig, velocity: (evt.velocityX * dirSign) / 15 },
           finished => {
             if (finished) {
               isGestureActive.value = false;
@@ -331,7 +348,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         }
         animStatePos.value = withSpring(
           0,
-          { ...rowCloseSpringConfig, velocity: evt.velocityX / 15 },
+          { ...rowCloseSpringConfig, velocity: (evt.velocityX * dirSign) / 15 },
           finished => {
             if (finished) {
               isGestureActive.value = false;
@@ -347,7 +364,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         /**
          * A case where we need to snap to the closest snap point
          */
-        const velocityModifiedPosition = animStatePos.value + evt.velocityX / 8;
+        const velocityModifiedPosition = animStatePos.value + (evt.velocityX * dirSign) / 8;
         // Conditional Snap points so that we dont open the
         const allSnapPoints = [
           0,
@@ -374,10 +391,10 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
     });
 
   const overlayStyle = useAnimatedStyle(() => {
-    const transform = [{ translateX: animStatePos.value }];
+    const transform = [{ translateX: animStatePos.value * dirSign }];
 
     return { transform };
-  }, [animStatePos]);
+  }, [animStatePos, dirSign]);
 
   const leftStyle = useAnimatedStyle(() => {
     const opacity = percentOpenRight.value > 0 ? 1 : 0;
@@ -397,35 +414,39 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
     return {
       transform: [
         {
-          translateX: dragOverSwiped.value
-            ? interpolate(overSwipedState.value, [0, 1], [0, animStatePos.value - SNAP_POINT])
-            : interpolate(
-                animStatePos.value,
-                [0, SNAP_POINT],
-                [-SNAP_POINT, 0],
-                Extrapolation.CLAMP,
-              ),
+          translateX:
+            dirSign *
+            (dragOverSwiped.value
+              ? interpolate(overSwipedState.value, [0, 1], [0, animStatePos.value - SNAP_POINT])
+              : interpolate(
+                  animStatePos.value,
+                  [0, SNAP_POINT],
+                  [-SNAP_POINT, 0],
+                  Extrapolation.CLAMP,
+                )),
         },
       ],
     };
-  });
+  }, [dirSign]);
 
   const rightTranslation = useAnimatedStyle(() => {
     return {
       transform: [
         {
-          translateX: dragOverSwiped.value
-            ? interpolate(overSwipedState.value, [0, 1], [0, animStatePos.value + SNAP_POINT])
-            : interpolate(
-                animStatePos.value,
-                [0, -SNAP_POINT],
-                [SNAP_POINT, 0],
-                Extrapolation.CLAMP,
-              ),
+          translateX:
+            dirSign *
+            (dragOverSwiped.value
+              ? interpolate(overSwipedState.value, [0, 1], [0, animStatePos.value + SNAP_POINT])
+              : interpolate(
+                  animStatePos.value,
+                  [0, -SNAP_POINT],
+                  [SNAP_POINT, 0],
+                  Extrapolation.CLAMP,
+                )),
         },
       ],
     };
-  });
+  }, [dirSign]);
 
   const tappedCellStyle = useAnimatedStyle(() => {
     return {
@@ -453,10 +474,14 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         onPress={handleOnPressLeft}
         style={[
           StyleSheet.absoluteFill,
-          tailwind.style('flex justify-center items-start', leftElementBgColor),
+          tailwind.style(
+            `flex justify-center ${isRTL ? 'items-end' : 'items-start'}`,
+            leftElementBgColor,
+          ),
           leftStyle,
         ]}>
-        <AnimatedNativeView style={[tailwind.style(`pl-[${spacing}px]`), leftTranslation]}>
+        <AnimatedNativeView
+          style={[tailwind.style(`${isRTL ? 'pr' : 'pl'}-[${spacing}px]`), leftTranslation]}>
           {leftElement}
         </AnimatedNativeView>
       </AnimatedPressable>
@@ -464,10 +489,14 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
         onPress={handleOnPressRight}
         style={[
           StyleSheet.absoluteFill,
-          tailwind.style('flex justify-center items-end', rightElementBgColor),
+          tailwind.style(
+            `flex justify-center ${isRTL ? 'items-start' : 'items-end'}`,
+            rightElementBgColor,
+          ),
           rightStyle,
         ]}>
-        <AnimatedNativeView style={[tailwind.style(`pr-[${spacing}px]`), rightTranslation]}>
+        <AnimatedNativeView
+          style={[tailwind.style(`${isRTL ? 'pl' : 'pr'}-[${spacing}px]`), rightTranslation]}>
           {rightElement}
         </AnimatedNativeView>
       </AnimatedPressable>

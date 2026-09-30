@@ -1,42 +1,54 @@
-import { fromUnixTime, formatDistanceToNow, isSameDay, format, differenceInDays } from 'date-fns';
+import {
+  differenceInDays,
+  differenceInSeconds,
+  format,
+  formatDistanceToNow,
+  fromUnixTime,
+  isSameDay,
+} from 'date-fns';
+import type { Locale } from 'date-fns';
+import { arSA, enUS } from 'date-fns/locale';
 import i18n from '@/i18n';
+import { isRTLLocale } from '@/utils/rtlUtils';
 import { UnixTimestamp } from '@/types';
+
+// Arabic month names and ص/م markers; date-fns v4 interpolates counts as
+// raw numbers, so digits stay western in both languages (product convention).
+const arabicLocale = arSA;
+
+export const getDateLocale = (): Locale => (isRTLLocale(i18n.locale) ? arabicLocale : enUS);
 
 export const formatRelativeTime = (time: number) => {
   const unixTime = fromUnixTime(time);
-  return formatDistanceToNow(unixTime, { addSuffix: true });
+  return formatDistanceToNow(unixTime, { addSuffix: true, locale: getDateLocale() });
 };
 
-export const formatTimeToShortForm = (time: string, withAgo = false) => {
-  const suffix = withAgo ? ' ago' : '';
-  const timeMappings: { [key: string]: string } = {
-    'less than a minute ago': 'now',
-    'a minute ago': `1m${suffix}`,
-    'an hour ago': `1h${suffix}`,
-    'a day ago': `1d${suffix}`,
-    'a month ago': `1mo${suffix}`,
-    'a year ago': `1y${suffix}`,
-  };
-  // Check if the time string is one of the specific cases
-  if (timeMappings[time]) {
-    return timeMappings[time];
+const SHORT_UNITS: [string, number][] = [
+  ['TIME.YEAR', 31536000],
+  ['TIME.MONTH', 2592000],
+  ['TIME.DAY', 86400],
+  ['TIME.HOUR', 3600],
+  ['TIME.MINUTE', 60],
+];
+
+// Compact relative time computed from the actual elapsed seconds — never from
+// parsing a formatted string, so it works identically in every locale.
+export const formatShortRelativeTime = (time: number, withAgo = false) => {
+  const seconds = differenceInSeconds(new Date(Date.now()), fromUnixTime(time));
+  if (seconds < 60) return i18n.t('TIME.NOW');
+  for (const [unitKey, unitSeconds] of SHORT_UNITS) {
+    if (seconds >= unitSeconds) {
+      const shortForm = `${Math.floor(seconds / unitSeconds)}${i18n.t(unitKey)}`;
+      return withAgo ? i18n.t('TIME.SHORT_AGO', { value: shortForm }) : shortForm;
+    }
   }
-  const convertToShortTime = time
-    .replace(/about|over|almost|/g, '')
-    .replace(' minute ago', `m${suffix}`)
-    .replace(' minutes ago', `m${suffix}`)
-    .replace(' hour ago', `h${suffix}`)
-    .replace(' hours ago', `h${suffix}`)
-    .replace(' day ago', `d${suffix}`)
-    .replace(' days ago', `d${suffix}`)
-    .replace(' month ago', `mo${suffix}`)
-    .replace(' months ago', `mo${suffix}`)
-    .replace(' year ago', `y${suffix}`)
-    .replace(' years ago', `y${suffix}`);
-  return convertToShortTime;
+  return i18n.t('TIME.NOW');
 };
 
-export const formatDate = (date: UnixTimestamp, dateFormat = 'MMM dd, yyyy') => {
+export const formatDate = (date: UnixTimestamp, dateFormat?: string) => {
+  // Arabic abbreviated month names (ينا) read poorly; use wide months there.
+  const resolvedFormat =
+    dateFormat ?? (isRTLLocale(i18n.locale) ? 'MMMM dd, yyyy' : 'MMM dd, yyyy');
   const dateObj = fromUnixTime(date);
   const today = new Date();
   const yesterday = new Date(today);
@@ -48,17 +60,11 @@ export const formatDate = (date: UnixTimestamp, dateFormat = 'MMM dd, yyyy') => 
   if (isSameDay(dateObj, yesterday)) {
     return i18n.t('CONVERSATION.YESTERDAY');
   }
-  return format(dateObj, dateFormat);
+  return format(dateObj, resolvedFormat, { locale: getDateLocale() });
 };
 
 export const unixTimestampToReadableTime = (unixTimestamp: number) => {
-  const date = new Date(unixTimestamp * 1000); // Convert Unix timestamp to milliseconds
-  const hours = date.getHours();
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  const formattedHours = (hours % 12 || 12).toString().padStart(2, '0');
-
-  return `${formattedHours}:${minutes} ${ampm}`;
+  return format(new Date(unixTimestamp * 1000), 'h:mm a', { locale: getDateLocale() });
 };
 
 export const getDayDifferenceFromNow = (now: Date, timestampInSeconds: UnixTimestamp) => {
@@ -78,5 +84,5 @@ export const messageStamp = ({
   dateFormat?: string;
 }) => {
   const unixTime = fromUnixTime(time);
-  return format(unixTime, dateFormat);
+  return format(unixTime, dateFormat, { locale: getDateLocale() });
 };

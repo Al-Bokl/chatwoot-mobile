@@ -42,6 +42,8 @@ import { dashboardAppActions } from '@/store/dashboard-app/dashboardAppActions';
 import { customAttributeActions } from '@/store/custom-attribute/customAttributeActions';
 import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 
+import i18n from '@/i18n';
+
 const Tab = createBottomTabNavigator();
 
 export type TabParamList = {
@@ -211,7 +213,7 @@ const Tabs = () => {
           name="Conversations"
           options={{
             headerShown: false,
-            tabBarAccessibilityLabel: 'Conversations list',
+            tabBarAccessibilityLabel: i18n.t('A11Y.TABS_CONVERSATIONS'),
           }}
           component={ConversationStack}
         />
@@ -222,7 +224,7 @@ const Tabs = () => {
           component={InboxStack}
           options={{
             headerShown: false,
-            tabBarAccessibilityLabel: 'Notifications inbox',
+            tabBarAccessibilityLabel: i18n.t('A11Y.TABS_NOTIFICATIONS'),
           }}
         />
       )}
@@ -230,7 +232,7 @@ const Tabs = () => {
         name="Settings"
         options={{
           headerShown: false,
-          tabBarAccessibilityLabel: 'Settings',
+          tabBarAccessibilityLabel: i18n.t('A11Y.TABS_SETTINGS'),
         }}
         component={SettingsStack}
       />

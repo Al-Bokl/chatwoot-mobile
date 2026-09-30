@@ -1,10 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import { Alert, BackHandler, View } from 'react-native';
 import { Provider } from 'react-redux';
-import { Alert, BackHandler } from 'react-native';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store';
+import { useAppSelector } from '@/hooks';
 import { AppNavigator } from '@/navigation';
 import { AppErrorBoundary } from '@/components-next/error-boundary';
+import { selectIsLocaleSet, selectIsRTL } from '@/store/settings/settingsSelectors';
+import { setLocale } from '@/store/settings/settingsSlice';
+import { getDeviceLocale, isRTLLocale, syncNativeDirection } from '@/utils/rtlUtils';
 
 import i18n from '@/i18n';
 
@@ -25,12 +29,35 @@ if (__DEV__) {
   }
 }
 
-const AlboklChat = () => {
+/**
+ * First-launch language detection. Runs once after redux-persist rehydrates:
+ * an explicit (or previously detected) selection always wins; only a store
+ * where no language was ever chosen falls back to the device language.
+ */
+const detectInitialLocale = () => {
+  if (selectIsLocaleSet(store.getState())) return;
+  const detectedLocale = isRTLLocale(getDeviceLocale()) ? 'ar' : 'en';
+  store.dispatch(setLocale(detectedLocale));
+};
+
+/**
+ * The application language controls layout direction. The root `direction`
+ * style mirrors the whole RN subtree immediately on locale change (no reload);
+ * syncNativeDirection additionally aligns the native layer so the next launch
+ * starts in the same direction (navigation transitions, system behaviors).
+ */
+const DirectionGate = ({ children }: { children: React.ReactNode }) => {
+  const isRTL = useAppSelector(selectIsRTL);
+
   useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', handleBackButtonClick);
-    return () => subscription.remove();
-  }, []);
-  const handleBackButtonClick = () => {
+    syncNativeDirection(isRTL);
+  }, [isRTL]);
+
+  return <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}>{children}</View>;
+};
+
+const AlboklChat = () => {
+  const handleBackButtonClick = useCallback(() => {
     Alert.alert(
       i18n.t('EXIT.TITLE'),
       i18n.t('EXIT.SUBTITLE'),
@@ -45,14 +72,21 @@ const AlboklChat = () => {
       { cancelable: false },
     );
     return true;
-  };
+  }, []);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', handleBackButtonClick);
+    return () => subscription.remove();
+  }, [handleBackButtonClick]);
 
   return (
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <AppErrorBoundary>
-          <AppNavigator />
-        </AppErrorBoundary>
+      <PersistGate loading={null} persistor={persistor} onBeforeLift={detectInitialLocale}>
+        <DirectionGate>
+          <AppErrorBoundary>
+            <AppNavigator />
+          </AppErrorBoundary>
+        </DirectionGate>
       </PersistGate>
     </Provider>
   );

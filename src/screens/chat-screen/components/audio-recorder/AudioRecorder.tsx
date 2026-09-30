@@ -23,6 +23,8 @@ import {
 // eslint-disable-next-line import/no-unresolved
 import { convertAacToWav } from '@/utils/audioConverter';
 
+import i18n from '@/i18n';
+
 const RecorderSegmentWidth = Dimensions.get('screen').width - 8 - 80 - 12;
 
 const ARPlayer = new AudioRecorderPlayer();
@@ -122,7 +124,7 @@ export const AudioRecorder = ({
         })
         .catch(error => {
           Alert.alert(
-            'Error preparing audio file',
+            i18n.t('CONVERSATION.AUDIO_PREPARE_ERROR'),
             error instanceof Error ? error.message : String(error),
           );
           deleteRecorder();
@@ -193,14 +195,14 @@ export const AudioRecorder = ({
         } catch (error) {
           Sentry.captureException(error);
           Alert.alert(
-            'Error preparing audio file',
+            i18n.t('CONVERSATION.AUDIO_PREPARE_ERROR'),
             error instanceof Error ? error.message : String(error),
           );
         }
       })
       .catch(e => {
         console.error('Recording error:', e);
-        Alert.alert('Recording Error', e.toString());
+        Alert.alert(i18n.t('CONVERSATION.RECORDING_ERROR'), e.toString());
       })
       .finally(() => {
         setIsSending(false);

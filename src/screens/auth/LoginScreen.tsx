@@ -170,7 +170,7 @@ const LoginScreen = () => {
               <View style={tailwind.style('flex-row items-center my-6')}>
                 <View style={tailwind.style('flex-1 h-px bg-gray-300')} />
                 <Animated.Text style={tailwind.style('px-4 text-sm text-gray-600')}>
-                  OR
+                  {i18n.t('LOGIN.OR')}
                 </Animated.Text>
                 <View style={tailwind.style('flex-1 h-px bg-gray-300')} />
               </View>

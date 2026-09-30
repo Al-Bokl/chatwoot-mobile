@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectConversationById } from '@/store/conversation/conversationSelectors';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
+import { selectIsRTL } from '@/store/settings/settingsSelectors';
 import { useChatWindowContext } from '@/context';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { unixTimestampToReadableTime, useHaptic } from '@/utils';
@@ -135,6 +136,19 @@ const MessageWrapper = ({
     isTargetMessage,
   });
   const entering = useMessageEntrance(item.id);
+  const isRTL = useAppSelector(selectIsRTL);
+
+  // Border radii are physical (Yoga does not mirror them), so the flattened
+  // grouping corners must follow the bubble's VISUAL side, which is the
+  // logical orientation flipped under RTL. Alignment/margins below stay on the
+  // logical orientation because Yoga mirrors those automatically.
+  const visualOrientation = isRTL
+    ? orientation === ORIENTATION.LEFT
+      ? ORIENTATION.RIGHT
+      : orientation === ORIENTATION.RIGHT
+        ? ORIENTATION.LEFT
+        : orientation
+    : orientation;
 
   const flexOrientationClass = () => {
     const map = {
@@ -182,17 +196,17 @@ const MessageWrapper = ({
                 variantBaseMap[variant],
                 variantBorderMap[variant],
                 shouldGroupWithNext && shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
+                  ? visualOrientation === ORIENTATION.LEFT
                     ? 'rounded-l-none'
                     : 'rounded-r-none'
                   : '',
                 shouldGroupWithNext && !shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
+                  ? visualOrientation === ORIENTATION.LEFT
                     ? 'rounded-tl-none'
                     : 'rounded-tr-none'
                   : '',
                 !shouldGroupWithNext && shouldGroupWithPrevious
-                  ? orientation === ORIENTATION.LEFT
+                  ? visualOrientation === ORIENTATION.LEFT
                     ? 'rounded-bl-none'
                     : 'rounded-br-none'
                   : '',

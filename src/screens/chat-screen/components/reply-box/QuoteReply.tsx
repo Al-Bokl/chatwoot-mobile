@@ -17,6 +17,8 @@ import { selectQuoteMessage, setQuoteMessage } from '@/store/conversation/sendMe
 import { VideoBubblePlayer } from '../message-components';
 import { Message } from '@/types';
 
+import i18n from '@/i18n';
+
 const AudioIcon = () => {
   return (
     <Animated.View style={tailwind.style('flex-1 justify-center items-center')}>
@@ -135,7 +137,7 @@ export const QuoteReply = () => {
             style={tailwind.style(
               'text-cxs tracking-[0.32px] leading-[15px] font-inter-420-20 text-blackA-A11',
             )}>
-            Replying to {quoteMessage?.sender?.name}
+            {i18n.t('CONVERSATION.REPLYING_TO', { name: quoteMessage?.sender?.name ?? '' })}
           </Animated.Text>
         </Animated.View>
         <Animated.View style={tailwind.style('pt-0.5')}>

@@ -10,6 +10,8 @@ import { selectIsPrivateMessage } from '@/store/conversation/sendMessageSlice';
 import { SendMessageButtonProps } from '../types';
 import { sendIconEnterAnimation, sendIconExitAnimation } from '@/utils/customAnimations';
 
+import i18n from '@/i18n';
+
 export const SendMessageButton = (props: SendMessageButtonProps) => {
   const { disabled, variant, ...restProps } = props;
   const { animatedStyle, handlers } = useScaleAnimation();
@@ -27,7 +29,9 @@ export const SendMessageButton = (props: SendMessageButtonProps) => {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={isPrivateMessage ? 'Send private note' : 'Send message'}
+      accessibilityLabel={
+        isPrivateMessage ? i18n.t('A11Y.SEND_PRIVATE_NOTE') : i18n.t('A11Y.SEND_MESSAGE')
+      }
       accessibilityState={{ disabled: !!disabled }}
       {...restProps}
       disabled={disabled}

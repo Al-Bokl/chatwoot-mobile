@@ -11,6 +11,8 @@ import { Spinner } from '@/components-next/spinner';
 import { MESSAGE_VARIANTS } from '@/constants';
 import { errorMessage } from '@/utils/errorUtils';
 
+import i18n from '@/i18n';
+
 const generateUniqueFileName = (url: string, originalFileName: string) => {
   const hash = url.split('').reduce((acc, char) => {
     const charCode = char.charCodeAt(0);
@@ -43,10 +45,10 @@ export const FileBubblePreview = (props: FilePreviewProps) => {
   const previewFile = () => {
     try {
       FileViewer.open(localFilePath).catch(e =>
-        Alert.alert('Not able to preview file', errorMessage(e)),
+        Alert.alert(i18n.t('CONVERSATION.FILE_PREVIEW_ERROR'), errorMessage(e)),
       );
     } catch (e) {
-      Alert.alert('Not able to preview file', errorMessage(e));
+      Alert.alert(i18n.t('CONVERSATION.FILE_PREVIEW_ERROR'), errorMessage(e));
     }
   };
 
@@ -67,7 +69,7 @@ export const FileBubblePreview = (props: FilePreviewProps) => {
               setFileDownload(false);
             })
             .catch(() => {
-              Alert.alert('File load error');
+              Alert.alert(i18n.t('CONVERSATION.FILE_LOAD_ERROR'));
             });
         }
       });

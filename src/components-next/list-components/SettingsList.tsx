@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { CaretRight } from '@/svg-icons';
+import { DirectionalRowCaret } from '@/components-next/common/DirectionalIcons';
 import { tailwind } from '@/theme';
 import { GenericListType } from '@/types';
 import { Icon } from '@/components-next/common/icon';
@@ -60,7 +60,7 @@ const ListItem = (props: ListItemProps) => {
               )}>
               {listItem.subtitle}
             </Animated.Text>
-            {listItem.hasChevron ? <Icon icon={<CaretRight />} size={20} /> : null}
+            {listItem.hasChevron ? <DirectionalRowCaret size={20} /> : null}
           </Animated.View>
         </Animated.View>
       </Animated.View>

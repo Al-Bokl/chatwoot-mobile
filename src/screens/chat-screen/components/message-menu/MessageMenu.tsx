@@ -9,6 +9,8 @@ import { tailwind } from '@/theme';
 import { BottomSheetHeader, Icon } from '@/components-next/common';
 import { Sheet, type SheetRef } from '@/components-next/common/sheet/Sheet';
 
+import i18n from '@/i18n';
+
 export type MenuOption = {
   title: string;
   icon: React.ReactNode | JSX.Element;
@@ -68,7 +70,7 @@ const MessageActionsSheet = ({
 
   return (
     <Sheet ref={sheetRef} autoSize onDismiss={onClose}>
-      <BottomSheetHeader headerText="Select action" />
+      <BottomSheetHeader headerText={i18n.t('CONVERSATION.SELECT_ACTION')} />
       <Animated.View style={tailwind.style('py-1 pl-3')}>
         {menuOptions?.map((option, index) => {
           return (

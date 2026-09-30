@@ -1,69 +1,71 @@
 import { Agent, Label, Team } from '@/types';
 
+import i18n from '@/i18n';
+
 export const MACRO_ACTION_TYPES = [
   {
     key: 'assign_team',
-    label: 'Assign a team',
+    labelKey: 'MACRO.ACTIONS.ASSIGN_TEAM',
     inputType: 'search_select',
   },
   {
     key: 'assign_agent',
-    label: 'Assign an agent',
+    labelKey: 'MACRO.ACTIONS.ASSIGN_AGENT',
     inputType: 'search_select',
   },
   {
     key: 'add_label',
-    label: 'Add a label',
+    labelKey: 'MACRO.ACTIONS.ADD_LABEL',
     inputType: 'multi_select',
   },
   {
     key: 'remove_label',
-    label: 'Remove a label',
+    labelKey: 'MACRO.ACTIONS.REMOVE_LABEL',
     inputType: 'multi_select',
   },
   {
     key: 'remove_assigned_team',
-    label: 'Remove Assigned Team',
+    labelKey: 'MACRO.ACTIONS.REMOVE_ASSIGNED_TEAM',
     inputType: null,
   },
   {
     key: 'send_email_transcript',
-    label: 'Send an email transcript',
+    labelKey: 'MACRO.ACTIONS.SEND_EMAIL_TRANSCRIPT',
     inputType: 'email',
   },
   {
     key: 'mute_conversation',
-    label: 'Mute conversation',
+    labelKey: 'MACRO.ACTIONS.MUTE_CONVERSATION',
     inputType: null,
   },
   {
     key: 'snooze_conversation',
-    label: 'Snooze conversation',
+    labelKey: 'MACRO.ACTIONS.SNOOZE_CONVERSATION',
     inputType: null,
   },
   {
     key: 'resolve_conversation',
-    label: 'Resolve conversation',
+    labelKey: 'MACRO.ACTIONS.RESOLVE_CONVERSATION',
     inputType: null,
   },
   {
     key: 'send_attachment',
-    label: 'Send Attachment',
+    labelKey: 'MACRO.ACTIONS.SEND_ATTACHMENT',
     inputType: 'attachment',
   },
   {
     key: 'send_message',
-    label: 'Send a message',
+    labelKey: 'MACRO.ACTIONS.SEND_MESSAGE',
     inputType: 'textarea',
   },
   {
     key: 'add_private_note',
-    label: 'Add a private note',
+    labelKey: 'MACRO.ACTIONS.ADD_PRIVATE_NOTE',
     inputType: 'textarea',
   },
   {
     key: 'change_priority',
-    label: 'Change Priority',
+    labelKey: 'MACRO.ACTIONS.CHANGE_PRIORITY',
     inputType: 'search_select',
   },
 ];
@@ -87,7 +89,7 @@ export const emptyMacro = {
 
 export const resolveActionName = (key: string) => {
   const action = MACRO_ACTION_TYPES.find(i => i.key === key);
-  return action ? action.label : '';
+  return action ? i18n.t(action.labelKey) : '';
 };
 
 export const resolveTeamIds = (teams: Team[], ids: number[]) => {

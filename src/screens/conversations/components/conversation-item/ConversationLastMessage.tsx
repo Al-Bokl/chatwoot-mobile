@@ -15,6 +15,8 @@ import { Message } from '@/types';
 import { MESSAGE_TYPES } from '@/constants';
 import i18n from '@/i18n';
 import { getPlainText } from '@/utils/messageFormatterUtils';
+import { useAppSelector } from '@/hooks';
+import { selectIsRTL } from '@/store/settings/settingsSelectors';
 
 type ConversationLastMessageProps = {
   numberOfLines: number;
@@ -44,6 +46,7 @@ const getAttachmentIcon = (fileType: string) => {
 };
 
 const MessageType = ({ message, style }: { message: Message; style?: StyleProp<ViewStyle> }) => {
+  const isRTL = useAppSelector(selectIsRTL);
   const { private: isPrivate } = message;
   const isOutgoing = message?.messageType === MESSAGE_TYPES.OUTGOING;
 
@@ -53,7 +56,12 @@ const MessageType = ({ message, style }: { message: Message; style?: StyleProp<V
         {isPrivate ? (
           <Icon icon={<PrivateNoteIcon />} />
         ) : (
-          isOutgoing && <Icon icon={<OutgoingIcon />} />
+          isOutgoing && (
+            <Icon
+              icon={<OutgoingIcon />}
+              style={isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
+            />
+          )
         )}
       </NativeView>
     );

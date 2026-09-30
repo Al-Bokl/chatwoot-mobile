@@ -2,9 +2,9 @@ import React, { useCallback } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Icon, Spinner } from '@/components-next';
+import { Spinner } from '@/components-next';
 import i18n from '@/i18n';
-import { ChevronLeft } from '@/svg-icons';
+import { DirectionalBackIcon } from '@/components-next/common/DirectionalIcons';
 import { tailwind } from '@/theme';
 import { Agent, Macro } from '@/types';
 import { useHaptic, useScaleAnimation } from '@/utils';
@@ -80,7 +80,7 @@ const MacroDetails = ({ macro, onBack, onClose }: MacroDetailsProps) => {
     <Animated.View entering={FadeIn.duration(300).springify()} style={tailwind.style('flex-1')}>
       <View style={tailwind.style('flex-row items-center p-4')}>
         <Pressable onPress={onBack} style={tailwind.style('flex-1 flex-row items-center')}>
-          <Icon icon={<ChevronLeft />} size={18} style={tailwind.style('mr-1')} />
+          <DirectionalBackIcon size={18} style={tailwind.style('mr-1')} />
           <Animated.Text style={tailwind.style('flex-1 text-base text-gray-950')} numberOfLines={1}>
             {macro.name}
           </Animated.Text>

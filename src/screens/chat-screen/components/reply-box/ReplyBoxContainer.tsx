@@ -425,7 +425,10 @@ const BottomSheetContent = () => {
     if (undefinedVariables.length > 0) {
       const undefinedVariablesCount = undefinedVariables.length > 1 ? undefinedVariables.length : 1;
       const undefinedVariablesText = undefinedVariables.join(', ');
-      const undefinedVariablesMessage = `You have ${undefinedVariablesCount} undefined variable(s) in your message: ${undefinedVariablesText}. Please check and try again with valid variables.`;
+      const undefinedVariablesMessage = i18n.t('CONVERSATION.UNDEFINED_VARIABLES_MESSAGE', {
+        count: undefinedVariablesCount,
+        variables: undefinedVariablesText,
+      });
       Alert.alert(undefinedVariablesMessage);
     } else {
       const messagePayload = getMessagePayload(messageContent, audioFile);

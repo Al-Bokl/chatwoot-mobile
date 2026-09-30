@@ -2,9 +2,8 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Icon } from '@/components-next';
 import i18n from '@/i18n';
-import { ChevronLeft } from '@/svg-icons';
+import { DirectionalBackIcon } from '@/components-next/common/DirectionalIcons';
 import { tailwind } from '@/theme';
 import { useHaptic, useScaleAnimation } from '@/utils';
 
@@ -31,7 +30,7 @@ const TemplateFormHeader = ({ title, canSend, onBack, onSend }: TemplateFormHead
         onPress={onBack}
         hitSlop={12}
         style={tailwind.style('items-center justify-center w-5 h-5')}>
-        <Icon icon={<ChevronLeft />} size={16} />
+        <DirectionalBackIcon size={16} />
       </Pressable>
       <Animated.Text
         numberOfLines={1}

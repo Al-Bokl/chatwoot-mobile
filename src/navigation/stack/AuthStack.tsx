@@ -6,6 +6,8 @@ import Login from '@/screens/auth/LoginScreen';
 import ForgotPassword from '@/screens/auth/ForgotPassword';
 import MFAScreen from '@/screens/auth/MFAScreen';
 
+import i18n from '@/i18n';
+
 export type AuthStackParamList = {
   Login: undefined;
   ResetPassword: undefined;
@@ -28,7 +30,7 @@ export const AuthStack = () => {
       <Stack.Screen
         options={{
           headerShown: true,
-          headerBackTitle: 'Back',
+          headerBackTitle: i18n.t('A11Y.BACK'),
           headerBackVisible: true,
           headerShadowVisible: false,
           title: '',
@@ -39,7 +41,7 @@ export const AuthStack = () => {
       <Stack.Screen
         options={{
           headerShown: true,
-          headerBackTitle: 'Back',
+          headerBackTitle: i18n.t('A11Y.BACK'),
           headerBackVisible: true,
           headerShadowVisible: false,
           title: '',
@@ -50,7 +52,7 @@ export const AuthStack = () => {
       <Stack.Screen
         options={{
           headerShown: true,
-          headerBackTitle: 'Back',
+          headerBackTitle: i18n.t('A11Y.BACK'),
           headerBackVisible: true,
           headerShadowVisible: false,
           title: '',

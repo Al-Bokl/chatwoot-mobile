@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 
 import { tailwind } from '@/theme';
 import { NativeView } from '@/components-next/native-components';
-import { formatTimeToShortForm, formatRelativeTime } from '@/utils/dateTimeUtils';
+import { formatShortRelativeTime } from '@/utils/dateTimeUtils';
 
 // Constants from Vue component
 const MINUTE_IN_MS = 60000;
@@ -15,9 +15,7 @@ type LastActivityTimeProps = {
 };
 
 export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
-  const [lastActivityTime, setLastActivityTime] = useState(
-    formatTimeToShortForm(formatRelativeTime(timestamp)),
-  );
+  const [lastActivityTime, setLastActivityTime] = useState(formatShortRelativeTime(timestamp));
 
   useEffect(() => {
     const getRefreshTime = () => {
@@ -28,7 +26,7 @@ export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
     };
 
     const updateTime = () => {
-      setLastActivityTime(formatTimeToShortForm(formatRelativeTime(timestamp)));
+      setLastActivityTime(formatShortRelativeTime(timestamp));
     };
 
     const timer = setTimeout(function refresh() {

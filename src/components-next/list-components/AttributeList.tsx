@@ -11,6 +11,8 @@ import { Icon } from '@/components-next/common';
 import { showToast } from '@/utils/toastUtils';
 import { formatAttributeValue } from '@/utils/attributeUtils';
 
+import i18n from '@/i18n';
+
 type AttributeItemProps = {
   listItem: AttributeListType;
   index: number;
@@ -24,7 +26,7 @@ const AttributeItem = (props: AttributeItemProps) => {
     if (formattedValue) {
       try {
         Clipboard.setString(formattedValue);
-        showToast({ message: `${listItem.title} copied to clipboard` });
+        showToast({ message: i18n.t('COMMON.COPIED_TO_CLIPBOARD', { value: listItem.title }) });
       } catch (error) {
         Sentry.captureException(error);
       }
@@ -40,7 +42,7 @@ const AttributeItem = (props: AttributeItemProps) => {
       return formattedDate;
     }
     if (listItem.type === 'checkbox') {
-      return listItem.subtitle ? 'Yes' : 'No';
+      return i18n.t(listItem.subtitle ? 'COMMON.YES' : 'COMMON.NO');
     }
     return formatAttributeValue(listItem.subtitle);
   }, [listItem.type, listItem.subtitle, formattedDate]);

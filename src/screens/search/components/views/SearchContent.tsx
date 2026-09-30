@@ -11,7 +11,8 @@ import { RecentSearchesView } from './RecentSearchesView';
 import { AllResultsView } from './AllResultsView';
 import { SearchResultsList } from './SearchResultsList';
 import { SearchEmptyState } from '../shared/SearchEmptyState';
-import i18n from 'i18n';
+
+import i18n from '@/i18n';
 
 interface SearchContentProps {
   showRecentSearches: boolean;
@@ -131,8 +132,9 @@ export function SearchContent({
   if (isSearchCompleted && !hasResults && !anySectionErrored && searchText.trim().length >= 2) {
     const sectionLabel =
       activeTab === 'all'
-        ? 'Results'
-        : i18n.t(SEARCH_SECTIONS.find(s => s.id === activeTab)?.labelKey || '') || 'Results';
+        ? i18n.t('SEARCH.RESULTS')
+        : i18n.t(SEARCH_SECTIONS.find(s => s.id === activeTab)?.labelKey || '') ||
+          i18n.t('SEARCH.RESULTS');
     return <SearchEmptyState sectionLabel={sectionLabel} searchQuery={searchQuery} />;
   }
 

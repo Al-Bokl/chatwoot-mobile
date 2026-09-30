@@ -3,7 +3,8 @@ import { ImageSourcePropType, Keyboard, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Avatar, Icon } from '@/components-next';
-import { ChevronLeft, SLAIcon } from '@/svg-icons';
+import { SLAIcon } from '@/svg-icons';
+import { DirectionalBackIcon } from '@/components-next/common/DirectionalIcons';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import { tailwind } from '@/theme';
 import { SLAEvent } from '@/types/common';
@@ -48,7 +49,7 @@ export const ChatHeader = ({
             hitSlop={8}
             style={tailwind.style('h-8 w-8 flex  justify-center items-start')}
             onPress={onBackPress}>
-            <Icon icon={<ChevronLeft />} size={24} />
+            <DirectionalBackIcon size={24} />
           </Pressable>
           <Pressable
             onPress={onContactDetailsPress}
