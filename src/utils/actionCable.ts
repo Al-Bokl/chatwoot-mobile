@@ -176,4 +176,16 @@ export default {
     currentConnector = new ActionCableConnector(pubSubToken, webSocketUrl, accountId, userId);
     return currentConnector;
   },
+  // Called on logout (pubSubToken cleared): kills the socket and the presence
+  // heartbeat so a logged-out session stops receiving server events.
+  disconnect() {
+    currentConnector?.disconnect();
+    currentConnector = null;
+  },
+  pausePresence() {
+    currentConnector?.pausePresence();
+  },
+  resumePresence() {
+    currentConnector?.resumePresence();
+  },
 };

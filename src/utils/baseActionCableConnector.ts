@@ -13,7 +13,7 @@ class BaseActionCableConnector {
   protected events: { [key: string]: (data: unknown) => void };
   protected accountId: number;
   private consumer: ReturnType<typeof ActionCable.createConsumer>;
-  private presenceInterval: ReturnType<typeof setInterval>;
+  private presenceInterval: ReturnType<typeof setInterval> | null;
 
   constructor(pubSubToken: string, webSocketUrl: string, accountId: number, userId: number) {
     const connectActionCable = ActionCable.createConsumer(webSocketUrl);
@@ -48,9 +48,29 @@ class BaseActionCableConnector {
     }, PRESENCE_INTERVAL);
   }
 
+  // Stops the presence heartbeat without tearing the socket down; called when the
+  // app is backgrounded so an idle connection stops generating server traffic.
+  pausePresence = (): void => {
+    if (this.presenceInterval) {
+      clearInterval(this.presenceInterval);
+      this.presenceInterval = null;
+    }
+  };
+
+  // Restores the heartbeat when the app returns to the foreground; the socket
+  // itself reconnects through the consumer's own retry logic.
+  resumePresence = (): void => {
+    this.pausePresence();
+    this.presenceInterval = setInterval(() => {
+      cable.channel(channelName).perform('update_presence');
+    }, PRESENCE_INTERVAL);
+  };
+
   disconnect = (): void => {
-    clearInterval(this.presenceInterval);
-    this.consumer.disconnect();
+    this.pausePresence();
+    if (this.consumer) {
+      this.consumer.disconnect();
+    }
   };
 
   protected isAValidEvent = (data: unknown): boolean => {
@@ -67,11 +87,17 @@ class BaseActionCableConnector {
   };
 
   private handleConnected = (): void => {
-    console.log('Connected to ActionCable');
+    if (__DEV__) {
+      // eslint-disable-next-line no-console
+      console.log('Connected to ActionCable');
+    }
   };
 
   private handleDisconnected = (): void => {
-    console.log('Disconnected from ActionCable');
+    if (__DEV__) {
+      // eslint-disable-next-line no-console
+      console.log('Disconnected from ActionCable');
+    }
   };
 }
 

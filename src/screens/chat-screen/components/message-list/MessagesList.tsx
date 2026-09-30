@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import Animated, { interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
@@ -59,22 +59,27 @@ export const MessagesList = ({
     FlashListRef<Message | { date: string }>
   >;
 
-  const handleRender = ({ item, index }: { item: Message | { date: string }; index: number }) => {
-    if ('date' in item) {
-      return <DateSection item={item} />;
-    }
+  // Stable callback + memoized MessageComponent: unchanged messages skip
+  // re-render when the list parent re-renders (typing, highlights, sockets).
+  const handleRender = useCallback(
+    ({ item, index }: { item: Message | { date: string }; index: number }) => {
+      if ('date' in item) {
+        return <DateSection item={item} />;
+      }
 
-    const isTarget = highlightedMessageId !== undefined && highlightedMessageId === item.id;
+      const isTarget = highlightedMessageId !== undefined && highlightedMessageId === item.id;
 
-    return (
-      <MessageComponent
-        item={item}
-        index={index}
-        isEmailInbox={isEmailInbox}
-        isTargetMessage={isTarget}
-      />
-    );
-  };
+      return (
+        <MessageComponent
+          item={item}
+          index={index}
+          isEmailInbox={isEmailInbox}
+          isTargetMessage={isTarget}
+        />
+      );
+    },
+    [highlightedMessageId, isEmailInbox],
+  );
 
   const animatedFlashlistStyle = useAnimatedStyle(() => {
     return {

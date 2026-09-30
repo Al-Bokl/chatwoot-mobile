@@ -1,3 +1,4 @@
+import { describeApiError } from '@/utils/errorUtils';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { DashboardAppService } from './dashboardAppService';
 import type { DashboardAppResponse } from './dashboardAppTypes';
@@ -10,10 +11,7 @@ export const dashboardAppActions = {
         const response = await DashboardAppService.index();
         return response;
       } catch (error) {
-        if (error instanceof Error) {
-          return rejectWithValue({ message: error.message });
-        }
-        return rejectWithValue({ message: 'An unknown error occurred' });
+        return rejectWithValue({ message: describeApiError(error) });
       }
     },
   ),

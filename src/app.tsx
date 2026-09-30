@@ -17,7 +17,10 @@ if (__DEV__) {
     : backend?.includes('albokl.com')
       ? 'PRD'
       : 'manual';
-  console.log(`[Chatwoot] Mode: ${mode} — backend: ${backend || 'not set (enter URL manually)'}`);
+  if (__DEV__) {
+    // eslint-disable-next-line no-console
+    console.log(`[Chatwoot] Mode: ${mode} — backend: ${backend || 'not set (enter URL manually)'}`);
+  }
 }
 
 const Chatwoot = () => {

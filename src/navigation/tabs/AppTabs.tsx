@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
@@ -92,7 +92,6 @@ const Tabs = () => {
   useEffect(() => {
     // Here is the place we are loading all the data for the app first time first time or user switches account
     dispatch(authActions.getProfile());
-    dispatch(settingsActions.saveDeviceDetails());
     dispatch(inboxActions.fetchInboxes());
     initActionCable();
     dispatch(labelActions.fetchLabels());
@@ -115,6 +114,28 @@ const Tabs = () => {
 
   const initPushNotifications = useCallback(async () => {
     clearAllDeliveredNotifications();
+  }, []);
+
+  // Logout (or a 401-forced logout) clears the pubSubToken: tear the socket down
+  // so the signed-out session stops receiving server events.
+  useEffect(() => {
+    if (!pubSubToken) {
+      actionCableConnector.disconnect();
+    }
+  }, [pubSubToken]);
+
+  // The presence heartbeat is idle traffic while backgrounded: pause it when the
+  // app leaves the foreground and restore it on return. The socket itself
+  // reconnects through the Action Cable consumer's retry logic.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        actionCableConnector.resumePresence();
+      } else if (state === 'background') {
+        actionCableConnector.pausePresence();
+      }
+    });
+    return () => subscription.remove();
   }, []);
 
   const initSentry = useCallback(async () => {
@@ -188,14 +209,31 @@ const Tabs = () => {
       {hasConversationPermission && (
         <Tab.Screen
           name="Conversations"
-          options={{ headerShown: false }}
+          options={{
+            headerShown: false,
+            tabBarAccessibilityLabel: 'Conversations list',
+          }}
           component={ConversationStack}
         />
       )}
       {canAccessInbox && (
-        <Tab.Screen name="Inbox" component={InboxStack} options={{ headerShown: false }} />
+        <Tab.Screen
+          name="Inbox"
+          component={InboxStack}
+          options={{
+            headerShown: false,
+            tabBarAccessibilityLabel: 'Notifications inbox',
+          }}
+        />
       )}
-      <Tab.Screen name="Settings" options={{ headerShown: false }} component={SettingsStack} />
+      <Tab.Screen
+        name="Settings"
+        options={{
+          headerShown: false,
+          tabBarAccessibilityLabel: 'Settings',
+        }}
+        component={SettingsStack}
+      />
     </Tab.Navigator>
   );
 };

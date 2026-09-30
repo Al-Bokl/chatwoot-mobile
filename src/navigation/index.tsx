@@ -1,11 +1,5 @@
 import React, { useCallback, useRef } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
-import {
-  getMessaging,
-  getInitialNotification,
-  onNotificationOpenedApp,
-  setBackgroundMessageHandler,
-} from '@react-native-firebase/messaging';
 import { getStateFromPath } from '@react-navigation/native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useFonts } from 'expo-font';
@@ -15,17 +9,14 @@ import { NavigationContainer } from '@react-navigation/native';
 import { AppTabs } from './tabs/AppTabs';
 import i18n from 'i18n';
 import { navigationRef } from '@/utils/navigationUtils';
-import { findConversationLinkFromPush, findNotificationFromFCM } from '@/utils/pushUtils';
 import { extractConversationIdFromUrl } from '@/utils/conversationUtils';
 import { useAppSelector } from '@/hooks';
 import { selectInstallationUrl, selectLocale } from '@/store/settings/settingsSelectors';
-import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 import { resolveAccountSwitch, switchAccount } from '@/utils/accountUtils';
 import { SSO_CALLBACK_URL } from '@/constants';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { RefsProvider } from '@/context';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { transformNotification } from '@/utils/camelCaseKeys';
 import { SsoUtils } from '@/utils/ssoUtils';
 import { useAppDispatch } from '@/hooks';
 import Inter40020 from '@/assets/fonts/Inter-400-20.ttf';
@@ -33,10 +24,6 @@ import Inter42020 from '@/assets/fonts/Inter-420-20.ttf';
 import Inter50024 from '@/assets/fonts/Inter-500-24.ttf';
 import Inter58024 from '@/assets/fonts/Inter-580-24.ttf';
 import Inter60020 from '@/assets/fonts/Inter-600-20.ttf';
-
-setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
-  console.log('Message handled in the background!', remoteMessage);
-});
 
 export const AppNavigationContainer = () => {
   const [fontsLoaded] = useFonts({
@@ -52,10 +39,11 @@ export const AppNavigationContainer = () => {
 
   const installationUrl = useAppSelector(selectInstallationUrl);
   const locale = useAppSelector(selectLocale);
-  const currentAccountId = useAppSelector(selectCurrentUserAccountId);
 
   const linking = {
-    prefixes: [installationUrl, SSO_CALLBACK_URL],
+    // chatwootapp:// keeps notification/deep links in-app (https links to our
+    // host would otherwise fall out to the browser).
+    prefixes: [installationUrl, SSO_CALLBACK_URL, 'chatwootapp://'],
     config: {
       screens: {
         ChatScreen: {
@@ -120,7 +108,7 @@ export const AppNavigationContainer = () => {
         ],
       };
     },
-    // getInitialURL: App starting up from deep link - handles SSO callbacks and push notifications
+    // getInitialURL: App starting up from deep link - handles SSO callbacks and conversation navigation
     async getInitialURL() {
       // Check if app was opened from a deep link
       const url = await Linking.getInitialURL();
@@ -136,25 +124,9 @@ export const AppNavigationContainer = () => {
         return url;
       }
 
-      // getInitialNotification: When the application is opened from a quit state.
-      const message = await getInitialNotification(getMessaging());
-      if (message) {
-        const notification = findNotificationFromFCM({ message });
-        if (notification) {
-          const camelCaseNotification = transformNotification(notification);
-          const conversationLink = findConversationLinkFromPush({
-            notification: camelCaseNotification,
-            installationUrl,
-            currentAccountId,
-          });
-          if (conversationLink) {
-            return conversationLink;
-          }
-        }
-      }
       return undefined;
     },
-    // subscribe: App backgrounded, receives deep link - handles SSO callbacks and push notifications
+    // subscribe: App backgrounded, receives deep link - handles SSO callbacks
     subscribe(listener: (arg0: string) => void) {
       const onReceiveURL = ({ url }: { url: string }) => {
         // Handle SSO callback - App backgrounded, receives deep link
@@ -170,28 +142,8 @@ export const AppNavigationContainer = () => {
       // Listen to incoming links from deep linking
       const subscription = Linking.addEventListener('url', onReceiveURL);
 
-      //onNotificationOpenedApp: When the application is running, but in the background.
-      const unsubscribeNotification = onNotificationOpenedApp(getMessaging(), message => {
-        if (message) {
-          const notification = findNotificationFromFCM({ message });
-          if (notification) {
-            const camelCaseNotification = transformNotification(notification);
-
-            const conversationLink = findConversationLinkFromPush({
-              notification: camelCaseNotification,
-              installationUrl,
-              currentAccountId,
-            });
-            if (conversationLink) {
-              listener(conversationLink);
-            }
-          }
-        }
-      });
-
       return () => {
         subscription.remove();
-        unsubscribeNotification();
       };
     },
   };

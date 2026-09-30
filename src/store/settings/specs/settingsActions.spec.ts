@@ -5,20 +5,6 @@ jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
 }));
 
-jest.mock('react-native-permissions', () => jest.requireActual('react-native-permissions/mock'));
-
-jest.mock('@react-native-firebase/messaging', () => jest.fn());
-
-jest.mock('react-native-device-info', () => ({
-  getSystemName: jest.fn(),
-  getManufacturer: jest.fn(),
-  getModel: jest.fn(),
-  getApiLevel: jest.fn(),
-  getBrand: jest.fn(),
-  getBuildNumber: jest.fn(),
-  getUniqueId: jest.fn(),
-}));
-
 jest.mock('@/i18n', () => ({
   t: (key: string) => key,
 }));

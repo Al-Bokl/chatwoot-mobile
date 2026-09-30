@@ -23,21 +23,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         UIBackgroundModes: ['fetch', 'remote-notification'],
         ITSAppUsesNonExemptEncryption: false,
       },
-      // Please use the relative path to the google-services.json file
-      googleServicesFile: process.env.EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE,
       entitlements: { 'aps-environment': 'production' },
       associatedDomains: ['applinks:app.chatwoot.com'],
     },
     android: {
       adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#ffffff' },
-      package: 'com.chatwoot.app',
+      package: 'com.albokl.chat',
       permissions: [
         'android.permission.CAMERA',
         'android.permission.RECORD_AUDIO',
         'android.permission.POST_NOTIFICATIONS',
       ],
-      // Please use the relative path to the google-services.json file
-      googleServicesFile: process.env.EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE,
+      // Overlay access is unused (upstream Chatwoot legacy) and is a classic
+      // tapjacking surface: strip it from the merged manifest.
+      blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
       intentFilters: [
         {
           action: 'VIEW',
@@ -45,7 +44,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           data: [
             {
               scheme: 'https',
-              host: 'app.chatwoot.com',
+              host: 'chat.albokl.com',
               pathPrefix: '/app/accounts/',
               pathPattern: '/*/conversations/*',
             },
@@ -66,7 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       eas: {
         projectId: process.env.EXPO_PUBLIC_PROJECT_ID,
-        storybookEnabled: process.env.EXPO_STORYBOOK_ENABLED,
+        storybookEnabled: process.env.EXPO_PUBLIC_STORYBOOK_ENABLED,
       },
     },
     owner: 'chatwoot',
@@ -97,8 +96,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       'expo-web-browser',
       '@react-native-community/datetimepicker',
-      '@react-native-firebase/app',
-      '@react-native-firebase/messaging',
       [
         'expo-build-properties',
         {
@@ -109,13 +106,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             compileSdkVersion: 36,
             targetSdkVersion: 36,
             enableProguardInReleaseBuilds: true,
+            allowBackup: false,
           },
         },
       ],
       './with-ffmpeg-pod.js',
       './with-android-notification-channel.js',
       './with-notifee-maven-repo.js',
-      './with-ios-modular-headers.js',
     ],
   };
 };

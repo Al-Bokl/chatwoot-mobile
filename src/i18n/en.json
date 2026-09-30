@@ -300,7 +300,6 @@
       }
     }
   },
-
   "FILTER": {
     "ALL_INBOXES": "All inboxes",
     "FILTER_BY_ASSIGNEE_TYPE": "Filter by assignee type",
@@ -494,7 +493,8 @@
     "NO_ACCOUNTS_MESSAGE": "You don't have access to any chatwoot accounts",
     "UNEXPECTED_TITLE": "Something went wrong",
     "UNEXPECTED_DESCRIPTION": "The app ran into an unexpected problem. You can try again without restarting.",
-    "TRY_AGAIN": "Try again"
+    "TRY_AGAIN": "Try again",
+    "SESSION_EXPIRED": "Your session has expired. Please sign in again."
   },
   "SUCCESS": {
     "AUTH": "Login Successful"

@@ -32,6 +32,8 @@ const isForPreviousAccount = (url?: string): boolean => {
 const CLIENT_NAME = 'Chatwoot Mobile';
 const CLIENT_VERSION = Constants.expoConfig?.version ?? 'unknown';
 
+let sessionExpiredNoticeAt = 0;
+
 function deviceHeaders(): Record<string, string> {
   const platform = Platform.OS;
   const osVersion = String(Device.osVersion ?? Platform.Version);
@@ -120,6 +122,12 @@ class APIService {
         }
         if (error.response?.status === 401) {
           const store = getStore();
+          // One localized message per burst: several parallel bootstrap
+          // requests can 401 together on a stale session.
+          if (!sessionExpiredNoticeAt || Date.now() - sessionExpiredNoticeAt > 3000) {
+            sessionExpiredNoticeAt = Date.now();
+            showToast({ message: I18n.t('ERRORS.SESSION_EXPIRED') });
+          }
           store.dispatch({ type: 'auth/logout' });
         } else {
           showToast({ message: I18n.t('ERRORS.COMMON_ERROR') });

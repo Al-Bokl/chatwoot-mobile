@@ -46,7 +46,7 @@ const errorHandler: ErrorHandler = (e, isFatal) => {
         },
       ],
     );
-  } else {
+  } else if (__DEV__) {
     // eslint-disable-next-line no-console
     console.log(e);
   }
@@ -62,4 +62,18 @@ export default {
     // }, false);
     // setJSExceptionHandler(errorHandler, false);
   },
+};
+
+/**
+ * Maps API errors to a user-presentable message. Authentication failures must
+ * never surface raw Axios strings ("AxiosError: Request failed with status
+ * code 401"): bootstrap requests fired with a stale persisted session land
+ * here, and the message is shown to the user.
+ */
+export const describeApiError = (error: unknown): string => {
+  const status = (error as { response?: { status?: number } })?.response?.status;
+  if (status === 401 || status === 403) {
+    return i18n.t('ERRORS.SESSION_EXPIRED');
+  }
+  return i18n.t('COMMON.ERROR');
 };

@@ -4,10 +4,6 @@ const CHANNEL_ID = 'default';
 const CHANNEL_NAME = 'Default';
 const MARKER = 'CW-3883 default notification channel';
 
-// The manifest meta-data pointing FCM at this channel comes from the
-// `messaging_android_notification_channel_id` key in firebase.json, which
-// @react-native-firebase reads into its own manifest entry.
-
 // notifee is not autolinked on Android, so create the channel with the platform API.
 // A high-importance channel with vibration enabled plays the default notification sound and
 // vibrates (Android 8+ ties both to the channel; vibration is off unless enabled explicitly).

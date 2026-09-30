@@ -1,6 +1,5 @@
 import * as Sentry from '@sentry/react-native';
 
-import Constants from 'expo-constants';
 import App from './src/app';
 import { isUnreportableError } from './src/utils/sentryUtils';
 
@@ -9,8 +8,6 @@ import { isUnreportableError } from './src/utils/sentryUtils';
 // https://github.com/dohooo/react-native-reanimated-carousel/issues/706
 import './reanimatedConfig';
 // import './wdyr';
-
-const isStorybookEnabled = Constants.expoConfig?.extra?.eas?.storybookEnabled;
 
 if (!__DEV__) {
   Sentry.init({
@@ -25,8 +22,11 @@ if (__DEV__) {
   require('./ReactotronConfig');
 }
 // Ref: https://dev.to/dannyhw/how-to-swap-between-react-native-storybook-and-your-app-p3o
+// EXPO_PUBLIC_* variables are inlined at bundle time, so with the flag unset a
+// release build dead-code-eliminates the Storybook branch entirely (the old
+// runtime `expoConfig.extra` check forced both apps into every bundle).
 export default (() => {
-  if (isStorybookEnabled === 'true') {
+  if (process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true') {
     // eslint-disable-next-line
     return require('./.storybook').default;
   }
@@ -35,6 +35,9 @@ export default (() => {
     return Sentry.wrap(App);
   }
 
-  console.log('Loading Development App');
+  if (__DEV__) {
+    // eslint-disable-next-line no-console
+    console.log('Loading Development App');
+  }
   return App;
 })();

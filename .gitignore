@@ -44,3 +44,8 @@ google-services.json
 GoogleService-Info.plist
 
 .zcodeignore
+# release signing secrets (belt-and-braces: android/ is ignored wholesale above,
+# but keep the credentials out of git even if that line is ever removed)
+*.keystore
+android/keystore.properties
+.cursor

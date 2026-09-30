@@ -68,12 +68,6 @@ cp .env.example .env        # personal overrides (gitignored — never commit)
 
 - `EXPO_PUBLIC_CHATWOOT_BASE_URL` — backend shown on the login screen; set per
   mode by `.env.development` / `.env.prd` (committed, URLs only).
-- `EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE` — path to a `google-services.json`.
-
-**Firebase / push (Android):** the `@react-native-firebase` config plugin requires a
-`google-services.json` even for local debug builds. A placeholder file works (push
-won't function, everything else does). `google-services.json` is gitignored —
-never commit real Firebase credentials.
 
 ## Local Dev backend (run the Rails server on this machine)
 

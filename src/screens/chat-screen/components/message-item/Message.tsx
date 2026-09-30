@@ -258,7 +258,7 @@ const MessageWrapper = ({
   );
 };
 
-export const MessageComponent = (props: MessageComponentProps) => {
+const MessageComponentBase = (props: MessageComponentProps) => {
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
   const { item, isEmailInbox, isTargetMessage = false } = props;
@@ -554,3 +554,7 @@ export const MessageComponent = (props: MessageComponentProps) => {
     </React.Fragment>
   );
 };
+
+// Memoized: the message list re-renders on every socket event; unchanged
+// messages must not re-render.
+export const MessageComponent = React.memo(MessageComponentBase);

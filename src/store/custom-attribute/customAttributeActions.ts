@@ -1,3 +1,4 @@
+import { describeApiError } from '@/utils/errorUtils';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { CustomAttributeService } from './customAttributeService';
 import type { CustomAttributeResponse } from './customAttributeTypes';
@@ -10,10 +11,7 @@ export const customAttributeActions = {
         const response = await CustomAttributeService.index();
         return response;
       } catch (error) {
-        if (error instanceof Error) {
-          return rejectWithValue({ message: error.message });
-        }
-        return rejectWithValue({ message: 'An unknown error occurred' });
+        return rejectWithValue({ message: describeApiError(error) });
       }
     },
   ),

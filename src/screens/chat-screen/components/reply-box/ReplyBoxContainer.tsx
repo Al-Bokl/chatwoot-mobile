@@ -439,8 +439,14 @@ const BottomSheetContent = () => {
     // }
   };
 
-  const sendMessage = (messagePayload: SendMessagePayload) => {
-    dispatch(conversationActions.sendMessage(messagePayload));
+  const sendMessage = async (messagePayload: SendMessagePayload) => {
+    const result = await dispatch(conversationActions.sendMessage(messagePayload));
+    // The private-note lock survives a failed send (the note is still pending
+    // retry), and resets once the message is actually delivered so the next
+    // reply goes out publicly by default.
+    if (result.meta.requestStatus === 'fulfilled') {
+      dispatch(togglePrivateMessage(false));
+    }
     dispatch(resetSentMessage());
     setSelectedCannedResponse(null);
     dispatch(setMessageContent(''));

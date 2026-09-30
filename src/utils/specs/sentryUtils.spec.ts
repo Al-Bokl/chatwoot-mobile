@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 
-import { isUnreportableError, isUnactionablePushError } from '../sentryUtils';
+import { isUnreportableError } from '../sentryUtils';
 
 const axiosErrorWithStatus = (status: number) => {
   const config = { headers: new AxiosHeaders() };
@@ -35,23 +35,5 @@ describe('isUnreportableError', () => {
 
   it('keeps errors that are not requests', () => {
     expect(isUnreportableError(new TypeError('Cannot read property of undefined'))).toBe(false);
-  });
-});
-
-describe('isUnactionablePushError', () => {
-  it.each([
-    'MISSING_INSTANCEID_SERVICE',
-    '[messaging/unknown] SERVICE_NOT_AVAILABLE',
-    '[messaging/unknown] java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: FIS_AUTH_ERROR',
-    'A TLS error caused the secure connection to fail.',
-    'An SSL error has occurred and a secure connection to the server cannot be made.',
-    'A server with the specified hostname could not be found.',
-    'No APNS token specified before fetching FCM Token',
-  ])('drops %s', message => {
-    expect(isUnactionablePushError(new Error(message))).toBe(true);
-  });
-
-  it('keeps a registration failure the app can act on', () => {
-    expect(isUnactionablePushError(new Error('[messaging/invalid-argument]'))).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { InboxService } from './inboxService';
+import { describeApiError } from '@/utils/errorUtils';
 import type { InboxResponse } from './inboxTypes';
 
 export const inboxActions = {
@@ -10,9 +11,8 @@ export const inboxActions = {
         const response = await InboxService.index();
         return response;
       } catch (error) {
-        console.error(error);
-        const message = error instanceof Error ? error.message : '';
-        return rejectWithValue(message);
+        // describeApiError keeps raw Axios internals out of the UI and logs.
+        return rejectWithValue(describeApiError(error));
       }
     },
   ),

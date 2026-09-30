@@ -47,11 +47,7 @@ import {
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
-import {
-  selectLocale,
-  selectIsChatwootCloud,
-  selectPushToken,
-} from '@/store/settings/settingsSelectors';
+import { selectLocale, selectIsChatwootCloud } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
 import { setLocale } from '@/store/settings/settingsSlice';
 
@@ -91,8 +87,6 @@ const SettingsScreen = () => {
     dispatch(settingsActions.getNotificationSettings());
   }, [dispatch, activeAccountId]);
 
-  const pushToken = useAppSelector(selectPushToken);
-
   const userPermissions = getUserPermissions(user, activeAccountId ?? null);
 
   const hasConversationPermission = CONVERSATION_PERMISSIONS.some(permission =>
@@ -129,6 +123,9 @@ const SettingsScreen = () => {
     : '';
 
   const enableAccountSwitch = accounts.length > 1;
+
+  // The debug sheet exposes internal URLs — development builds and Super Admins only.
+  const canShowDebugActions = __DEV__ || isSuperAdminUser;
 
   const activeLocale = useSelector(selectLocale);
   const {
@@ -191,9 +188,8 @@ const SettingsScreen = () => {
   const onClickLogout = useCallback(async () => {
     await AsyncStorage.removeItem('cwCookie');
     await RecentSearches.clearAll();
-    await dispatch(settingsActions.removeDevice({ pushToken }));
     dispatch(logout());
-  }, [dispatch, pushToken]);
+  }, [dispatch]);
 
   const preferencesList: GenericListType[] = [
     {
@@ -304,7 +300,11 @@ const SettingsScreen = () => {
         </Animated.View>
         <Pressable
           style={tailwind.style('p-4 items-center')}
-          onLongPress={() => debugActionsSheetRef.current?.present()}>
+          onLongPress={() => {
+            if (canShowDebugActions) {
+              debugActionsSheetRef.current?.present();
+            }
+          }}>
           <Text style={tailwind.style('text-sm text-gray-700 ')}>
             {`${chatwootInstance} ${appVersionDetails}`}
           </Text>
@@ -335,10 +335,12 @@ const SettingsScreen = () => {
           accounts={accounts}
         />
       </Sheet>
-      <Sheet ref={debugActionsSheetRef} detents={[0.36]}>
-        <BottomSheetHeader headerText={i18n.t('SETTINGS.DEBUG_ACTIONS')} />
-        <DebugActions />
-      </Sheet>
+      {canShowDebugActions ? (
+        <Sheet ref={debugActionsSheetRef} detents={[0.36]}>
+          <BottomSheetHeader headerText={i18n.t('SETTINGS.DEBUG_ACTIONS')} />
+          <DebugActions />
+        </Sheet>
+      ) : null}
       {!!process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN &&
         !!process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL &&
         !!showWidget && (

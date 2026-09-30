@@ -3,7 +3,7 @@ import { Asset } from 'react-native-image-picker';
 import { Message } from '@/types';
 import { RootState } from '@/store';
 
-interface SendMessageState {
+export interface SendMessageState {
   messageContent: string;
   isPrivateMessage: boolean;
   attachments: Asset[];

@@ -23,7 +23,11 @@ config.resolver.blockList = [
   /.*[\\/]\.git([\\/].*)?$/,
 ];
 
+// Storybook must stay out of production bundles: only widen the module graph
+// when Storybook is explicitly enabled for this session.
+const isStorybookEnabled = process.env.EXPO_STORYBOOK_ENABLED === 'true';
+
 module.exports = withStorybook(config, {
-  enabled: true,
+  enabled: isStorybookEnabled,
   configPath: path.resolve(__dirname, './.storybook'),
 });

@@ -11,7 +11,8 @@ import i18n from '@/i18n';
 import { openNumber, openEmail } from '@/utils/urlUtils';
 
 type ContactOption = {
-  contactType: 'call' | 'email';
+  // Holds the translated label shown next to the icon (Email/Call), not an enum.
+  contactType: string;
   icon: React.ReactNode;
 };
 
