@@ -11,7 +11,7 @@ import i18n from '@/i18n';
 // Development mode indicator — printed by Metro and visible via `adb logcat` so
 // the active backend is never ambiguous during development.
 if (__DEV__) {
-  const backend = process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL;
+  const backend = process.env.EXPO_PUBLIC_ALBOKL_BASE_URL;
   const mode = backend?.startsWith('http://')
     ? 'Local Dev'
     : backend?.includes('albokl.com')
@@ -19,11 +19,13 @@ if (__DEV__) {
       : 'manual';
   if (__DEV__) {
     // eslint-disable-next-line no-console
-    console.log(`[Chatwoot] Mode: ${mode} — backend: ${backend || 'not set (enter URL manually)'}`);
+    console.log(
+      `[Albokl Chat] Mode: ${mode} — backend: ${backend || 'not set (enter URL manually)'}`,
+    );
   }
 }
 
-const Chatwoot = () => {
+const AlboklChat = () => {
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', handleBackButtonClick);
     return () => subscription.remove();
@@ -56,4 +58,4 @@ const Chatwoot = () => {
   );
 };
 
-export default Chatwoot;
+export default AlboklChat;

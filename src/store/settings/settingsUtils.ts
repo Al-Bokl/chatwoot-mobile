@@ -114,7 +114,7 @@ export const repairPersistedWebSocketUrl = (state: any) => {
 };
 
 /**
- * Development modes: when EXPO_PUBLIC_CHATWOOT_BASE_URL is set (.env.development
+ * Development modes: when EXPO_PUBLIC_ALBOKL_BASE_URL is set (.env.development
  * / .env.prd), the mode's backend always wins over whatever a previous session
  * persisted — otherwise a reinstall on a device used against another
  * installation would keep silently talking to the old one. Auth headers from
@@ -127,7 +127,7 @@ export const repairPersistedWebSocketUrl = (state: any) => {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const applyEnvBackendUrl = (state: any) => {
-  const envUrl = process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL;
+  const envUrl = process.env.EXPO_PUBLIC_ALBOKL_BASE_URL;
   if (!envUrl || !state?.settings) {
     return state;
   }

@@ -30,15 +30,15 @@ const ConfigURLScreen = () => {
     formState: { errors },
   } = useForm<{ url: string }>({
     defaultValues: {
-      // Development mode: EXPO_PUBLIC_CHATWOOT_BASE_URL (from .env.development /
+      // Development mode: EXPO_PUBLIC_ALBOKL_BASE_URL (from .env.development /
       // .env.prd) pre-selects the backend; the field stays editable for other
       // installations. Only the implied https:// scheme is stripped — an
       // explicit http:// marks a local backend and has to survive to submit.
-      url: process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL
-        ? process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL.replace(/^https:\/\//i, '')
+      url: process.env.EXPO_PUBLIC_ALBOKL_BASE_URL
+        ? process.env.EXPO_PUBLIC_ALBOKL_BASE_URL.replace(/^https:\/\//i, '')
         : baseUrl
           ? baseUrl
-          : appName === 'Chatwoot'
+          : appName === 'Albokl Chat'
             ? 'chat.albokl.com'
             : '',
     },

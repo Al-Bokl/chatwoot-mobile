@@ -341,13 +341,13 @@ const SettingsScreen = () => {
           <DebugActions />
         </Sheet>
       ) : null}
-      {!!process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN &&
-        !!process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL &&
+      {!!process.env.EXPO_PUBLIC_ALBOKL_WEBSITE_TOKEN &&
+        !!process.env.EXPO_PUBLIC_ALBOKL_BASE_URL &&
         !!showWidget && (
           <ChatWootWidget
-            websiteToken={process.env.EXPO_PUBLIC_CHATWOOT_WEBSITE_TOKEN}
+            websiteToken={process.env.EXPO_PUBLIC_ALBOKL_WEBSITE_TOKEN}
             locale="en"
-            baseUrl={process.env.EXPO_PUBLIC_CHATWOOT_BASE_URL}
+            baseUrl={process.env.EXPO_PUBLIC_ALBOKL_BASE_URL}
             closeModal={() => toggleWidget(false)}
             isModalVisible={showWidget}
             user={userDetails}

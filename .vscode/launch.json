@@ -1,5 +1,5 @@
 {
-  // Chatwoot mobile run configurations — two modes, nothing else.
+  // Albokl Chat mobile run configurations — two modes, nothing else.
   //
   //   Local Dev → Metro against a Chatwoot server on this machine (http://localhost:3001)
   //   PRD       → Metro against the production backend (https://chat.albokl.com)

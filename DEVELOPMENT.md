@@ -1,6 +1,7 @@
 # Local Development Guide (mobile)
 
-This is the Chatwoot mobile app — **React Native 0.86 + Expo SDK 57** (not Flutter).
+This is the **Albokl Chat** mobile app (a fork of the upstream Chatwoot mobile
+app) — **React Native 0.86 + Expo SDK 57** (not Flutter).
 Package manager is **pnpm 10** (`packageManager` field in `package.json`).
 
 ## Architecture — exactly two environments
@@ -66,7 +67,7 @@ pnpm install
 cp .env.example .env        # personal overrides (gitignored — never commit)
 ```
 
-- `EXPO_PUBLIC_CHATWOOT_BASE_URL` — backend shown on the login screen; set per
+- `EXPO_PUBLIC_ALBOKL_BASE_URL` — backend shown on the login screen; set per
   mode by `.env.development` / `.env.prd` (committed, URLs only).
 
 ## Local Dev backend (run the Rails server on this machine)
@@ -108,12 +109,12 @@ own dev account via the sign-up page at `http://localhost:3001`.
    with the app already installed, just `pnpm start:dev`.
 
 The login screen pre-fills `http://localhost:3001` and Metro prints
-`[Chatwoot] Mode: Local Dev — backend: http://localhost:3001`. Code edits apply
+`[Albokl Chat] Mode: Local Dev — backend: http://localhost:3001`. Code edits apply
 instantly via Fast Refresh (if they stop applying, check watchman is running).
 
 **Android emulator:** instead of `adb reverse`, the device reaches the host
 loopback through `10.0.2.2` — point the login field at
-`http://10.0.2.2:3001` (or set `EXPO_PUBLIC_CHATWOOT_BASE_URL=http://10.0.2.2:3001`
+`http://10.0.2.2:3001` (or set `EXPO_PUBLIC_ALBOKL_BASE_URL=http://10.0.2.2:3001`
 in a personal `.env`).
 
 ## Run the app against PRD
