@@ -43,11 +43,11 @@ import {
   getFilteredConversations,
 } from '@/store/conversation/conversationSelectors';
 import { selectFilters, FilterState } from '@/store/conversation/conversationFilterSlice';
-import { ConversationPayload } from '@/store/conversation/conversationTypes';
 import { clearAllConversations } from '@/store/conversation/conversationSlice';
 import { selectUserId, selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 import { clearAllContacts } from '@/store/contact/contactSlice';
 import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentSlice';
+import { buildConversationListPayload } from '@/utils/conversationUtils';
 
 import i18n from '@/i18n';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
@@ -179,13 +179,7 @@ const ConversationList = () => {
 
   const fetchConversations = useCallback(
     async (filters: FilterState, page: number = 1) => {
-      const conversationFilters = {
-        status: filters.status,
-        assigneeType: filters.assignee_type,
-        page: page,
-        sortBy: filters.sort_by,
-        inboxId: parseInt(filters.inbox_id),
-      } as ConversationPayload;
+      const conversationFilters = buildConversationListPayload(filters, page);
 
       return dispatch(conversationActions.fetchConversations(conversationFilters));
     },

@@ -1,12 +1,21 @@
 import React from 'react';
 
-import { GridIcon, OpenIcon, PendingIcon, ResolvedIcon, SnoozedIcon } from '@/svg-icons';
+import {
+  GridIcon,
+  OpenIcon,
+  PendingIcon,
+  ResolvedIcon,
+  SnoozedIcon,
+  UnreadIcon,
+} from '@/svg-icons';
 import { AllStatusTypes } from '@/types';
 
 export const getStatusTypeIcon = (type: AllStatusTypes) => {
   switch (type) {
     case 'all':
       return <GridIcon />;
+    case 'unread':
+      return <UnreadIcon />;
     case 'open':
       return <OpenIcon />;
     case 'pending':

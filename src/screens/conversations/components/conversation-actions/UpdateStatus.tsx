@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { useRefsContext } from '@/context';
 import { tailwind } from '@/theme';
-import { ConversationStatus, StatusCollection } from '@/types';
+import { ConversationStatus } from '@/types';
 import { getStatusTypeIcon, useHaptic } from '@/utils';
 import { BottomSheetHeader, Icon } from '@/components-next';
 import { useAppDispatch, useAppSelector } from '@/hooks';
@@ -17,12 +17,14 @@ import { setCurrentState } from '@/store/conversation/conversationHeaderSlice';
 import i18n from '@/i18n';
 import { StatusOptions } from '@/types';
 type StatusCellProps = {
-  value: StatusCollection;
+  value: { id: ConversationStatus; icon: React.ReactNode };
   isLastItem: boolean;
   onPress: (status: ConversationStatus) => void;
 };
 
-const StatusList: StatusCollection[] = [
+// Status actions only target API conversation statuses; the 'unread' filter
+// view is not a settable status.
+const StatusList: { id: ConversationStatus; icon: React.ReactNode }[] = [
   { id: 'open', icon: getStatusTypeIcon('open') },
   { id: 'pending', icon: getStatusTypeIcon('pending') },
   { id: 'snoozed', icon: getStatusTypeIcon('snoozed') },

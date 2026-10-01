@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useRefsContext } from '@/context';
 import { selectFilters, setFilters } from '@/store/conversation/conversationFilterSlice';
+import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import { TickIcon } from '@/svg-icons';
 import { tailwind } from '@/theme';
 import { StatusCollection } from '@/types';
-import { getStatusTypeIcon, useHaptic } from '@/utils';
+import { getStatusFilterOptions, getStatusTypeIcon, useHaptic } from '@/utils';
 import { BottomSheetHeader, Icon } from '@/components-next';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import i18n from '@/i18n';
@@ -15,20 +16,12 @@ import { StatusOptions } from '@/types';
 
 type StatusCellProps = {
   value: StatusCollection;
-  index: number;
+  isLastItem: boolean;
 };
-
-export const status: StatusCollection[] = [
-  { id: 'all', icon: getStatusTypeIcon('all') },
-  { id: 'open', icon: getStatusTypeIcon('open') },
-  { id: 'pending', icon: getStatusTypeIcon('pending') },
-  { id: 'snoozed', icon: getStatusTypeIcon('snoozed') },
-  { id: 'resolved', icon: getStatusTypeIcon('resolved') },
-];
 
 const StatusCell = (props: StatusCellProps) => {
   const { filtersModalSheetRef } = useRefsContext();
-  const { value, index } = props;
+  const { value, isLastItem } = props;
   const filters = useAppSelector(selectFilters);
   const dispatch = useAppDispatch();
   const hapticSelection = useHaptic();
@@ -47,7 +40,7 @@ const StatusCell = (props: StatusCellProps) => {
       <Animated.View
         style={tailwind.style(
           'flex-1 ml-3 flex-row justify-between py-[11px] pr-3',
-          index !== status.length - 1 ? 'border-b-[1px] border-blackA-A3' : '',
+          !isLastItem ? 'border-b-[1px] border-blackA-A3' : '',
         )}>
         <Animated.Text
           style={tailwind.style(
@@ -67,21 +60,31 @@ type StatusStackProps = {
 
 const StatusStack = (props: StatusStackProps) => {
   const { statusList } = props;
-  const list = statusList;
   return (
     <Animated.View style={tailwind.style('py-1 pl-3')}>
-      {list.map((value, index) => (
-        <StatusCell key={index} {...{ value, index }} />
+      {statusList.map((value, index) => (
+        <StatusCell key={index} {...{ value, isLastItem: index === statusList.length - 1 }} />
       ))}
     </Animated.View>
   );
 };
 
 export const StatusFilters = () => {
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
+
+  const statusList = useMemo(
+    () =>
+      getStatusFilterOptions(isSuperAdminUser).map(id => ({
+        id,
+        icon: getStatusTypeIcon(id),
+      })),
+    [isSuperAdminUser],
+  );
+
   return (
     <View>
       <BottomSheetHeader headerText={i18n.t('CONVERSATION.FILTERS.STATUS.TITLE')} />
-      <StatusStack statusList={status} />
+      <StatusStack statusList={statusList} />
     </View>
   );
 };

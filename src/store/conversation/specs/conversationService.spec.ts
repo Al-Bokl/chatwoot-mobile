@@ -56,6 +56,31 @@ describe('ConversationService', () => {
     });
   });
 
+  it('requests server-side unread filtering only when the unread flag is set', async () => {
+    (apiService.get as jest.Mock).mockResolvedValueOnce({
+      data: conversationListResponse,
+    });
+
+    await ConversationService.getConversations({
+      status: 'open',
+      assigneeType: 'all',
+      page: 2,
+      sortBy: 'latest',
+      unread: true,
+    });
+
+    expect(apiService.get).toHaveBeenCalledWith('conversations', {
+      params: {
+        inbox_id: null,
+        assignee_type: 'all',
+        status: 'open',
+        page: 2,
+        sort_by: 'latest',
+        unread: true,
+      },
+    });
+  });
+
   it('should fetch conversation', async () => {
     (apiService.get as jest.Mock).mockResolvedValueOnce({
       data: conversation,

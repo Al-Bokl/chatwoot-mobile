@@ -99,7 +99,8 @@
           "PENDING": "قيد الانتظار",
           "SNOOZED": "مؤجلة",
           "RESOLVED": "محلولة",
-          "ALL": "الكل"
+          "ALL": "الكل",
+          "UNREAD": "غير مقروء"
         }
       },
       "ASSIGNEE_TYPE": {

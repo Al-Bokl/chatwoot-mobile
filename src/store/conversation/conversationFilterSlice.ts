@@ -8,7 +8,7 @@ export type FilterState = Record<ConversationFilterOptions, string>;
 
 export const defaultFilterState: FilterState = {
   assignee_type: 'all',
-  status: 'all',
+  status: 'unread',
   sort_by: 'latest',
   inbox_id: '0',
 };

@@ -25,6 +25,9 @@ export interface ConversationState {
   isChangingConversationStatus: boolean;
 }
 
+// The conversations API paginates at CONVERSATION_RESULTS_PER_PAGE (backend default 25).
+export const CONVERSATIONS_PER_PAGE = 25;
+
 export const conversationAdapter = createEntityAdapter<Conversation>();
 
 const initialState = conversationAdapter.getInitialState<ConversationState>({
@@ -206,7 +209,7 @@ const conversationSlice = createSlice({
           ),
         );
         state.isLoadingConversations = false;
-        state.isAllConversationsFetched = conversations.length < 20 || false;
+        state.isAllConversationsFetched = conversations.length < CONVERSATIONS_PER_PAGE || false;
         state.meta = meta;
       })
       .addCase(conversationActions.fetchConversations.rejected, (state, { error }) => {

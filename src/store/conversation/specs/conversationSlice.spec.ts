@@ -1,6 +1,29 @@
-import conversationReducer, { addConversation, updateConversation } from '../conversationSlice';
+import conversationReducer, {
+  addConversation,
+  updateConversation,
+  CONVERSATIONS_PER_PAGE,
+} from '../conversationSlice';
 import { conversation } from './conversationMockData';
 import { conversationActions } from '../conversationActions';
+
+const fetchFulfilledWith = (conversations: (typeof conversation)[]) =>
+  conversationActions.fetchConversations.fulfilled(
+    {
+      conversations,
+      meta: {
+        mineCount: 0,
+        unassignedCount: 0,
+        allCount: 0,
+      },
+    },
+    'request-id',
+    {
+      status: 'open',
+      assigneeType: 'all',
+      page: 1,
+      sortBy: 'latest',
+    },
+  );
 
 describe('conversation reducer', () => {
   it('ignores outdated conversation updates', () => {
@@ -251,5 +274,27 @@ describe('conversation reducer', () => {
 
     expect(state.entities[conversation.id]?.status).toBe('resolved');
     expect(state.entities[conversation.id]?.updatedAt).toBe(200);
+  });
+
+  it('keeps paginating while the server returns a full page', () => {
+    const fullPage = Array.from({ length: CONVERSATIONS_PER_PAGE }, (_, index) => ({
+      ...conversation,
+      id: index + 1,
+    }));
+
+    const state = conversationReducer(undefined, fetchFulfilledWith(fullPage));
+
+    expect(state.isAllConversationsFetched).toBe(false);
+  });
+
+  it('stops paginating on a partial page', () => {
+    const partialPage = Array.from({ length: CONVERSATIONS_PER_PAGE - 1 }, (_, index) => ({
+      ...conversation,
+      id: index + 1,
+    }));
+
+    const state = conversationReducer(undefined, fetchFulfilledWith(partialPage));
+
+    expect(state.isAllConversationsFetched).toBe(true);
   });
 });

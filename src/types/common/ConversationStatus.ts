@@ -1,6 +1,8 @@
 export type ConversationStatus = 'open' | 'resolved' | 'pending' | 'snoozed' | 'all';
 
-export type AllStatusTypes = ConversationStatus | 'all';
+// 'unread' is a view over open conversations (server: unread=true), not an API
+// conversation status; it exists only on the filter side of the union.
+export type AllStatusTypes = ConversationStatus | 'all' | 'unread';
 
 export type SortTypes = 'latest' | 'sort_on_created_at' | 'sort_on_priority';
 
@@ -16,6 +18,7 @@ export const AssigneeOptions: Record<AssigneeTypes, string> = {
 
 export const StatusOptions: Record<AllStatusTypes, string> = {
   all: 'All',
+  unread: 'Unread',
   open: 'Open',
   resolved: 'Resolved',
   pending: 'Pending',

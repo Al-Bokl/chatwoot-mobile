@@ -3,3 +3,4 @@ export * from './Open';
 export * from './Pending';
 export * from './Resolved';
 export * from './Snoozed';
+export * from './Unread';

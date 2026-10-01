@@ -1,18 +1,35 @@
 import type { Conversation } from '@/types';
 import type { Message } from '@/types';
+import type { AllStatusTypes } from '@/types/common/ConversationStatus';
 import { groupBy } from 'lodash';
 
 import type { FilterState } from '@/store/conversation/conversationFilterSlice';
+import type { ConversationPayload } from '@/store/conversation/conversationTypes';
 import { PendingMessage } from '@/store/conversation/conversationTypes';
 import { formatDate } from '@/utils/dateTimeUtils';
 
-const filterByStatus = (chatStatus: string, filterStatus: string) =>
-  filterStatus === 'all' ? true : chatStatus === filterStatus;
+// Regular users get a reduced status filter: the everything view plus the
+// server-filtered unread view. Super Admins keep every status.
+export const getStatusFilterOptions = (isSuperAdmin: boolean): AllStatusTypes[] =>
+  isSuperAdmin ? ['all', 'unread', 'open', 'pending', 'snoozed', 'resolved'] : ['all', 'unread'];
+
+const filterByStatus = (chatStatus: string, filterStatus: string) => {
+  if (filterStatus === 'all') return true;
+  // The unread view is server-filtered to open conversations (status=open +
+  // unread=true), so its local counterpart matches on 'open'.
+  if (filterStatus === 'unread') return chatStatus === 'open';
+  return chatStatus === filterStatus;
+};
 
 export const shouldApplyFilters = (conversation: Conversation, filters: FilterState) => {
   const { inbox_id: inboxId, status } = filters;
   const { status: chatStatus, inboxId: chatInboxId } = conversation;
   let shouldFilter = filterByStatus(chatStatus, status);
+  // Realtime reconciliation for the server-filtered unread view: a row leaves
+  // when it is read (unreadCount 0) or resolved/reopened accordingly.
+  if (status === 'unread') {
+    shouldFilter = shouldFilter && (conversation.unreadCount || 0) > 0;
+  }
   const hasInboxFilter = inboxId && inboxId !== '0';
   if (hasInboxFilter) {
     const filterByInbox = Number(inboxId) === chatInboxId;
@@ -20,6 +37,23 @@ export const shouldApplyFilters = (conversation: Conversation, filters: FilterSt
   }
 
   return shouldFilter;
+};
+
+export const buildConversationListPayload = (
+  filters: FilterState,
+  page: number,
+): ConversationPayload => {
+  // The unread filter is a view over open conversations: the API narrows via
+  // unread=true while the status param keeps its regular value.
+  const isUnreadFilter = filters.status === 'unread';
+  return {
+    status: isUnreadFilter ? 'open' : (filters.status as ConversationPayload['status']),
+    assigneeType: filters.assignee_type as ConversationPayload['assigneeType'],
+    page,
+    sortBy: filters.sort_by as ConversationPayload['sortBy'],
+    inboxId: parseInt(filters.inbox_id),
+    unread: isUnreadFilter || undefined,
+  };
 };
 
 const getLastNonActivityMessage = (

@@ -8,7 +8,9 @@ import { AssigneeOptions, StatusOptions, SortOptions } from '@/types/common/Conv
 import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import i18n from '@/i18n';
 
-// Assignee type, status and sort order are admin-level controls; the inbox filter stays for everyone.
+// Assignee type and sort order are admin-level controls. The status filter is
+// available to every user — regular users get only the All and Unread options
+// (see getStatusFilterOptions) — and the inbox filter stays for everyone.
 export const ConversationFilterOptions: BaseFilterOption[] = [
   {
     type: 'assignee_type',
@@ -27,6 +29,10 @@ export const ConversationFilterOptions: BaseFilterOption[] = [
   },
 ];
 
+const statusFilterOption = ConversationFilterOptions.find(
+  filter => filter.type === 'status',
+) as BaseFilterOption;
+
 export const ConversationFilterBar = () => {
   const dispatch = useAppDispatch();
   const inboxes = useAppSelector(selectAllInboxes);
@@ -44,7 +50,7 @@ export const ConversationFilterBar = () => {
   };
 
   const dynamicFilterOptions = [
-    ...(isSuperAdminUser ? ConversationFilterOptions : []),
+    ...(isSuperAdminUser ? ConversationFilterOptions : [statusFilterOption]),
     {
       type: 'inbox_id' as const,
       options: getInboxOptions(inboxes),

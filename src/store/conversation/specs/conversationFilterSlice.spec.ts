@@ -4,6 +4,7 @@ import conversationFilterReducer, {
   selectFilters,
   defaultFilterState,
 } from '../conversationFilterSlice';
+import { buildConversationListPayload } from '@/utils/conversationUtils';
 import { RootState } from '@/store';
 
 describe('conversationFilter reducer', () => {
@@ -14,12 +15,23 @@ describe('conversationFilter reducer', () => {
   });
 
   describe('defaultFilterState', () => {
-    it('defaults assignee type, status and sort order for every user', () => {
+    it('starts every user on the Unread view', () => {
       expect(defaultFilterState).toEqual({
         assignee_type: 'all',
-        status: 'all',
+        status: 'unread',
         sort_by: 'latest',
         inbox_id: '0',
+      });
+    });
+
+    it('maps the default state to an unread-filtered first request', () => {
+      expect(buildConversationListPayload(defaultFilterState, 1)).toEqual({
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+        inboxId: 0,
+        unread: true,
       });
     });
   });

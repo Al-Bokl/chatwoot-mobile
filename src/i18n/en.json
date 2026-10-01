@@ -99,7 +99,8 @@
           "PENDING": "Pending",
           "SNOOZED": "Snoozed",
           "RESOLVED": "Resolved",
-          "ALL": "All"
+          "ALL": "All",
+          "UNREAD": "Unread"
         }
       },
       "ASSIGNEE_TYPE": {

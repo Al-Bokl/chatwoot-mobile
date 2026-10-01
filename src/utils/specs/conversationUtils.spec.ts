@@ -1,4 +1,10 @@
-import { getLastMessage } from '@/utils/conversationUtils';
+import {
+  buildConversationListPayload,
+  getLastMessage,
+  getStatusFilterOptions,
+  shouldApplyFilters,
+} from '@/utils/conversationUtils';
+import { defaultFilterState } from '@/store/conversation/conversationFilterSlice';
 import { ContentType, Conversation, MessageStatus } from '@/types';
 
 export const conversation: Conversation = {
@@ -163,5 +169,105 @@ describe('getLastMessage', () => {
       lastNonActivityMessage: null,
     } as unknown as Conversation;
     expect(getLastMessage(testConversation)).toBeNull();
+  });
+});
+
+describe('shouldApplyFilters', () => {
+  const filtersWith = (status: string, inboxId = '0') => ({
+    ...defaultFilterState,
+    status,
+    inbox_id: inboxId,
+  });
+
+  it('matches the unread view only for open conversations with unread messages', () => {
+    expect(
+      shouldApplyFilters(
+        { ...conversation, status: 'open', unreadCount: 2 },
+        filtersWith('unread'),
+      ),
+    ).toBe(true);
+    expect(
+      shouldApplyFilters(
+        { ...conversation, status: 'open', unreadCount: 0 },
+        filtersWith('unread'),
+      ),
+    ).toBe(false);
+    expect(
+      shouldApplyFilters(
+        { ...conversation, status: 'resolved', unreadCount: 2 },
+        filtersWith('unread'),
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps the regular status matching untouched', () => {
+    expect(shouldApplyFilters({ ...conversation, status: 'open' }, filtersWith('open'))).toBe(true);
+    expect(shouldApplyFilters({ ...conversation, status: 'resolved' }, filtersWith('open'))).toBe(
+      false,
+    );
+    expect(shouldApplyFilters({ ...conversation, status: 'resolved' }, filtersWith('all'))).toBe(
+      true,
+    );
+  });
+
+  it('still applies the inbox filter for the unread view', () => {
+    expect(
+      shouldApplyFilters(
+        { ...conversation, status: 'open', unreadCount: 1, inboxId: 1 },
+        filtersWith('unread', '1'),
+      ),
+    ).toBe(true);
+    expect(
+      shouldApplyFilters(
+        { ...conversation, status: 'open', unreadCount: 1, inboxId: 2 },
+        filtersWith('unread', '1'),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('buildConversationListPayload', () => {
+  it('maps the unread filter to status open plus unread=true', () => {
+    const payload = buildConversationListPayload({ ...defaultFilterState, status: 'unread' }, 2);
+
+    expect(payload).toEqual({
+      status: 'open',
+      assigneeType: 'all',
+      page: 2,
+      sortBy: 'latest',
+      inboxId: 0,
+      unread: true,
+    });
+  });
+
+  it('omits unread for the regular views', () => {
+    const payload = buildConversationListPayload({ ...defaultFilterState, status: 'open' }, 1);
+
+    expect(payload.status).toBe('open');
+    expect(payload.unread).toBeUndefined();
+    expect(payload).toEqual({
+      status: 'open',
+      assigneeType: 'all',
+      page: 1,
+      sortBy: 'latest',
+      inboxId: 0,
+    });
+  });
+});
+
+describe('getStatusFilterOptions', () => {
+  it('limits regular users to All and Unread', () => {
+    expect(getStatusFilterOptions(false)).toEqual(['all', 'unread']);
+  });
+
+  it('keeps the complete status list for Super Admins', () => {
+    expect(getStatusFilterOptions(true)).toEqual([
+      'all',
+      'unread',
+      'open',
+      'pending',
+      'snoozed',
+      'resolved',
+    ]);
   });
 });

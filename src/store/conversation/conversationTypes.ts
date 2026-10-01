@@ -40,6 +40,9 @@ export interface ConversationPayload {
   assigneeType: AssigneeTypes;
   sortBy: SortTypes;
   inboxId?: number;
+  // Server-side unread narrowing (backend: unread=true), sent only by the
+  // Unread view paired with status 'open'.
+  unread?: boolean;
 }
 
 export interface ToggleConversationStatusPayload {
