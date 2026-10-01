@@ -101,8 +101,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         {
           // compileSdk/targetSdk 36 = Expo SDK 54 / RN 0.81 default (Android 16).
           // notifee (issue #808) needs compileSdk >= 35, satisfied by 36.
+          // minSdk 31 = Android 12, the minimum version this deployment supports.
           android: {
-            minSdkVersion: 24,
+            minSdkVersion: 31,
             compileSdkVersion: 36,
             targetSdkVersion: 36,
             enableProguardInReleaseBuilds: true,
@@ -113,6 +114,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       './with-ffmpeg-pod.js',
       './with-android-notification-channel.js',
       './with-notifee-maven-repo.js',
+      'expo-unified-push',
+      './with-unifiedpush-tink-fix.js',
+      './with-android-signing.js',
     ],
   };
 };

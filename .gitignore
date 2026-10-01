@@ -49,3 +49,5 @@ GoogleService-Info.plist
 *.keystore
 android/keystore.properties
 .cursor
+# production signing credentials (outside generated android/, survives prebuild)
+signing/

@@ -38,6 +38,7 @@ import actionCableConnector from '@/utils/actionCable';
 import { setCurrentState } from '@/store/conversation/conversationHeaderSlice';
 import AnalyticsHelper from '@/utils/analyticsUtils';
 import { clearAllDeliveredNotifications } from '@/utils/pushUtils';
+import { initializePushNotifications } from '@/services/notifications/pushBootstrap';
 import { dashboardAppActions } from '@/store/dashboard-app/dashboardAppActions';
 import { customAttributeActions } from '@/store/custom-attribute/customAttributeActions';
 import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
@@ -116,6 +117,9 @@ const Tabs = () => {
 
   const initPushNotifications = useCallback(async () => {
     clearAllDeliveredNotifications();
+    // Login/session-restore point: registers the device for push when the
+    // UnifiedPush rollout flag is enabled (no-op otherwise).
+    initializePushNotifications();
   }, []);
 
   // Logout (or a 401-forced logout) clears the pubSubToken: tear the socket down

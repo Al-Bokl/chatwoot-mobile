@@ -82,6 +82,7 @@
     "expo-splash-screen": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.1",
+    "expo-unified-push": "^0.6.0",
     "expo-video": "~57.0.1",
     "expo-web-browser": "~57.0.1",
     "ffmpeg-kit-react-native": "^6.0.2",

@@ -220,8 +220,11 @@ export const NOTIFICATION_TYPES = [
   'sla_missed_resolution',
 ];
 
+// Anchored and flag-free: a `g` flag here makes the regex stateful
+// (lastIndex alternates), which silently failed every second submit of the
+// installation-URL form under react-hook-form's pattern validation.
 export const URL_WITHOUT_HTTP_REGEX =
-  /([\w+]+\:\/\/)?([\w\d-]+\.)*[\w-]+[\.\:]\w+([\/\?\=\&\#\.]?[\w-]+)*\/?/gm;
+  /^([\w+]+\:\/\/)?([\w\d-]+\.)*[\w-]+[\.\:]\w+([\/\?\=\&\#\.]?[\w-]+)*\/?$/;
 
 export const EMAIL_REGEX =
   /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
