@@ -114,6 +114,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       './with-ffmpeg-pod.js',
       './with-android-notification-channel.js',
       './with-notifee-maven-repo.js',
+      './with-async-storage-db-size.js',
       'expo-unified-push',
       './with-unifiedpush-tink-fix.js',
       './with-android-signing.js',
