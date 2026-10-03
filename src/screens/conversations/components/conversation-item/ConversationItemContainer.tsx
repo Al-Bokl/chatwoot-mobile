@@ -134,13 +134,11 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   }, [dispatch, conversationItem, actionsModalSheetRef]);
 
   const onLongPressAction = useCallback(() => {
-    // Bulk selection and its actions are restricted to Super Admins.
-    if (!isSuperAdminUser) {
-      return;
-    }
+    // Selection mode is open to every role; ActionTabs decides which bulk actions
+    // each role sees (regular users get only the read-status toggle).
     dispatch(clearSelection());
     dispatch(setCurrentState('Select'));
-  }, [dispatch, isSuperAdminUser]);
+  }, [dispatch]);
 
   const onPressAction = useCallback(() => {
     if (isNavigatingRef.current) {

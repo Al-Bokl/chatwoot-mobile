@@ -71,7 +71,18 @@ export const ChatHeader = ({
           style={tailwind.style('flex flex-row flex-1 justify-end items-center gap-4')}>
           {hasSla && (
             <Pressable hitSlop={8} onPress={toggleSlaEventsSheet}>
-              <Icon icon={<SLAIcon color={isSlaMissed ? '#E13D45' : '#BBBBBB'} />} size={24} />
+              <Icon
+                icon={
+                  <SLAIcon
+                    color={
+                      (isSlaMissed
+                        ? tailwind.color('slaMissed')
+                        : tailwind.color('slaNeutral')) as string
+                    }
+                  />
+                }
+                size={24}
+              />
             </Pressable>
           )}
         </Animated.View>

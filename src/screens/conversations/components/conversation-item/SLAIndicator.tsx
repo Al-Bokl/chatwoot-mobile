@@ -81,7 +81,13 @@ export const SLAIndicator = ({
 
   return (
     <NativeView style={tailwind.style('flex flex-row justify-center items-center')}>
-      <SlaMissedIcon color={slaStatus?.isSlaMissed ? '#E13D45' : '#BBBBBB'} />
+      <SlaMissedIcon
+        color={
+          (slaStatus?.isSlaMissed
+            ? tailwind.color('slaMissed')
+            : tailwind.color('slaNeutral')) as string
+        }
+      />
       <Text
         style={tailwind.style(
           'pl-1 text-sm leading-[20px] text-center',

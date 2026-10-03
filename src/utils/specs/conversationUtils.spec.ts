@@ -2,6 +2,7 @@ import {
   buildConversationListPayload,
   getLastMessage,
   getStatusFilterOptions,
+  hasAnyUnreadConversation,
   shouldApplyFilters,
 } from '@/utils/conversationUtils';
 import { defaultFilterState } from '@/store/conversation/conversationFilterSlice';
@@ -269,5 +270,28 @@ describe('getStatusFilterOptions', () => {
       'snoozed',
       'resolved',
     ]);
+  });
+});
+
+describe('hasAnyUnreadConversation', () => {
+  const withUnreadCount = (unreadCount: number) =>
+    ({ ...conversation, id: conversation.id + unreadCount, unreadCount }) as Conversation;
+
+  it('targets mark-as-read when any selected conversation is unread', () => {
+    expect(hasAnyUnreadConversation([withUnreadCount(0), withUnreadCount(2)])).toBe(true);
+  });
+
+  it('targets mark-as-unread when every selected conversation is read', () => {
+    expect(hasAnyUnreadConversation([withUnreadCount(0), withUnreadCount(0)])).toBe(false);
+  });
+
+  it('treats a missing unreadCount as read', () => {
+    expect(
+      hasAnyUnreadConversation([{ id: 9, unreadCount: undefined } as unknown as Conversation]),
+    ).toBe(false);
+  });
+
+  it('returns false for an empty selection', () => {
+    expect(hasAnyUnreadConversation([])).toBe(false);
   });
 });

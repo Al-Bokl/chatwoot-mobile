@@ -1,3 +1,5 @@
+import { tailwind } from '@/theme';
+
 export const SCREENS = {
   LOGIN: 'Login',
   CONFIG_URL: 'ConfigureURL',
@@ -172,9 +174,9 @@ export const CONVERSATION_TOGGLE_STATUS = {
 };
 
 export const PRESENCE_STATUS_COLORS = {
-  online: '#44ce4b',
-  busy: '#ffc532',
-  offline: '#779bbb',
+  online: tailwind.color('presenceOnline') as string,
+  busy: tailwind.color('presenceBusy') as string,
+  offline: tailwind.color('presenceOffline') as string,
 };
 
 export const AVAILABILITY_TYPES = {

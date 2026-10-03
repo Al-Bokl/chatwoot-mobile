@@ -169,7 +169,9 @@ const MessageWrapper = ({
   const isForwarded = !!item.contentAttributes?.forwardedFrom;
   // White foreground variants (customer-facing blue bubbles and error bubbles) need a white label.
   const forwardedLabelColor =
-    variant === MESSAGE_VARIANTS.USER || variant === MESSAGE_VARIANTS.ERROR ? '#FFFFFF' : undefined;
+    variant === MESSAGE_VARIANTS.USER || variant === MESSAGE_VARIANTS.ERROR
+      ? tailwind.color('snow')
+      : undefined;
 
   return (
     <Animated.View

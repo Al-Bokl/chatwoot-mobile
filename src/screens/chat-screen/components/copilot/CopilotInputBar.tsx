@@ -26,7 +26,7 @@ const ThinkingText = () => {
   return (
     <Text
       style={tailwind.style(
-        'text-sm font-inter-normal-20 leading-[21px] tracking-[-0.1px] text-[#4747C2]',
+        'text-sm font-inter-normal-20 leading-[21px] tracking-[-0.1px] text-copilotText',
       )}>
       {i18n.t('COPILOT.THINKING')}
       {dots}
@@ -64,7 +64,7 @@ export const CopilotInputBar = ({
   return (
     <View
       style={tailwind.style(
-        'flex-1 bg-[#E0E0FD] rounded-[20px] min-h-9 max-h-[76px] px-3 py-2 justify-center',
+        'flex-1 bg-copilotSurface rounded-[20px] min-h-9 max-h-[76px] px-3 py-2 justify-center',
       )}>
       {isGenerating ? (
         <Animated.View
@@ -79,10 +79,10 @@ export const CopilotInputBar = ({
             value={followUpText}
             onChangeText={handleChangeText}
             placeholder={i18n.t('COPILOT.FOLLOW_UP_PLACEHOLDER')}
-            placeholderTextColor="#4747C2"
+            placeholderTextColor={tailwind.color('copilotText')}
             multiline
             style={tailwind.style(
-              'text-sm font-inter-normal-20 leading-[18px] tracking-[-0.1px] text-[#4747C2] p-0',
+              'text-sm font-inter-normal-20 leading-[18px] tracking-[-0.1px] text-copilotText p-0',
             )}
             editable={!isGenerating}
             onSubmitEditing={handleSend}

@@ -19,7 +19,7 @@ export const SendMessageButton = (props: SendMessageButtonProps) => {
 
   const getBgColor = () => {
     if (variant === 'copilot') {
-      return disabled ? 'bg-[#9B9EF0]' : 'bg-[#5B5BD6]';
+      return disabled ? 'bg-copilotAccentDisabled' : 'bg-copilotAccent';
     }
     if (disabled) return 'bg-gray-400';
     if (isPrivateMessage) return 'bg-amber-700';

@@ -83,7 +83,7 @@ const AttachedImage = (props: AttachedImageProps) => {
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            tailwind.style('border-[1px] rounded-lg border-[#0000000F] z-50'),
+            tailwind.style('border-[1px] rounded-lg border-borderSubtle z-50'),
           ]}
         />
         <Animated.View
@@ -141,7 +141,7 @@ const AttachedVideo = (props: AttachedVideoProps) => {
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            tailwind.style('border-[1px] rounded-lg border-[#0000000F] z-50'),
+            tailwind.style('border-[1px] rounded-lg border-borderSubtle z-50'),
           ]}
         />
         <Animated.View
@@ -220,7 +220,7 @@ const AttachedFile = (props: AttachedFileProps) => {
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            tailwind.style('border-[1px] rounded-lg border-[#0000000F] z-50'),
+            tailwind.style('border-[1px] rounded-lg border-borderSubtle z-50'),
           ]}
         />
         <Animated.View

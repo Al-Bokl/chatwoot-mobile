@@ -11,11 +11,50 @@ const blackA = require('./colors/blackA');
 // White with alpha variations
 const whiteA = require('./colors/whiteA');
 
+// Albokl brand palette — the single source of truth for brand colours.
+// Re-theming means editing these tokens, never editing components. They are
+// deliberately mode-invariant (no entry in tailwind.ts DARK_PALETTE): brand
+// colours keep the same value in both twrnc instances.
+const brandColors = {
+  primary: '#00468B',
+  secondary: '#FBCA04',
+  brandGray: '#CECECE',
+};
+
+// Semantic roles. Each value is byte-exact what the UI rendered before these
+// were inlined at call sites, so mapping components to them changes nothing
+// visually — including in dark mode, where these literals were never swapped
+// (they stay mode-invariant; making them dark-aware is separate dark-mode work).
+// Roles already covered by existing tokens are intentionally NOT duplicated
+// here: background/high-contrast text = `white`/`black`, muted text and borders
+// = the Radix gray steps and `blackA*`, white-on-colour = `snow`,
+// success/warning/error = the Radix `green`/`amber`/`red`/`ruby` scales.
+const semanticColors = {
+  surface: '#ffffff', // opaque elevated surface (Android elevation backgrounds)
+  overlay: '#00000009', // translucent scrim behind the blurred tab bars
+  borderSubtle: '#0000000F', // hairline borders on media attachments
+  shadow: '#00000040', // shared iOS card shadow
+  shadowStrong: '#00000066', // Slider knob shadow
+  slaMissed: '#E13D45', // SLA dot/icon when a threshold is breached
+  slaNeutral: '#BBBBBB', // SLA dot/icon when on track
+  presenceOnline: '#44ce4b',
+  presenceBusy: '#ffc532',
+  presenceOffline: '#779bbb',
+  copilotText: '#4747C2', // Copilot feature accent (text + placeholder)
+  copilotSurface: '#E0E0FD',
+  copilotAccent: '#5B5BD6',
+  copilotAccentDisabled: '#9B9EF0',
+  switchTrackOff: '#C9D7E3',
+  switchTrackOn: '#1F93FF',
+};
+
 const chatwootAppColors = {
   ...blackA,
   ...whiteA,
   ...radixUILightColors,
   ...radixUIDarkColors,
+  ...brandColors,
+  ...semanticColors,
   // Mode-independent literals for text/strokes that sit on colored or media
   // surfaces (brand buttons, message bubbles, avatar rings) and must stay
   // white in BOTH palettes. Surfaces use `bg-white`, which the dark instance

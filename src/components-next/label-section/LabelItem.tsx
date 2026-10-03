@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   labelShadow:
     Platform.select({
       ios: {
-        shadowColor: '#00000040',
+        shadowColor: tailwind.color('shadow'),
         shadowOffset: { width: 0, height: 0.15 },
         shadowRadius: 2,
         shadowOpacity: 0.35,
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
       },
       android: {
         elevation: 4,
-        backgroundColor: 'white',
+        backgroundColor: tailwind.color('surface'),
       },
     }) || {}, // Add fallback empty object
 });

@@ -13,6 +13,11 @@ import { formatDate } from '@/utils/dateTimeUtils';
 export const getStatusFilterOptions = (isSuperAdmin: boolean): AllStatusTypes[] =>
   isSuperAdmin ? ['all', 'unread', 'open', 'pending', 'snoozed', 'resolved'] : ['all', 'unread'];
 
+// Bulk read-status toggle direction: one unseen incoming message in the selection
+// targets "mark as read"; only an all-read selection flips it to "mark as unread".
+export const hasAnyUnreadConversation = (conversations: Pick<Conversation, 'unreadCount'>[]) =>
+  conversations.some(conversation => (conversation.unreadCount || 0) > 0);
+
 const filterByStatus = (chatStatus: string, filterStatus: string) => {
   if (filterStatus === 'all') return true;
   // The unread view is server-filtered to open conversations (status=open +

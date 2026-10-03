@@ -7,16 +7,18 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { BlurView, BlurViewProps } from '@react-native-community/blur';
 
 import { TAB_BAR_HEIGHT } from '@/constants';
 import { useRefsContext } from '@/context';
 import { tailwind } from '@/theme';
-import { useHaptic, useScaleAnimation } from '@/utils';
+import { hasAnyUnreadConversation, useHaptic, useScaleAnimation } from '@/utils';
 import { Icon } from '../common';
 import { useAppDispatch, useAppSelector } from '@/hooks';
-import { selectCurrentState } from '@/store/conversation/conversationHeaderSlice';
+import { selectCurrentState, setCurrentState } from '@/store/conversation/conversationHeaderSlice';
+import { selectSelectedConversations } from '@/store/conversation/conversationSelectedSlice';
+import { conversationActions } from '@/store/conversation/conversationActions';
 import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import { setActionState } from '@/store/conversation/conversationActionSlice';
 
@@ -67,6 +69,59 @@ const ActionStatusIcon = () => (
   </Svg>
 );
 
+// Read-status toggle icons, matching the envelope frame of the status Unread icon so the
+// pair reads as one action that flips direction: check for "mark as read", dot for unread.
+const ActionMarkReadIcon = () => (
+  <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
+      stroke="black"
+      strokeOpacity="0.91"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="m2.667 7.111 9.333 6.222 6.222-4.148"
+      stroke="black"
+      strokeOpacity="0.91"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="m16.7 17.8 1.8 1.8 3-3.1"
+      stroke="black"
+      strokeOpacity="0.91"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+const ActionMarkUnreadIcon = () => (
+  <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
+      stroke="black"
+      strokeOpacity="0.91"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="m2.667 7.111 9.333 6.222 6.222-4.148"
+      stroke="black"
+      strokeOpacity="0.91"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Circle cx="19.111" cy="17.778" r="3.111" fill="black" fillOpacity="0.91" stroke="none" />
+  </Svg>
+);
+
 const ActionTabBarBackground = (props: ActionTabBarBackgroundProps) => {
   const { children, blurAmount, blurType, style } = props;
 
@@ -93,7 +148,7 @@ const ActionTabBarBackground = (props: ActionTabBarBackgroundProps) => {
   return Platform.OS === 'ios' ? (
     <Animated.View style={[style, animatedTabBarStyle, styles.listShadow]}>
       <Animated.View style={tailwind.style('absolute inset-0 rounded-[30px] overflow-hidden')}>
-        <BlurView {...{ blurAmount, blurType }} style={tailwind.style('flex-1 bg-[#00000009]')} />
+        <BlurView {...{ blurAmount, blurType }} style={tailwind.style('flex-1 bg-overlay')} />
       </Animated.View>
       {children}
     </Animated.View>
@@ -139,6 +194,7 @@ export const ActionTabs = () => {
   const { bottom } = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
+  const selectedConversations = useAppSelector(selectSelectedConversations);
 
   const { actionsModalSheetRef } = useRefsContext();
 
@@ -155,29 +211,51 @@ export const ActionTabs = () => {
     actionsModalSheetRef.current?.present();
   };
 
-  const bulkSelectActions = [
-    {
-      action: 'change_status',
-      icon: <ActionLabelTag />,
-      onPress: handleBulkSetLabels,
-    },
-    {
-      action: 'assign_agent',
-      icon: <ActionUserIcon />,
-      onPress: handleBulkChangeAssignee,
-    },
-    {
-      action: 'assign_team',
-      icon: <ActionStatusIcon />,
-      onPress: handleBulkChangeStatus,
-    },
-  ];
+  // The one bulk action every role shares. The selection picks the direction: any
+  // unread row targets "mark as read"; an all-read selection flips to "mark as unread".
+  const markSelectionAsRead = hasAnyUnreadConversation(selectedConversations);
+  const handleBulkToggleReadStatus = () => {
+    selectedConversations.forEach(({ id }) => {
+      dispatch(
+        markSelectionAsRead
+          ? conversationActions.markMessageRead({ conversationId: id })
+          : conversationActions.markMessagesUnread({ conversationId: id }),
+      );
+    });
+    dispatch(setCurrentState('none'));
+  };
 
-  // Bulk actions are Super-Admin-only; the entry point is the long-press gate, this keeps the
-  // toolbar from rendering even if selection state is ever set by another path.
-  if (!isSuperAdminUser) {
-    return null;
-  }
+  const readStatusAction = {
+    action: 'toggle_read_status',
+    icon: markSelectionAsRead ? <ActionMarkReadIcon /> : <ActionMarkUnreadIcon />,
+    onPress: handleBulkToggleReadStatus,
+  };
+
+  // Status/assignee/labels stay Super-Admin-only; the read-status toggle is the
+  // single action regular users see when they enter selection mode.
+  const bulkSelectActions = isSuperAdminUser
+    ? [
+        {
+          action: 'change_status',
+          icon: <ActionLabelTag />,
+          onPress: handleBulkSetLabels,
+        },
+        {
+          action: 'assign_agent',
+          icon: <ActionUserIcon />,
+          onPress: handleBulkChangeAssignee,
+        },
+        {
+          action: 'assign_team',
+          icon: <ActionStatusIcon />,
+          onPress: handleBulkChangeStatus,
+        },
+        readStatusAction,
+      ]
+    : [readStatusAction];
+
+  // 58px per icon slot + 46px of chrome reproduces the original 220px three-icon bar.
+  const actionBarWidth = 58 * bulkSelectActions.length + 46;
 
   return (
     <ActionTabBarBackground
@@ -186,17 +264,17 @@ export const ActionTabs = () => {
       style={Platform.select({
         ios: [
           tailwind.style(
-            'flex flex-row rounded-[30px] items-center absolute justify-between w-[220px] px-6 py-[15px]',
-            `h-[${ACTION_TAB_HEIGHT}px] bottom-[${bottom + 8}px] left-[${
-              (SCREEN_WIDTH - 220) / 2
+            'flex flex-row rounded-[30px] items-center absolute justify-between px-6 py-[15px]',
+            `h-[${ACTION_TAB_HEIGHT}px] w-[${actionBarWidth}px] bottom-[${bottom + 8}px] left-[${
+              (SCREEN_WIDTH - actionBarWidth) / 2
             }px]`,
           ),
         ],
         android: [
           tailwind.style(
-            'flex flex-row rounded-[30px] items-center absolute justify-between w-[220px] px-6 py-[15px] bg-white',
-            `h-[${ACTION_TAB_HEIGHT}px] bottom-[${bottom + 8}px] left-[${
-              (SCREEN_WIDTH - 220) / 2
+            'flex flex-row rounded-[30px] items-center absolute justify-between px-6 py-[15px] bg-white',
+            `h-[${ACTION_TAB_HEIGHT}px] w-[${actionBarWidth}px] bottom-[${bottom + 8}px] left-[${
+              (SCREEN_WIDTH - actionBarWidth) / 2
             }px]`,
           ),
         ],
@@ -212,14 +290,14 @@ const styles = StyleSheet.create({
   listShadow:
     Platform.select({
       ios: {
-        shadowColor: '#000000',
+        shadowColor: tailwind.color('black'),
         shadowOffset: { width: 0, height: 8 },
         shadowRadius: 10,
         shadowOpacity: 0.25,
       },
       android: {
         elevation: 4,
-        backgroundColor: 'white',
+        backgroundColor: tailwind.color('surface'),
       },
     }) || {}, // Add fallback empty object
 });
