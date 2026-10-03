@@ -203,15 +203,32 @@ const SettingsScreen = () => {
     dispatch(logout());
   }, [dispatch]);
 
-  const preferencesList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.CHANGE_AVAILABILITY'),
-      icon: <SwitchIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: () => openSheet(),
+  const availabilityEntry: GenericListType = {
+    hasChevron: true,
+    title: i18n.t('SETTINGS.CHANGE_AVAILABILITY'),
+    icon: <SwitchIcon />,
+    subtitle: '',
+    subtitleType: 'light',
+    onPressListItem: () => openSheet(),
+  };
+
+  const switchAccountEntry: GenericListType = {
+    hasChevron: enableAccountSwitch,
+    title: i18n.t('SETTINGS.SWITCH_ACCOUNT'),
+    icon: <SwitchIcon />,
+    subtitle: activeAccountName,
+    subtitleType: 'light',
+    onPressListItem: () => {
+      if (enableAccountSwitch) {
+        switchAccountSheetRef.current?.present();
+      }
     },
+  };
+
+  // "Set Availability" and "Switch Account" are visible to Super Admins only;
+  // their sheets stay mounted but are presented only from these entries.
+  const preferencesList: GenericListType[] = [
+    ...(isSuperAdminUser ? [availabilityEntry] : []),
     {
       hasChevron: true,
       title: i18n.t('SETTINGS.NOTIFICATIONS'),
@@ -244,18 +261,7 @@ const SettingsScreen = () => {
       subtitleType: 'light',
       onPressListItem: () => themeModalSheetRef.current?.present(),
     },
-    {
-      hasChevron: enableAccountSwitch,
-      title: i18n.t('SETTINGS.SWITCH_ACCOUNT'),
-      icon: <SwitchIcon />,
-      subtitle: activeAccountName,
-      subtitleType: 'light',
-      onPressListItem: () => {
-        if (enableAccountSwitch) {
-          switchAccountSheetRef.current?.present();
-        }
-      },
-    },
+    ...(isSuperAdminUser ? [switchAccountEntry] : []),
   ];
 
   const supportList: GenericListType[] = [
