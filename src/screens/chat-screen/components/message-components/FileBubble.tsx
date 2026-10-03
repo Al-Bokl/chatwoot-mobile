@@ -85,7 +85,7 @@ export const FileBubblePreview = (props: FilePreviewProps) => {
             size={20}
             stroke={
               variant === MESSAGE_VARIANTS.USER
-                ? tailwind.color('text-white')
+                ? tailwind.color('text-snow')
                 : tailwind.color('bg-blue-800')
             }
           />
@@ -118,7 +118,7 @@ export const FileBubblePreview = (props: FilePreviewProps) => {
                   ? 'text-base tracking-[0.32px] leading-[22px] font-inter-normal-20'
                   : '',
                 variant === MESSAGE_VARIANTS.USER
-                  ? 'text-white'
+                  ? 'text-snow'
                   : variant === MESSAGE_VARIANTS.AGENT
                     ? 'text-gray-700'
                     : '',
@@ -131,7 +131,7 @@ export const FileBubblePreview = (props: FilePreviewProps) => {
             style={[
               tailwind.style(
                 'border-b-[1px] absolute left-0 right-0 ios:bottom-[1px] android:bottom-0',
-                variant === MESSAGE_VARIANTS.USER ? 'border-white' : '',
+                variant === MESSAGE_VARIANTS.USER ? 'border-snow' : '',
                 variant === MESSAGE_VARIANTS.AGENT ? 'border-blue-800' : '',
               ),
             ]}

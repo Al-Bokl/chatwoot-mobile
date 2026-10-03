@@ -21,6 +21,12 @@ instance.enableFallback = true;
 const i18n = {
   t: (key: string, options?: Record<string, unknown>): string => instance.t(key, options) as string,
 
+  // True when the current locale (or a fallback) carries the key. i18n-js v4 has
+  // no exists() API; t() returns its "[missing …] translation" sentinel for a
+  // missing key, so detection is a sentinel check. Dynamic keys —
+  // `SLA.STATUS.${type}` and friends — must guard before trusting t().
+  exists: (key: string): boolean => !instance.t(key).includes('[missing'),
+
   get locale(): string {
     return instance.locale;
   },

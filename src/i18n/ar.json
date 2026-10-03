@@ -132,7 +132,8 @@
       }
     },
     "DEFAULT_HEADER_TITLE": "المحادثات",
-    "EMPTY": "لا توجد محادثات نشطة في هذه المجموعة.",
+    "EMPTY": "لا توجد محادثات هنا.",
+    "LOAD_ERROR": "تعذّر تحميل المحادثات. تحقّق من اتصالك وحاول مرة أخرى.",
     "TODAY": "اليوم",
     "YESTERDAY": "الأمس",
     "TYPE_MESSAGE": "اكتب رسالة",
@@ -322,7 +323,12 @@
     "LOGOUT": "تسجيل الخروج",
     "SUBMIT": "إرسال",
     "SET_LANGUAGE": "تغيير اللغة",
-    "DEBUG_ACTIONS": "إجراءات التصحيح"
+    "DEBUG_ACTIONS": "إجراءات التصحيح",
+    "CHANGE_THEME": "المظهر",
+    "SET_THEME": "المظهر",
+    "THEME_SYSTEM": "حسب النظام",
+    "THEME_LIGHT": "فاتح",
+    "THEME_DARK": "داكن"
   },
   "NOTIFICATION": {
     "HEADER_TITLE": "الإشعارات",
@@ -633,5 +639,8 @@
     "DAY": "يوم",
     "MONTH": "شهر",
     "YEAR": "سنة"
+  },
+  "CONNECTION": {
+    "OFFLINE": "أنت غير متصل — جارٍ إعادة الاتصال…"
   }
 }

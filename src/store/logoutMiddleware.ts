@@ -1,6 +1,7 @@
 import { AnyAction, Middleware } from '@reduxjs/toolkit';
 import actionCableConnector from '@/utils/actionCable';
 import { teardownPushNotifications } from '@/services/notifications/pushBootstrap';
+import { flushPendingCacheWrites } from '@/utils/persistHybridStorage';
 
 /**
  * Deterministic session teardown on logout. Both logout paths — the Settings
@@ -24,6 +25,9 @@ export const logoutMiddleware: Middleware = api => next => action => {
       auth?: { headers?: Record<string, string> | null };
       settings?: { installationUrl?: string | null };
     };
+    // Push any throttled cache write to disk BEFORE the reset overwrites the
+    // reducer state, so the offline cache isn't lost to the write throttle.
+    void flushPendingCacheWrites();
     teardownPushNotifications({
       authHeaders: state.auth?.headers ?? null,
       installationUrl: state.settings?.installationUrl ?? null,

@@ -110,7 +110,15 @@ export const MessagesList = ({
         // Data is newest-first, so inverted renders index 0 at the visual bottom.
         // Older history loads via onEndReached, newer via onStartReached.
         inverted
-        getItemType={item => ('date' in item ? 'date' : 'message')}
+        // Separate recycling pools per message kind: recycled cells swapping
+        // dissimilar templates (email/text/activity/attachment) remount and
+        // re-measure, which the flat 'date'|'message' split could not see.
+        getItemType={item => {
+          if ('date' in item) return 'date';
+          return `message-${item.messageType ?? 'x'}-${item.contentType ?? 'plain'}`;
+        }}
+        // Scrolling history shouldn't fight the open keyboard.
+        keyboardDismissMode="on-drag"
         drawDistance={500}
         showsVerticalScrollIndicator={false}
         renderItem={handleRender}

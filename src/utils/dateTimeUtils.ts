@@ -36,9 +36,12 @@ const SHORT_UNITS: [string, number][] = [
 export const formatShortRelativeTime = (time: number, withAgo = false) => {
   const seconds = differenceInSeconds(new Date(Date.now()), fromUnixTime(time));
   if (seconds < 60) return i18n.t('TIME.NOW');
+  // Arabic unit suffixes glue to the digit without a space ("3يوم"); Latin short
+  // units ("3d") stay tight.
+  const separator = i18n.locale?.startsWith('ar') ? ' ' : '';
   for (const [unitKey, unitSeconds] of SHORT_UNITS) {
     if (seconds >= unitSeconds) {
-      const shortForm = `${Math.floor(seconds / unitSeconds)}${i18n.t(unitKey)}`;
+      const shortForm = `${Math.floor(seconds / unitSeconds)}${separator}${i18n.t(unitKey)}`;
       return withAgo ? i18n.t('TIME.SHORT_AGO', { value: shortForm }) : shortForm;
     }
   }

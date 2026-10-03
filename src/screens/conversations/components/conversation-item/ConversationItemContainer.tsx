@@ -1,5 +1,5 @@
 /* eslint-disable react/display-name */
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo, useRef } from 'react';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import Animated, { SharedValue } from 'react-native-reanimated';
 
@@ -56,7 +56,7 @@ const StatusComponent = React.memo(() => {
   return (
     <Animated.View style={tailwind.style('flex justify-center items-center ')}>
       <Icon icon={<StatusIcon />} size={24} />
-      <Animated.Text style={tailwind.style('text-sm font-inter-420-20 pt-[3px] text-white')}>
+      <Animated.Text style={tailwind.style('text-sm font-inter-420-20 pt-[3px] text-snow')}>
         {i18n.t('CONVERSATION.ITEM.STATUS')}
       </Animated.Text>
     </Animated.View>
@@ -65,11 +65,11 @@ const StatusComponent = React.memo(() => {
 
 export const ConversationItemContainer = memo((props: ConversationItemContainerProps) => {
   const { conversationItem, index, openedRowIndex } = props;
+  // meta.sender is null when the contact is missing (e.g. deleted); destructuring
+  // it directly throws inside the render of every list row and blanks the app via
+  // the root error boundary.
   const {
-    meta: {
-      sender: { name: senderName, thumbnail: senderThumbnail, id: contactId },
-      assignee,
-    },
+    meta: { sender, assignee } = {},
     id,
     priority,
     unreadCount,
@@ -84,6 +84,9 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     status,
     additionalAttributes,
   } = conversationItem;
+  const senderName = sender?.name;
+  const senderThumbnail = sender?.thumbnail;
+  const contactId = sender?.id;
 
   // Hooks
   const navigation = useNavigation();
@@ -92,16 +95,26 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
 
   // Selectors
   const allLabels = useAppSelector(selectAllLabels);
-  const contact = useAppSelector(state => selectContactById(state, contactId));
+  const contact = useAppSelector(state => (contactId ? selectContactById(state, contactId) : null));
   const inbox = useAppSelector(state => selectInboxById(state, inboxId));
-  const typingUsers = useAppSelector(selectTypingUsersByConversationId(id));
+  // Parameterized (stable) selector: a factory selector returned a fresh instance —
+  // and a fresh `[]` fallback reference — per render, re-rendering every row on
+  // every store dispatch.
+  const typingUsers = useAppSelector(state => selectTypingUsersByConversationId(state, id));
   const selected = useAppSelector(selectSelected);
   const currentState = useAppSelector(selectCurrentState);
   const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
 
+  // Guards against a double-tap pushing two ChatScreen instances (two mounts,
+  // double fetches, double back-press to exit).
+  const isNavigatingRef = useRef(false);
+
   const { availabilityStatus, name: contactName, thumbnail: contactThumbnail } = contact || {};
   const isSelected = useMemo(() => id in selected, [selected, id]);
-  const isTyping = useMemo(() => isContactTyping(typingUsers, contactId), [typingUsers, contactId]);
+  const isTyping = useMemo(
+    () => (contactId != null ? isContactTyping(typingUsers, contactId) : false),
+    [typingUsers, contactId],
+  );
   const typingText = useMemo(() => getTypingUsersText({ users: typingUsers }), [typingUsers]);
 
   const lastMessage = getLastMessage(conversationItem);
@@ -130,21 +143,31 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   }, [dispatch, isSuperAdminUser]);
 
   const onPressAction = useCallback(() => {
+    if (isNavigatingRef.current) {
+      return;
+    }
     if (currentState === 'Select') {
       dispatch(toggleSelection({ conversation: conversationItem }));
     } else {
-      const pushToChatScreen = StackActions.push('ChatScreen', {
-        conversationId: id,
-        isConversationOpenedExternally: false,
-      });
-      navigation.dispatch(pushToChatScreen);
+      isNavigatingRef.current = true;
+      navigation.dispatch(
+        StackActions.push('ChatScreen', {
+          conversationId: id,
+          isConversationOpenedExternally: false,
+        }),
+      );
+      // The push itself is synchronous; the lock only debounces a double-tap,
+      // so release on the next tick rather than on route focus.
+      setTimeout(() => {
+        isNavigatingRef.current = false;
+      }, 600);
     }
   }, [currentState, dispatch, conversationItem, navigation, id]);
 
   const viewProps = {
     id,
-    senderName: contactName || senderName,
-    senderThumbnail: contactThumbnail || senderThumbnail,
+    senderName: contactName || senderName || null,
+    senderThumbnail: contactThumbnail || senderThumbnail || null,
     isSelected,
     currentState,
     unreadCount,

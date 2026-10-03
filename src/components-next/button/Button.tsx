@@ -26,7 +26,7 @@ const getTextStyles = (isPrimary: boolean, isDestructive: boolean) => {
   const colorStyles = isPrimary
     ? isDestructive
       ? 'text-tomato-800'
-      : 'text-white'
+      : 'text-snow'
     : isDestructive
       ? 'text-ruby-800'
       : 'text-gray-950';
@@ -58,9 +58,6 @@ export const Button = ({
       <Pressable
         onPress={handleButtonPress}
         disabled={disabled}
-        accessible
-        accessibilityRole="button"
-        accessibilityState={{ disabled }}
         style={({ pressed }) => getButtonStyles(isPrimary, pressed)}
         {...handlers}>
         <Animated.Text style={getTextStyles(isPrimary, isDestructive)}>{text}</Animated.Text>

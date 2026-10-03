@@ -193,7 +193,7 @@ export const AudioBubblePlayer = React.memo((props: AudioPlayerProps) => {
   );
 
   if (hasConversionFailed) {
-    const failureColor = variant === MESSAGE_VARIANTS.USER ? 'text-white' : 'text-gray-900';
+    const failureColor = variant === MESSAGE_VARIANTS.USER ? 'text-snow' : 'text-gray-900';
     // Tapping the failure row runs the preparation again.
     return (
       <Pressable

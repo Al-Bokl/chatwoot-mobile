@@ -11,6 +11,10 @@ export type ImageContainerProps = Pick<ImageCellProps, 'imageSrc'> & {
 };
 
 const imageDimensionsCache = new Map<string, { width: number; height: number }>();
+// Signed attachment URLs churn (every refresh produces new URLs), so the cache
+// grows monotonically without a bound. Reset past the cap: a cache miss is one
+// cheap getSize probe.
+const IMAGE_DIMENSIONS_CACHE_CAP = 500;
 
 export const useImageDimensions = (imageSrc: string, maxWidth = 300, maxHeight = 360) => {
   const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(
@@ -35,6 +39,9 @@ export const useImageDimensions = (imageSrc: string, maxWidth = 300, maxHeight =
           return;
         }
         const dimensions = { width, height };
+        if (imageDimensionsCache.size >= IMAGE_DIMENSIONS_CACHE_CAP) {
+          imageDimensionsCache.clear();
+        }
         imageDimensionsCache.set(imageSrc, dimensions);
         setImageDimensions(dimensions);
       },

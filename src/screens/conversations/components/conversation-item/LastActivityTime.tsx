@@ -25,19 +25,23 @@ export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
       return MINUTE_IN_MS;
     };
 
-    const updateTime = () => {
+    // One tracked timer, re-armed by the callback itself. The previous version
+    // chained untracked setTimeouts, so cleanup only cancelled the first tick and
+    // every rendered row accumulated an eternal timer (plus setState-after-unmount).
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tick = () => {
       setLastActivityTime(formatShortRelativeTime(timestamp));
+      timer = setTimeout(tick, getRefreshTime());
     };
+    timer = setTimeout(tick, getRefreshTime());
 
-    const timer = setTimeout(function refresh() {
-      updateTime();
-      // Set up next refresh
-      setTimeout(refresh, getRefreshTime());
-    }, getRefreshTime());
-
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+  }, [timestamp]);
 
   return (
     <NativeView>

@@ -8,7 +8,6 @@ export const teamActions = {
       const teams = await TeamService.getTeams();
       return teams;
     } catch (error) {
-      console.error(error);
       const message = error instanceof Error ? error.message : '';
       return rejectWithValue(message);
     }

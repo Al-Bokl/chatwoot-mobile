@@ -132,7 +132,8 @@
       }
     },
     "DEFAULT_HEADER_TITLE": "Conversations",
-    "EMPTY": "There are no active conversations in this group.",
+    "EMPTY": "There are no conversations here.",
+    "LOAD_ERROR": "Couldn’t load conversations. Check your connection and try again.",
     "TODAY": "Today",
     "YESTERDAY": "Yesterday",
     "TYPE_MESSAGE": "Type message",
@@ -322,7 +323,12 @@
     "LOGOUT": "Logout",
     "SUBMIT": "Submit",
     "SET_LANGUAGE": "Set Language",
-    "DEBUG_ACTIONS": "Debug Actions"
+    "DEBUG_ACTIONS": "Debug Actions",
+    "CHANGE_THEME": "Appearance",
+    "SET_THEME": "Appearance",
+    "THEME_SYSTEM": "System default",
+    "THEME_LIGHT": "Light",
+    "THEME_DARK": "Dark"
   },
   "NOTIFICATION": {
     "HEADER_TITLE": "Notifications",
@@ -633,5 +639,8 @@
     "DAY": "d",
     "MONTH": "mo",
     "YEAR": "y"
+  },
+  "CONNECTION": {
+    "OFFLINE": "You're offline — reconnecting…"
   }
 }

@@ -2,7 +2,6 @@
 import React, { memo, useState } from 'react';
 import { Dimensions, ImageURISource, Text } from 'react-native';
 import { LinearTransition } from 'react-native-reanimated';
-import { isEqual } from 'lodash';
 
 import { Avatar } from '@/components-next/common';
 import { AnimatedNativeView, NativeView } from '@/components-next/native-components';
@@ -48,8 +47,55 @@ const checkIfPropsAreSame = (
   prev: ConversationDetailSubCellProps,
   next: ConversationDetailSubCellProps,
 ) => {
-  const arePropsEqual = isEqual(prev, next);
-  return arePropsEqual;
+  // Scalars first — the common no-change case exits without touching arrays.
+  if (
+    prev.id !== next.id ||
+    prev.priority !== next.priority ||
+    prev.unreadCount !== next.unreadCount ||
+    prev.inboxId !== next.inboxId ||
+    prev.senderName !== next.senderName ||
+    prev.assignee !== next.assignee ||
+    prev.timestamp !== next.timestamp ||
+    prev.lastMessage !== next.lastMessage ||
+    prev.inbox !== next.inbox ||
+    prev.slaPolicyId !== next.slaPolicyId ||
+    prev.appliedSla !== next.appliedSla ||
+    prev.additionalAttributes !== next.additionalAttributes ||
+    prev.allLabels !== next.allLabels ||
+    prev.typingText !== next.typingText
+  ) {
+    return false;
+  }
+  // appliedSlaConversationDetails is rebuilt per render by the parent, so compare
+  // its fields instead of the object identity (both-empty counts as equal).
+  const prevSla = prev.appliedSlaConversationDetails as
+    | { firstReplyCreatedAt?: number; waitingSince?: number; status?: string }
+    | undefined;
+  const nextSla = next.appliedSlaConversationDetails as
+    | { firstReplyCreatedAt?: number; waitingSince?: number; status?: string }
+    | undefined;
+  if (
+    prevSla !== nextSla &&
+    (prevSla?.firstReplyCreatedAt !== nextSla?.firstReplyCreatedAt ||
+      prevSla?.waitingSince !== nextSla?.waitingSince ||
+      prevSla?.status !== nextSla?.status)
+  ) {
+    return false;
+  }
+  // labels: entity rows get a fresh array on every conversation payload, so a
+  // reference compare always fails — but the previous deep isEqual over the whole
+  // props object (including the account-wide allLabels) ran on every render of
+  // every row. Compare by shape instead.
+  const prevLabels = prev.labels;
+  const nextLabels = next.labels;
+  if (prevLabels === nextLabels) {
+    return true;
+  }
+  if (prevLabels.length !== nextLabels.length) {
+    return false;
+  }
+  // Conversation['labels'] is a list of label titles (strings).
+  return prevLabels.every((label, index) => label === nextLabels[index]);
 };
 
 export const ConversationItemDetail = memo((props: ConversationDetailSubCellProps) => {

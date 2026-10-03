@@ -26,6 +26,7 @@ const contactSlice = createSlice({
         contactAdapter.upsertOne(state, contact);
       }
     },
+    removeContact: contactAdapter.removeOne,
     updateContact: (state, action) => {
       const contact = action.payload as Contact;
       if (contact) {
@@ -45,7 +46,13 @@ const contactSlice = createSlice({
   },
 });
 
-export const { clearAllContacts, updateContact, addContacts, addContact, updateContactsPresence } =
-  contactSlice.actions;
+export const {
+  clearAllContacts,
+  updateContact,
+  addContacts,
+  addContact,
+  removeContact,
+  updateContactsPresence,
+} = contactSlice.actions;
 
 export default contactSlice.reducer;

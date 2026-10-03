@@ -282,7 +282,18 @@ describe('conversation reducer', () => {
       id: index + 1,
     }));
 
-    const state = conversationReducer(undefined, fetchFulfilledWith(fullPage));
+    // Real thunk flow always runs pending first; the fulfilled reducer only
+    // applies when the fetch is still the active (latest) request.
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+      }),
+    );
+    state = conversationReducer(state, fetchFulfilledWith(fullPage));
 
     expect(state.isAllConversationsFetched).toBe(false);
   });
@@ -293,8 +304,65 @@ describe('conversation reducer', () => {
       id: index + 1,
     }));
 
-    const state = conversationReducer(undefined, fetchFulfilledWith(partialPage));
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+      }),
+    );
+    state = conversationReducer(state, fetchFulfilledWith(partialPage));
 
     expect(state.isAllConversationsFetched).toBe(true);
+  });
+
+  it('ignores a stale list response that lost the race with a newer fetch', () => {
+    const partialPage = Array.from({ length: CONVERSATIONS_PER_PAGE - 1 }, (_, index) => ({
+      ...conversation,
+      id: index + 1,
+    }));
+
+    // A newer fetch supersedes the in-flight one; the stale response must not
+    // touch pagination flags, meta or the entity pool.
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-2', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+      }),
+    );
+    state = conversationReducer(state, fetchFulfilledWith(partialPage));
+
+    expect(state.isAllConversationsFetched).toBe(false);
+    expect(state.isLoadingConversations).toBe(true);
+    expect(Object.keys(state.entities)).toHaveLength(0);
+  });
+
+  it('marks a failed list fetch as an error instead of an empty account', () => {
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+      }),
+    );
+    state = conversationReducer(
+      state,
+      conversationActions.fetchConversations.rejected(new Error('offline'), 'request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'latest',
+      }),
+    );
+
+    expect(state.isLoadingConversations).toBe(false);
+    expect(state.error).not.toBeNull();
   });
 });

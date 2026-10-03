@@ -50,6 +50,11 @@ export const selectIsLoadingMessages = createSelector(
   state => state.isLoadingMessages,
 );
 
+export const selectMessagesError = createSelector(
+  selectConversationsState,
+  state => state.messagesError,
+);
+
 export const getFilteredConversations = createDraftSafeSelector(
   [
     selectAllConversations,
@@ -88,50 +93,53 @@ export const getFilteredConversations = createDraftSafeSelector(
 
     // Ids can outlive their record, so entries without one are dropped before
     // sorting. The copy keeps the sort off the memoized input array.
-    const sortedConversations = [...conversations]
-      .filter(Boolean)
-      .sort(comparator[sortType as keyof SortComparator]);
+    const validConversations = conversations.filter(Boolean);
+    const sortFn = comparator[sortType as keyof SortComparator];
+    validConversations.sort(sortFn);
+    const sortedConversations = validConversations;
 
+    // Single pass: status/inbox/assignee checks share one iteration instead of a
+    // sort pass plus one filter pass per assignee branch over the full pool.
     if (assigneeType === 'me') {
       return sortedConversations.filter(conversation => {
         const assignee = conversation.meta?.assignee;
-
-        const shouldFilter = shouldApplyFilters(conversation, filters);
-        const isAssignedToMe = assignee && assignee.id === userId;
-        const isChatMine = isAssignedToMe && shouldFilter;
-        return isChatMine;
+        return !!assignee && assignee.id === userId && shouldApplyFilters(conversation, filters);
       });
     }
     if (assigneeType === 'unassigned') {
       return sortedConversations.filter(conversation => {
-        const isUnAssigned = !conversation.meta?.assignee;
-        const shouldFilter = shouldApplyFilters(conversation, filters);
-        return isUnAssigned && shouldFilter;
+        return !conversation.meta?.assignee && shouldApplyFilters(conversation, filters);
       });
     }
 
-    return sortedConversations.filter(conversation => {
-      const shouldFilter = shouldApplyFilters(conversation, filters);
-      return shouldFilter;
-    });
+    return sortedConversations.filter(conversation => shouldApplyFilters(conversation, filters));
   },
 );
 
 export const getMessagesByConversationId = createDraftSafeSelector(
   [
+    // Subscribe to the messages array only: recompute when messages change, not
+    // when an unrelated entity field (unreadCount, timestamp, meta) does.
     (state: RootState, params: { conversationId: number }) =>
-      selectConversationById(state, params.conversationId),
+      selectConversationById(state, params.conversationId)?.messages,
   ],
-  conversation => {
-    if (!conversation) {
+  messages => {
+    if (!messages) {
       return [];
     }
-    // Memoize the sorted and filtered messages using createSelector
-    return conversation.messages
-      .slice()
+    // Newest-first, deduped by id with a Set (a findIndex scan per message made
+    // this O(n²) on every open-conversation entity change).
+    const seenIds = new Set<number>();
+    return [...messages]
       .sort((a, b) => a.createdAt - b.createdAt)
       .reverse()
-      .filter((message, index, self) => index === self.findIndex(m => m.id === message.id));
+      .filter(message => {
+        if (seenIds.has(message.id)) {
+          return false;
+        }
+        seenIds.add(message.id);
+        return true;
+      });
   },
 );
 

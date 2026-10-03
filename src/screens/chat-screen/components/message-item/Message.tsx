@@ -88,10 +88,10 @@ type MessageWrapperProps = {
 
 const variantTextMap = {
   [MESSAGE_VARIANTS.AGENT]: 'text-gray-700',
-  [MESSAGE_VARIANTS.USER]: 'text-white',
+  [MESSAGE_VARIANTS.USER]: 'text-snow',
   [MESSAGE_VARIANTS.BOT]: 'text-gray-700',
   [MESSAGE_VARIANTS.TEMPLATE]: 'text-gray-700',
-  [MESSAGE_VARIANTS.ERROR]: 'text-white',
+  [MESSAGE_VARIANTS.ERROR]: 'text-snow',
 };
 
 const variantBaseMap = {
@@ -280,9 +280,17 @@ const MessageComponentBase = (props: MessageComponentProps) => {
   const { messageType, contentType, status, sender, groupWithNext, groupWithPrevious } = item;
 
   const hapticSelection = useHaptic();
-  const conversation = useAppSelector(state => selectConversationById(state, conversationId));
-  const channel = conversation?.channel || conversation?.meta?.channel;
-  const { inboxId } = conversation || {};
+  // Scalar-only subscriptions: subscribing to the whole conversation entity made
+  // every mounted message bubble re-render on any entity change (unread count,
+  // timestamp, assignee, …).
+  const channel = useAppSelector(state => {
+    const conversation = selectConversationById(state, conversationId);
+    return conversation?.channel || conversation?.meta?.channel;
+  });
+  const inboxId = useAppSelector(state => selectConversationById(state, conversationId)?.inboxId);
+  const canReply = useAppSelector(
+    state => !!selectConversationById(state, conversationId)?.canReply,
+  );
   const inbox = useAppSelector(state => (inboxId ? selectInboxById(state, inboxId) : undefined));
 
   const variant = () => {
@@ -322,18 +330,13 @@ const MessageComponentBase = (props: MessageComponentProps) => {
     }
   };
 
-  const handleDeleteMessage = async (messageId: number) => {
-    await dispatch(conversationActions.deleteMessage({ conversationId, messageId }));
-    showToast({ message: i18n.t('CONVERSATION.DELETE_MESSAGE_SUCCESS') });
-  };
-
   const handleQuoteReply = (message: Message) => {
     dispatch(setQuoteMessage(message));
   };
 
   // Mirrors the condition the reply box uses to decide between reply and note mode, so the retry
   // button is offered exactly where a public reply could still be composed.
-  const canSendPublicReply = !!conversation?.canReply || isAWhatsAppChannel(inbox);
+  const canSendPublicReply = canReply || isAWhatsAppChannel(inbox);
 
   const handleRetryMessage = async () => {
     hapticSelection?.();
@@ -341,6 +344,17 @@ const MessageComponentBase = (props: MessageComponentProps) => {
       await dispatch(conversationActions.retryMessage(item)).unwrap();
     } catch {
       showToast({ message: i18n.t('CONVERSATION.RETRY_MESSAGE_ERROR') });
+    }
+  };
+
+  const handleDeleteMessage = async (messageId: number) => {
+    // Rejected thunks don't throw at dispatch — check the result before claiming
+    // success, otherwise the toast lies about a failed delete.
+    const result = await dispatch(conversationActions.deleteMessage({ conversationId, messageId }));
+    if (conversationActions.deleteMessage.fulfilled.match(result)) {
+      showToast({ message: i18n.t('CONVERSATION.DELETE_MESSAGE_SUCCESS') });
+    } else {
+      showToast({ message: i18n.t('ERRORS.COMMON_ERROR') });
     }
   };
 

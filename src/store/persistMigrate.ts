@@ -34,11 +34,16 @@ export const migratePersistedState = async (state: any, currentVersion: number) 
     AsyncStorage.removeItem('persist:Root/auth').catch(() => {});
   }
 
+  // A payload written by a NEWER build carries an unknown schema; rehydrating it
+  // unchanged (previously the >currentVersion check fell through) would silently
+  // adopt fields this build can't interpret. Start fresh instead.
+  if (state._persist.version > currentVersion) {
+    return { ...appReducer(undefined, { type: 'INIT' }) };
+  }
+
   // If the stored version is older than any known migration, start fresh
-  if (state._persist.version < 2 || state._persist.version > currentVersion) {
-    if (state._persist.version < 2) {
-      return { ...appReducer(undefined, { type: 'INIT' }) };
-    }
+  if (state._persist.version < 2) {
+    return { ...appReducer(undefined, { type: 'INIT' }) };
   }
 
   return applyEnvBackendUrl(repairPersistedWebSocketUrl(state));

@@ -10,7 +10,7 @@ import DeviceInfo from 'react-native-device-info';
 import ChatWootWidget from '@chatwoot/react-native-widget';
 import { useSelector } from 'react-redux';
 import * as Application from 'expo-application';
-import { Account, AvailabilityStatus } from '@/types';
+import { Account, AvailabilityStatus, Theme } from '@/types';
 import { switchAccount } from '@/utils/accountUtils';
 
 import { RecentSearches } from '@/screens/search/utils/recentSearches';
@@ -23,6 +23,7 @@ import {
   BottomSheetHeader,
   Button,
   LanguageList,
+  ThemeList,
   AvailabilityStatusList,
   NotificationPreferences,
   SwitchAccount,
@@ -47,9 +48,13 @@ import {
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
-import { selectLocale, selectIsChatwootCloud } from '@/store/settings/settingsSelectors';
+import {
+  selectLocale,
+  selectIsChatwootCloud,
+  selectTheme,
+} from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
-import { setLocale } from '@/store/settings/settingsSlice';
+import { setLocale, setTheme } from '@/store/settings/settingsSlice';
 
 import AnalyticsHelper from '@/utils/analyticsUtils';
 import { PROFILE_EVENTS } from '@/constants/analyticsEvents';
@@ -128,9 +133,11 @@ const SettingsScreen = () => {
   const canShowDebugActions = __DEV__ || isSuperAdminUser;
 
   const activeLocale = useSelector(selectLocale);
+  const activeTheme = useSelector(selectTheme);
   const {
     userAvailabilityStatusSheetRef,
     languagesModalSheetRef,
+    themeModalSheetRef,
     notificationPreferencesSheetRef,
     switchAccountSheetRef,
     debugActionsSheetRef,
@@ -152,6 +159,11 @@ const SettingsScreen = () => {
     // TODO: Fix this later
     // @ts-expect-error TODO: Fix typing for dispatch
     dispatch(authActions.updateAvailability(payload));
+  };
+
+  const onChangeTheme = (theme: Theme) => {
+    dispatch(setTheme(theme));
+    themeModalSheetRef.current?.dismiss();
   };
 
   const onChangeLanguage = (locale: string) => {
@@ -219,6 +231,20 @@ const SettingsScreen = () => {
       onPressListItem: () => languagesModalSheetRef.current?.present(),
     },
     {
+      hasChevron: true,
+      title: i18n.t('SETTINGS.CHANGE_THEME'),
+      icon: <SwitchIcon />,
+      subtitle: i18n.t(
+        activeTheme === 'dark'
+          ? 'SETTINGS.THEME_DARK'
+          : activeTheme === 'light'
+            ? 'SETTINGS.THEME_LIGHT'
+            : 'SETTINGS.THEME_SYSTEM',
+      ),
+      subtitleType: 'light',
+      onPressListItem: () => themeModalSheetRef.current?.present(),
+    },
+    {
       hasChevron: enableAccountSwitch,
       title: i18n.t('SETTINGS.SWITCH_ACCOUNT'),
       icon: <SwitchIcon />,
@@ -267,7 +293,7 @@ const SettingsScreen = () => {
             <UserAvatar src={avatarUrl} name={name} status={availabilityStatus} />
             <Animated.View
               style={tailwind.style(
-                'absolute border-[2px] border-white rounded-full -bottom-[2px] right-[10px]',
+                'absolute border-[2px] border-snow rounded-full -bottom-[2px] right-[10px]',
               )}></Animated.View>
           </Animated.View>
           <Animated.View style={tailwind.style('flex flex-col items-center gap-1')}>
@@ -323,6 +349,10 @@ const SettingsScreen = () => {
           <LanguageList onChangeLanguage={onChangeLanguage} currentLanguage={activeLocale} />
         </ScrollView>
       </Sheet>
+      <Sheet ref={themeModalSheetRef} detents={[0.4]}>
+        <BottomSheetHeader headerText={i18n.t('SETTINGS.SET_THEME')} />
+        <ThemeList onChangeTheme={onChangeTheme} currentTheme={activeTheme} />
+      </Sheet>
       <Sheet ref={notificationPreferencesSheetRef} detents={[0.52]}>
         <BottomSheetHeader headerText={i18n.t('SETTINGS.NOTIFICATION_PREFERENCES')} />
         <NotificationPreferences />
@@ -346,7 +376,7 @@ const SettingsScreen = () => {
         !!showWidget && (
           <ChatWootWidget
             websiteToken={process.env.EXPO_PUBLIC_ALBOKL_WEBSITE_TOKEN}
-            locale="en"
+            locale={i18n.locale?.startsWith('ar') ? 'ar' : 'en'}
             baseUrl={process.env.EXPO_PUBLIC_ALBOKL_BASE_URL}
             closeModal={() => toggleWidget(false)}
             isModalVisible={showWidget}

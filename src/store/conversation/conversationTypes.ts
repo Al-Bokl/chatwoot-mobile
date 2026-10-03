@@ -43,6 +43,10 @@ export interface ConversationPayload {
   // Server-side unread narrowing (backend: unread=true), sent only by the
   // Unread view paired with status 'open'.
   unread?: boolean;
+  // Client-only flag (never sent to the API): page 1 of a refresh/filter switch
+  // replaces the cached list on success instead of merging into it, so a failed
+  // fetch can never destroy a good cache with a fake empty state.
+  replaceExisting?: boolean;
 }
 
 export interface ToggleConversationStatusPayload {

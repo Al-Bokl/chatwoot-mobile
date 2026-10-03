@@ -11,6 +11,7 @@ web-build/
 # Native
 *.orig.*
 *.aab
+*.apk
 *.ipa
 *.jks
 *.p8

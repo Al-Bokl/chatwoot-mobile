@@ -31,7 +31,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = props => {
           variant === MESSAGE_VARIANTS.USER
             ? 'text-base tracking-[0.32px] leading-[22px] font-inter-normal-20 underline'
             : '',
-          variant === MESSAGE_VARIANTS.USER ? 'text-white' : '',
+          variant === MESSAGE_VARIANTS.USER ? 'text-snow' : '',
           variant === MESSAGE_VARIANTS.AGENT ? 'text-gray-950' : '',
         )}>
         {i18n.t('CONVERSATION.SEE_ON_MAP')}

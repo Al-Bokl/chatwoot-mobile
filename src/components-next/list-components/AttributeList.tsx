@@ -4,10 +4,10 @@ import Animated from 'react-native-reanimated';
 import Clipboard from '@react-native-clipboard/clipboard';
 import * as Sentry from '@sentry/react-native';
 
-import { CaretRight } from '@/svg-icons';
 import { tailwind } from '@/theme';
 import { AttributeListType } from '@/types';
 import { Icon } from '@/components-next/common';
+import { DirectionalRowCaret } from '@/components-next/common/DirectionalIcons';
 import { showToast } from '@/utils/toastUtils';
 import { formatAttributeValue } from '@/utils/attributeUtils';
 
@@ -89,7 +89,7 @@ const AttributeItem = (props: AttributeItemProps) => {
               )}>
               {formattedValue}
             </Animated.Text>
-            {listItem.hasChevron ? <Icon icon={<CaretRight />} size={20} /> : null}
+            {listItem.hasChevron ? <DirectionalRowCaret size={20} /> : null}
           </Animated.View>
         </Animated.View>
       </Animated.View>

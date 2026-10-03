@@ -166,7 +166,9 @@ const BottomSheetContent = () => {
   const [selectedCannedResponse, setSelectedCannedResponse] = useState<string | null>(null);
   const [copilotFollowUpText, setCopilotFollowUpText] = useState('');
 
-  const typingUsers = useAppSelector(selectTypingUsersByConversationId(conversationId));
+  const typingUsers = useAppSelector(state =>
+    selectTypingUsersByConversationId(state, conversationId),
+  );
   const typingText = useMemo(() => getTypingUsersText({ users: typingUsers }), [typingUsers]);
 
   const attachmentsLength = useMemo(() => attachedFiles.length, [attachedFiles.length]);

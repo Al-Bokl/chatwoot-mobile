@@ -2,6 +2,7 @@ import { configureStore, ThunkAction, Action, Middleware, AnyAction } from '@red
 import {
   persistStore,
   persistReducer,
+  createTransform,
   FLUSH,
   REHYDRATE,
   PAUSE,
@@ -15,6 +16,10 @@ import { contactListenerMiddleware } from './contact/contactListener';
 import { hybridStorage } from '@/utils/persistHybridStorage';
 import { migratePersistedState } from './persistMigrate';
 import { logoutMiddleware } from './logoutMiddleware';
+import {
+  authPersistMiddleware,
+  restoreAuthFromSecureStorage,
+} from '@/store/auth/authPersistMiddleware';
 
 // Disable this in testing environment
 const shouldLoadDebugger = __DEV__ && !process.env.JEST_WORKER_ID;
@@ -23,14 +28,49 @@ const reactotronInstance = shouldLoadDebugger ? require('../../ReactotronConfig'
 
 const CURRENT_VERSION = 4;
 
+// Slices excluded from the persisted payload. `auth` carries the session
+// credentials and is mirrored to Keychain/Keystore by authPersistMiddleware
+// (restored in migrate), so no plaintext copy rides along in the AsyncStorage
+// cache blob. The rest are high-frequency ephemeral state whose persistence
+// would only add write pressure (typing churn, per-keystroke composer content,
+// transient players and search results).
+//
+// redux-persist v6 has no `partialize` config — exclusion is done with a
+// transform whose inbound returns undefined for the dropped slices
+// (JSON.stringify then omits those keys entirely).
+const EPHEMERAL_SLICES: readonly string[] = [
+  'auth',
+  'connection',
+  'conversationTyping',
+  'sendMessage',
+  'audioPlayer',
+  'search',
+];
+
+const stripEphemeralSlices = createTransform(
+  // inbound (state → storage): drop the ephemeral slices wholesale.
+  (subState: unknown, key: string | number | symbol) =>
+    EPHEMERAL_SLICES.includes(String(key)) ? undefined : subState,
+  // outbound (storage → state): rehydrate whatever survived, untouched.
+  (subState: unknown) => subState,
+);
+
 const persistConfig = {
   key: 'Root',
   version: CURRENT_VERSION,
   storage: hybridStorage,
-  migrate: migratePersistedState as unknown as (state: unknown) => Promise<unknown>,
+  transforms: [stripEphemeralSlices],
+  migrate: (state: unknown, version: number) =>
+    restoreAuthFromSecureStorage(
+      migratePersistedState(state, version) as unknown as Record<string, unknown> | undefined,
+    ) as unknown as Promise<unknown>,
 };
 
-const middlewares: Middleware[] = [contactListenerMiddleware.middleware, logoutMiddleware];
+const middlewares: Middleware[] = [
+  contactListenerMiddleware.middleware,
+  authPersistMiddleware,
+  logoutMiddleware,
+];
 
 const rootReducer = (state: ReturnType<typeof appReducer>, action: AnyAction) => {
   if (action.type === 'auth/logout') {

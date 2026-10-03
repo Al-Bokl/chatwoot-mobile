@@ -16,7 +16,11 @@ contactListenerMiddleware.startListening({
   effect: (action, listenerApi) => {
     const { payload } = action as PayloadAction<{ conversations: Conversation[] }>;
     const { conversations } = payload;
-    const contacts = conversations.map((conversation: Conversation) => conversation.meta.sender);
+    // meta.sender is null for conversations whose contact is missing (e.g. deleted);
+    // an unguarded null here would crash the RTK entity adapter and reject the fetch.
+    const contacts = conversations
+      .map((conversation: Conversation) => conversation.meta?.sender)
+      .filter(Boolean);
     if (contacts.length > 0) {
       listenerApi.dispatch(addContacts({ contacts }));
     }

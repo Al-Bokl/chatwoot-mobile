@@ -16,6 +16,11 @@ const chatwootAppColors = {
   ...whiteA,
   ...radixUILightColors,
   ...radixUIDarkColors,
+  // Mode-independent literals for text/strokes that sit on colored or media
+  // surfaces (brand buttons, message bubbles, avatar rings) and must stay
+  // white in BOTH palettes. Surfaces use `bg-white`, which the dark instance
+  // remaps to the dark app background (see theme/tailwind.ts).
+  snow: '#ffffff',
 };
 
 export const twConfig = {
@@ -44,6 +49,12 @@ export const twConfig = {
         'inter-medium-24': ['Inter-500-24'],
         'inter-580-24': ['Inter-580-24'],
         'inter-semibold-20': ['Inter-600-20'],
+        // Arabic-capable families (Noto Sans Arabic, SIL OFL). Applied per-text
+        // at the locale boundary so Latin text keeps Inter's optical sizing
+        // while Arabic gets real glyphs instead of a system fallback.
+        'arabic-normal': ['NotoSansArabic-Regular'],
+        'arabic-medium': ['NotoSansArabic-Medium'],
+        'arabic-semibold': ['NotoSansArabic-SemiBold'],
       },
     },
   },

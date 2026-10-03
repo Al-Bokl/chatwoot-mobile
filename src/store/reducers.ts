@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 import authSlice from '@/store/auth/authSlice';
 import settingsSlice from '@/store/settings/settingsSlice';
+import connectionSlice from '@/store/connection/connectionSlice';
 import conversationFilterSlice from '@/store/conversation/conversationFilterSlice';
 import conversationSelectedSlice from '@/store/conversation/conversationSelectedSlice';
 import conversationHeaderSlice from '@/store/conversation/conversationHeaderSlice';
@@ -32,6 +33,7 @@ import copilotSlice from '@/store/copilot/copilotSlice';
 export const appReducer = combineReducers({
   auth: authSlice,
   settings: settingsSlice,
+  connection: connectionSlice,
   conversationFilter: conversationFilterSlice,
   selectedConversation: conversationSelectedSlice,
   conversationHeader: conversationHeaderSlice,

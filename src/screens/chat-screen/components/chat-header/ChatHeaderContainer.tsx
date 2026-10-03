@@ -89,7 +89,12 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
   const sLAStatusText = () => {
     const upperCaseType = slaStatus?.type?.toUpperCase(); // FRT, NRT, or RT
     const statusKey = slaStatus?.isSlaMissed ? 'MISSED' : 'DUE';
-    return i18n.t(`SLA.STATUS.${upperCaseType}`, {
+    const key = `SLA.STATUS.${upperCaseType}`;
+    // Unknown SLA types must not surface a raw "[missing …] translation" string.
+    if (!upperCaseType || !i18n.exists(key)) {
+      return i18n.t(`SLA.STATUS.${statusKey}`);
+    }
+    return i18n.t(key, {
       status: i18n.t(`SLA.STATUS.${statusKey}`),
     });
   };

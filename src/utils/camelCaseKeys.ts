@@ -21,11 +21,32 @@ import { NotificationCreatedResponse } from '@/store/notification/notificationTy
 import { NotificationRemovedResponse } from '@/store/notification/notificationTypes';
 
 export const transformConversation = (conversation: any): Conversation => {
-  const transformed = camelcaseKeys(conversation, { deep: true }) as unknown as Conversation;
+  // Exclude the heavy arrays from the deep camelCase clone: `messages` is merged
+  // separately by addOrUpdateMessage (already camelCased per message) and
+  // `last_non_activity_message` is transformed below. Deep-cloning them here
+  // duplicated work on every realtime conversation event, which fires far more
+  // often than the message events themselves.
+  const { messages, last_non_activity_message: lastNonActivityMessage, ...rest } = conversation;
 
-  // The list endpoint omits messages for some conversations, while selectors
-  // and reducers index into the array unconditionally.
-  return { ...transformed, messages: transformed.messages ?? [] };
+  const transformed = camelcaseKeys(rest, { deep: true }) as unknown as Conversation;
+
+  return {
+    ...transformed,
+    // The list endpoint omits messages for some conversations, while selectors
+    // and reducers index into the array unconditionally. Messages still need
+    // camelCasing (they are consumed as camelCase elsewhere), just not the
+    // recursive walk over every nested key of the conversation wrapper.
+    messages: (messages ?? transformed.messages ?? []).map((message: Message) =>
+      camelcaseKeys(message, { deep: true }),
+    ),
+    ...(lastNonActivityMessage !== undefined
+      ? {
+          lastNonActivityMessage: camelcaseKeys(lastNonActivityMessage, {
+            deep: true,
+          }),
+        }
+      : {}),
+  } as Conversation;
 };
 
 export const transformContact = (contact: any): Contact => {

@@ -3,6 +3,7 @@ import { settingsActions } from './settingsActions';
 import * as RootNavigation from '@/utils/navigationUtils';
 import { NotificationSettings } from './settingsTypes';
 import { Theme } from '@/types/common/Theme';
+import { buildInstallationUrls } from './settingsUtils';
 
 interface SettingsState {
   baseUrl: string;
@@ -18,9 +19,17 @@ interface SettingsState {
   theme: Theme;
   version: string;
 }
+// Dev/PRD builds carry their backend in the mode's env file. Seeding the
+// initial state from it (instead of hard-coding production) keeps a FRESH
+// install pointed at the same backend as a persisted one — applyEnvBackendUrl
+// only repairs rehydrated state, so without this a `pm clear`/first launch
+// silently targeted production while the developer watched the local server.
+const envBackend = process.env.EXPO_PUBLIC_ALBOKL_BASE_URL || '';
+const envUrls = envBackend ? buildInstallationUrls(envBackend) : undefined;
+
 const initialState: SettingsState = {
-  baseUrl: 'chat.albokl.com',
-  installationUrl: 'https://chat.albokl.com/',
+  baseUrl: envUrls?.host ?? 'chat.albokl.com',
+  installationUrl: envUrls?.installationUrl ?? 'https://chat.albokl.com/',
   uiFlags: {
     isSettingUrl: false,
     isUpdating: false,
@@ -47,6 +56,9 @@ export const settingsSlice = createSlice({
     resetSettings: state => {
       state.uiFlags.isSettingUrl = false;
       state.uiFlags.isUpdating = false;
+    },
+    setTheme: (state, action) => {
+      state.theme = action.payload;
     },
     setLocale: (state, action) => {
       state.localeValue = action.payload;
@@ -89,5 +101,5 @@ export const settingsSlice = createSlice({
       });
   },
 });
-export const { resetSettings, setLocale } = settingsSlice.actions;
+export const { resetSettings, setLocale, setTheme } = settingsSlice.actions;
 export default settingsSlice.reducer;

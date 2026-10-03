@@ -44,7 +44,7 @@ const DeleteComponent = React.memo(() => {
   return (
     <Animated.View style={tailwind.style('flex justify-center items-center')}>
       <Icon icon={<DeleteIcon />} size={24} />
-      <Animated.Text style={tailwind.style('text-sm font-inter-420-20 pt-[3px] text-white')}>
+      <Animated.Text style={tailwind.style('text-sm font-inter-420-20 pt-[3px] text-snow')}>
         {i18n.t('NOTIFICATION.DELETE')}
       </Animated.Text>
     </Animated.View>
@@ -122,7 +122,12 @@ export const InboxItemContainerComponent = (props: InboxItemContainerProps) => {
   const conversationId = item.primaryActor?.id;
   const priority = item.primaryActor?.priority;
   const notificationType = item.notificationType;
-  const pushTitle = i18n.t(`NOTIFICATION.TYPES.${notificationType.toUpperCase()}`);
+  // Unknown notification types must not render a raw "[missing …]" string.
+  const typeKey = `NOTIFICATION.TYPES.${notificationType?.toUpperCase() ?? ''}`;
+  const pushTitle =
+    notificationType && i18n.exists(typeKey)
+      ? i18n.t(typeKey)
+      : i18n.t('NOTIFICATION.HEADER_TITLE');
 
   return (
     <Swipeable

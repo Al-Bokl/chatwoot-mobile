@@ -1,5 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, RefreshControl, StatusBar } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  AppState,
+  BackHandler,
+  Pressable,
+  RefreshControl,
+  StatusBar,
+  Text,
+} from 'react-native';
 import Animated, { LinearTransition, SharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
@@ -40,11 +48,20 @@ import { conversationActions } from '@/store/conversation/conversationActions';
 import {
   selectConversationsLoading,
   selectIsAllConversationsFetched,
+  selectConversationError,
   getFilteredConversations,
 } from '@/store/conversation/conversationSelectors';
-import { selectFilters, FilterState } from '@/store/conversation/conversationFilterSlice';
-import { clearAllConversations } from '@/store/conversation/conversationSlice';
-import { selectUserId, selectCurrentUserAccountId } from '@/store/auth/authSelectors';
+import {
+  selectFilters,
+  setSafeFilters,
+  FilterState,
+} from '@/store/conversation/conversationFilterSlice';
+import {
+  selectUserId,
+  selectCurrentUserAccountId,
+  selectIsSuperAdmin,
+} from '@/store/auth/authSelectors';
+import { selectReconnectCount, selectIsConnected } from '@/store/connection/connectionSlice';
 import { clearAllContacts } from '@/store/contact/contactSlice';
 import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentSlice';
 import { buildConversationListPayload } from '@/utils/conversationUtils';
@@ -64,6 +81,22 @@ type FlashListRenderItemType = {
   item: Conversation;
   index: number;
 };
+
+// Module-level footer: an inline component identity changes every render, which
+// remounts the footer (and restarts its spinner) on every store update.
+type ListFooterProps = {
+  visible: boolean;
+  tabBarHeight: number;
+};
+const ConversationsListFooter = memo(({ visible, tabBarHeight }: ListFooterProps) => {
+  if (!visible) return null;
+  return (
+    <Animated.View
+      style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
+      <ActivityIndicator size="small" />
+    </Animated.View>
+  );
+});
 
 const ConversationList = () => {
   const dispatch = useAppDispatch();
@@ -102,38 +135,69 @@ const ConversationList = () => {
   }, []);
 
   const filters = useAppSelector(selectFilters);
+  const conversationError = useAppSelector(selectConversationError);
+  const reconnectCount = useAppSelector(selectReconnectCount);
+  const isConnected = useAppSelector(selectIsConnected);
 
   // Reset last active timestamp when the conversation screen is opened
   useEffect(() => {
     AsyncStorage.removeItem(LAST_ACTIVE_TIMESTAMP_KEY);
   }, []);
 
-  // Fetch on mount and whenever the account or filters change (single effect so a
-  // switch that also resets filters doesn't fire two fetches).
+  // Validate persisted filters once the inbox list is available: a deleted
+  // inbox or a role-restricted status from a previous session must reset to
+  // defaults instead of producing requests that fail.
+  const inboxes = useAppSelector(state => state.inboxes?.ids ?? []);
+  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
   useEffect(() => {
+    if (!inboxes.length) return;
+    dispatch(setSafeFilters(inboxes.map(Number), isSuperAdminUser));
+  }, [inboxes, isSuperAdminUser, dispatch]);
+
+  const clearAndFetchConversations = useCallback(
+    async (currentFilters: FilterState) => {
+      setPageNumber(1);
+      // The conversations list itself is NOT cleared upfront: page 1 carries
+      // replaceExisting and the slice swaps the list only when the fetch
+      // succeeds. Clearing first turned any failed refresh into a fake "no
+      // conversations" state that destroyed a good offline cache. Reference
+      // data (contacts/assignable agents) is still cleared here — rows fall
+      // back to meta.sender names until the refetch lands.
+      await dispatch(clearAllContacts());
+      await dispatch(clearAssignableAgents());
+      await fetchConversations(currentFilters, 1, { replaceExisting: true });
+      setHasInitialFetchCompleted(true);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // Fetch on mount and whenever the account or filters change (single effect so a
+  // switch that also resets filters doesn't fire two fetches). A sort-only change
+  // skips the refetch entirely — sorting is applied client-side on the cached pool.
+  const prevFiltersKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const prevKey = prevFiltersKeyRef.current;
+    const nextKey = `${accountId}|${filters.status}|${filters.assignee_type}|${filters.inbox_id}`;
+    prevFiltersKeyRef.current = nextKey;
+    if (prevKey === nextKey) {
+      return;
+    }
     clearAndFetchConversations(filters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId, filters]);
 
-  const clearAndFetchConversations = useCallback(async (filters: FilterState) => {
-    setPageNumber(1);
-    await dispatch(clearAllConversations());
-    await dispatch(clearAllContacts());
-    await dispatch(clearAssignableAgents());
-    await fetchConversations(filters);
-    setHasInitialFetchCompleted(true);
+  // Realtime reconcile after a websocket outage: on each reconnect (the first
+  // connect is excluded), re-fetch page 1 of the current filter and merge it, so
+  // events missed while disconnected are recovered without wiping the cache.
+  const prevReconnectCountRef = useRef(reconnectCount);
+  useEffect(() => {
+    if (reconnectCount > prevReconnectCountRef.current) {
+      fetchConversations(filters, 1);
+    }
+    prevReconnectCountRef.current = reconnectCount;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const ListFooterComponent = () => {
-    if (isAllConversationsFetched || !isFlashListReady) return null;
-    return (
-      <Animated.View
-        style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
-        <ActivityIndicator size="small" />
-      </Animated.View>
-    );
-  };
+  }, [reconnectCount]);
 
   const handleRefresh = useCallback(() => {
     setFlashListReady(false);
@@ -178,8 +242,12 @@ const ConversationList = () => {
   }, [appState, checkAppStateAndFetchConversations, clearAndFetchConversations, filters]);
 
   const fetchConversations = useCallback(
-    async (filters: FilterState, page: number = 1) => {
-      const conversationFilters = buildConversationListPayload(filters, page);
+    async (
+      currentFilters: FilterState,
+      page: number = 1,
+      options?: { replaceExisting?: boolean },
+    ) => {
+      const conversationFilters = buildConversationListPayload(currentFilters, page, options);
 
       return dispatch(conversationActions.fetchConversations(conversationFilters));
     },
@@ -187,10 +255,19 @@ const ConversationList = () => {
     [],
   );
 
+  // Synchronous in-flight guard: two onEndReached events before a re-render both
+  // derived the same next page from their closures and fetched it twice.
+  const isLoadingPageRef = useRef(false);
   const onChangePageNumber = () => {
+    if (isLoadingPageRef.current) {
+      return;
+    }
+    isLoadingPageRef.current = true;
     const nextPageNumber = pageNumber + 1;
     setPageNumber(nextPageNumber);
-    fetchConversations(filters, nextPageNumber);
+    fetchConversations(filters, nextPageNumber).finally(() => {
+      isLoadingPageRef.current = false;
+    });
   };
 
   const handleOnEndReached = () => {
@@ -214,9 +291,68 @@ const ConversationList = () => {
 
   // Show a loader while the initial fetch is in flight (or pending start) so the empty
   // state never flashes before the first response arrives; after it completes, an empty
-  // account shows the real empty state and a failed fetch falls back to it with pull-to-refresh.
+  // account shows the real empty state and a failed fetch shows a retryable error
+  // instead of masquerading as an empty account.
   const shouldShowEmptyLoader =
     allConversations.length === 0 && (isConversationsLoading || !hasInitialFetchCompleted);
+  const shouldShowError = conversationError !== null && !shouldShowEmptyLoader;
+
+  if (shouldShowError) {
+    return (
+      <Animated.ScrollView
+        style={tailwind.style('flex-1')}
+        contentContainerStyle={tailwind.style('flex-1 justify-center', `pb-[${tabBarHeight}px]`)}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}>
+        <Animated.View style={tailwind.style('items-center px-8')}>
+          <EmptyStateIcon />
+          <Animated.Text
+            style={tailwind.style('pt-6 text-md tracking-[0.32px] text-gray-800 text-center')}>
+            {i18n.t('CONVERSATION.LOAD_ERROR')}
+          </Animated.Text>
+          <Pressable
+            onPress={handleRefresh}
+            style={tailwind.style('mt-4 rounded-lg bg-gray-800 py-2 px-6')}>
+            <Text style={tailwind.style('text-snow text-sm')}>
+              {i18n.t('CONVERSATION.NOT_FOUND.RETRY')}
+            </Text>
+          </Pressable>
+        </Animated.View>
+      </Animated.ScrollView>
+    );
+  }
+
+  const offlineBanner = !isConnected ? (
+    <Animated.View
+      style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
+      <Text style={tailwind.style('text-xs text-gray-800')}>{i18n.t('CONNECTION.OFFLINE')}</Text>
+    </Animated.View>
+  ) : null;
+
+  if (offlineBanner && !shouldShowEmptyLoader && allConversations.length > 0) {
+    return (
+      <Animated.View style={tailwind.style('flex-1')}>
+        {offlineBanner}
+        <AnimatedFlashList
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
+          showsVerticalScrollIndicator={false}
+          data={allConversations}
+          onScrollBeginDrag={handleScrollBeginDrag}
+          onEndReached={handleOnEndReached}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            <ConversationsListFooter
+              visible={!isAllConversationsFetched && isFlashListReady}
+              tabBarHeight={tabBarHeight}
+            />
+          }
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          renderItem={handleRender}
+          contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
+        />
+      </Animated.View>
+    );
+  }
 
   return shouldShowEmptyLoader ? (
     <Animated.View
@@ -243,7 +379,12 @@ const ConversationList = () => {
       onScrollBeginDrag={handleScrollBeginDrag}
       onEndReached={handleOnEndReached}
       onEndReachedThreshold={0.5}
-      ListFooterComponent={ListFooterComponent}
+      ListFooterComponent={
+        <ConversationsListFooter
+          visible={!isAllConversationsFetched && isFlashListReady}
+          tabBarHeight={tabBarHeight}
+        />
+      }
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       renderItem={handleRender}

@@ -21,10 +21,50 @@ const initialState: ConversationFilterState = {
   filters: defaultFilterState,
 };
 
+// A persisted inbox_id can outlive its inbox (deleted on the server) and a
+// persisted status can outlive the agent's role; sending either verbatim gets a
+// 404 that (pre-fix) rendered as a fake empty list. resetFilterStateToSafe
+// normalizes to defaults at rehydrate time.
+export const resetFilterStateToSafe = (
+  filters: FilterState,
+  validInboxIds: number[],
+  isSuperAdmin: boolean,
+): FilterState => {
+  const safeFilters: FilterState = { ...filters };
+  const inboxId = parseInt(safeFilters.inbox_id, 10);
+  const inboxExists =
+    safeFilters.inbox_id === '0' || (!Number.isNaN(inboxId) && validInboxIds.includes(inboxId));
+  if (!inboxExists) {
+    safeFilters.inbox_id = defaultFilterState.inbox_id;
+  }
+  const allowedStatuses: string[] = isSuperAdmin
+    ? ['all', 'unread', 'open', 'pending', 'snoozed', 'resolved']
+    : ['all', 'unread'];
+  if (!allowedStatuses.includes(safeFilters.status)) {
+    safeFilters.status = defaultFilterState.status;
+  }
+  return safeFilters;
+};
+
 const conversationFilterSlice = createSlice({
   name: 'conversationFilter',
   initialState,
   reducers: {
+    setSafeFilters: {
+      reducer: (
+        state,
+        action: PayloadAction<{ validInboxIds: number[]; isSuperAdmin: boolean }>,
+      ) => {
+        state.filters = resetFilterStateToSafe(
+          state.filters,
+          action.payload.validInboxIds,
+          action.payload.isSuperAdmin,
+        );
+      },
+      prepare: (validInboxIds: number[], isSuperAdmin: boolean) => ({
+        payload: { validInboxIds, isSuperAdmin },
+      }),
+    },
     setFilters: (
       state,
       action: PayloadAction<{ key: ConversationFilterOptions; value: string }>,
@@ -38,7 +78,7 @@ const conversationFilterSlice = createSlice({
   },
 });
 
-export const { setFilters, resetFilters } = conversationFilterSlice.actions;
+export const { setFilters, resetFilters, setSafeFilters } = conversationFilterSlice.actions;
 
 export const selectFilters = (state: RootState) => state.conversationFilter.filters;
 

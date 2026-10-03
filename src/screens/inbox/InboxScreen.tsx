@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import Animated, { SharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FlashList, ListRenderItem } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list';
 
 import { InboxListStateProvider } from '@/context';
 import type { Notification } from '@/types/Notification';
@@ -26,6 +26,21 @@ import { EmptyStateIcon } from '@/svg-icons';
 import { InboxSortTypes } from '@/store/notification/notificationTypes';
 
 const AnimatedFlashlist = Animated.createAnimatedComponent(FlashList<Notification>);
+
+// Module-level footer: an inline component (even wrapped in React.memo) gets a new
+// identity every render, remounting the footer and restarting its spinner on every
+// store update.
+const InboxListFooter = React.memo(
+  ({ visible, tabBarHeight }: { visible: boolean; tabBarHeight: number }) => {
+    if (!visible) return null;
+    return (
+      <Animated.View
+        style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
+        <ActivityIndicator size="small" />
+      </Animated.View>
+    );
+  },
+);
 
 const InboxList = () => {
   const tabBarHeight = useTabBarHeight();
@@ -52,17 +67,6 @@ const InboxList = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sortOrder]);
-
-  // eslint-disable-next-line react/display-name
-  const ListFooterComponent = React.memo(() => {
-    if (isAllNotificationsFetched || !isFlashListReady) return null;
-    return (
-      <Animated.View
-        style={tailwind.style('flex-1 items-center justify-center pt-8', `pb-[${tabBarHeight}px]`)}>
-        <ActivityIndicator size="small" />
-      </Animated.View>
-    );
-  });
 
   // Refetch when the active account changes.
   useEffect(() => {
@@ -109,15 +113,20 @@ const InboxList = () => {
 
   const { openedRowIndex } = useInboxListStateContext();
 
-  const handleRender: ListRenderItem<Notification> = ({ item, index }) => {
-    return (
-      <InboxItemContainer
-        item={item}
-        index={index}
-        openedRowIndex={openedRowIndex as SharedValue<number | null>}
-      />
-    );
-  };
+  // Stable renderItem: an inline handler is re-invoked by FlashList on every
+  // parent render, re-rendering every mounted row.
+  const handleRender = useCallback(
+    ({ item, index }: { item: Notification; index: number }) => {
+      return (
+        <InboxItemContainer
+          item={item}
+          index={index}
+          openedRowIndex={openedRowIndex as SharedValue<number | null>}
+        />
+      );
+    },
+    [openedRowIndex],
+  );
 
   const handleScrollBeginDrag = useCallback(() => {
     openedRowIndex.value = -1;
@@ -153,7 +162,12 @@ const InboxList = () => {
       onScrollBeginDrag={handleScrollBeginDrag}
       onEndReached={handleOnEndReached}
       onEndReachedThreshold={0.5}
-      ListFooterComponent={ListFooterComponent}
+      ListFooterComponent={
+        <InboxListFooter
+          visible={!isAllNotificationsFetched && isFlashListReady}
+          tabBarHeight={tabBarHeight}
+        />
+      }
       renderItem={handleRender}
       contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
     />

@@ -296,3 +296,6 @@ export const MESSAGE_VARIANTS = {
 
 export const LAST_ACTIVE_TIMESTAMP_KEY = 'lastActiveTimestamp';
 export const LAST_ACTIVE_TIMESTAMP_THRESHOLD = 1000 * 60 * 1; // 1 minute
+
+// AsyncStorage key for a conversation deep link received while logged out
+export const PENDING_DEEP_LINK_KEY = 'PENDING_DEEP_LINK';

@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { authActions } from './authActions';
 import { User } from '@/types/User';
 import { AuthHeaders, VerificationChannel } from './authTypes';
@@ -96,6 +96,13 @@ export const authSlice = createSlice({
     setAccount: (state, action) => {
       if (state.user) {
         state.user.account_id = action.payload;
+      }
+    },
+    // Stores devise_token_auth headers rotated by the server on any response, so the
+    // session survives servers that enable change_headers_on_each_request.
+    setHeaders: (state, action: PayloadAction<AuthHeaders>) => {
+      if (action.payload) {
+        state.headers = { ...state.headers, ...action.payload };
       }
     },
   },
@@ -210,6 +217,7 @@ export const authSlice = createSlice({
 export const {
   logout,
   setAccount,
+  setHeaders,
   resetAuth,
   setCurrentUserAvailability,
   clearAuthError,

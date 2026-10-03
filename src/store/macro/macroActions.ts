@@ -10,7 +10,6 @@ export const macroActions = {
         const response = await MacroService.index();
         return response;
       } catch (error) {
-        console.error(error);
         const message = error instanceof Error ? error.message : '';
         return rejectWithValue(message);
       }
@@ -23,7 +22,6 @@ export const macroActions = {
       try {
         await MacroService.executeMacro(macroId, conversationIds);
       } catch (error) {
-        console.error('error', error);
         const message = error instanceof Error ? error.message : 'Failed to execute macro';
         return rejectWithValue(message);
       }

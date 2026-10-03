@@ -54,6 +54,8 @@ export const getFilteredNotifications = createDraftSafeSelector(
       asc: (a, b) => a.createdAt - b.createdAt,
       desc: (a, b) => b.createdAt - a.createdAt,
     };
-    return notifications.sort(comparator[sortOrder]);
+    // Sort a copy: sorting the memoized input array in place both mutates cached
+    // state and returns the same reference, so a reorder can skip re-rendering.
+    return [...notifications].sort(comparator[sortOrder]);
   },
 );

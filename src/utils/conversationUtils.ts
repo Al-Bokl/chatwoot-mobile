@@ -42,6 +42,7 @@ export const shouldApplyFilters = (conversation: Conversation, filters: FilterSt
 export const buildConversationListPayload = (
   filters: FilterState,
   page: number,
+  options?: { replaceExisting?: boolean },
 ): ConversationPayload => {
   // The unread filter is a view over open conversations: the API narrows via
   // unread=true while the status param keeps its regular value.
@@ -53,6 +54,7 @@ export const buildConversationListPayload = (
     sortBy: filters.sort_by as ConversationPayload['sortBy'],
     inboxId: parseInt(filters.inbox_id),
     unread: isUnreadFilter || undefined,
+    replaceExisting: options?.replaceExisting,
   };
 };
 
@@ -86,8 +88,15 @@ export const getLastMessage = (conversation: Conversation): Message | null => {
   // conversations built outside that path.
   const messages = conversation.messages ?? [];
   const lastMessageIncludingActivity = messages[messages.length - 1];
-  const nonActivityMessages = messages.filter(message => message.messageType !== 2);
-  const lastNonActivityMessageInStore = nonActivityMessages[nonActivityMessages.length - 1];
+  // Walk backwards instead of filtering the whole array per row render; the last
+  // non-activity message is what the preview needs in the common case.
+  let lastNonActivityMessageInStore: Message | null = null;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i].messageType !== 2) {
+      lastNonActivityMessageInStore = messages[i];
+      break;
+    }
+  }
   const lastNonActivityMessageFromAPI = conversation.lastNonActivityMessage;
 
   if (!lastNonActivityMessageInStore && !lastNonActivityMessageFromAPI) {

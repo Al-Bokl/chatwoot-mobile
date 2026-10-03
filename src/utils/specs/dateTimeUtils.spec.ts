@@ -37,11 +37,11 @@ describe('formatShortRelativeTime', () => {
   it.each([
     // [secondsAgo, en, enWithAgo, ar, arWithAgo]
     [30, 'now', 'now', 'الآن', 'الآن'],
-    [90, '1m', '1m ago', '1د', 'منذ 1د'],
-    [2 * 3600, '2h', '2h ago', '2س', 'منذ 2س'],
-    [3 * 86400, '3d', '3d ago', '3يوم', 'منذ 3يوم'],
-    [6 * 2592000, '6mo', '6mo ago', '6شهر', 'منذ 6شهر'],
-    [2 * 31536000, '2y', '2y ago', '2سنة', 'منذ 2سنة'],
+    [90, '1m', '1m ago', '1 د', 'منذ 1 د'],
+    [2 * 3600, '2h', '2h ago', '2 س', 'منذ 2 س'],
+    [3 * 86400, '3d', '3d ago', '3 يوم', 'منذ 3 يوم'],
+    [6 * 2592000, '6mo', '6mo ago', '6 شهر', 'منذ 6 شهر'],
+    [2 * 31536000, '2y', '2y ago', '2 سنة', 'منذ 2 سنة'],
   ])('%ss ago: en "%s"/"%s", ar "%s"/"%s"', (secondsAgo, en, enAgo, ar, arAgo) => {
     const timestamp = NOW / 1000 - secondsAgo;
     expect(formatShortRelativeTime(timestamp)).toBe(en);

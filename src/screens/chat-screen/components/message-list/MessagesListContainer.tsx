@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAppSelector, useAppDispatch } from '@/hooks';
 import { useChatWindowContext, useRefsContext } from '@/context';
-import { AppState, Platform, View, ActivityIndicator } from 'react-native';
+import { AppState, Platform, View, ActivityIndicator, Text, Pressable } from 'react-native';
 import { KeyboardGestureArea } from 'react-native-keyboard-controller';
 import { flatMap } from 'lodash';
 import useDeepCompareEffect from 'use-deep-compare-effect';
@@ -11,6 +11,7 @@ import {
   selectIsAllMessagesFetched,
   selectIsAllNewerMessagesFetched,
   selectIsLoadingMessages,
+  selectMessagesError,
 } from '@/store/conversation/conversationSelectors';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { selectAttachments } from '@/store/conversation/sendMessageSlice';
@@ -18,7 +19,8 @@ import { Animated } from 'react-native';
 import { getGroupedMessages, isAnEmailChannel } from '@/utils';
 import { MessagesList } from './MessagesList';
 import { useScrollToMessage } from './useScrollToMessage';
-import tailwind from 'twrnc';
+import { tailwind } from '@/theme';
+import i18n from '@/i18n';
 import { conversationParticipantActions } from '@/store/conversation-participant/conversationParticipantActions';
 import { MESSAGE_TYPES, SCREENS } from '@/constants';
 import { Message } from '@/types';
@@ -87,6 +89,7 @@ export const MessagesListContainer = () => {
   const isAllMessagesFetched = useAppSelector(selectIsAllMessagesFetched);
   const isAllNewerMessagesFetched = useAppSelector(selectIsAllNewerMessagesFetched);
   const isLoadingMessages = useAppSelector(selectIsLoadingMessages);
+  const messagesError = useAppSelector(selectMessagesError);
   const messages = useAppSelector(state => getMessagesByConversationId(state, { conversationId }));
   const attachments = useAppSelector(selectAttachments);
 
@@ -260,22 +263,27 @@ export const MessagesListContainer = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, messageId]);
 
-  const groupedMessages = getGroupedMessages(messages);
+  // Memoize the entire row-model pipeline on the messages array: rebuilding these
+  // per render (fresh object identities for every message) defeated MessageComponent's
+  // React.memo and re-rendered every mounted bubble on each event.
+  const groupedMessages = useMemo(() => getGroupedMessages(messages), [messages]);
 
   // The list is rendered inverted, so data stays newest-first and each day's
   // date separator follows that day's messages (it renders above them).
-  const allMessages = flatMap(groupedMessages, section => [
-    ...section.data,
-    { date: section.date },
-  ]);
+  const allMessages = useMemo(
+    () => flatMap(groupedMessages, section => [...section.data, { date: section.date }]),
+    [groupedMessages],
+  );
 
-  const messagesWithGrouping = allMessages.map((message, index) => {
-    return {
-      ...message,
-      groupWithNext: shouldGroupWithNext(index, allMessages as MessageOrDate[]),
-      groupWithPrevious: shouldGroupWithNext(index - 1, allMessages as MessageOrDate[]),
-    };
-  });
+  const messagesWithGrouping = useMemo(
+    () =>
+      allMessages.map((message, index) => ({
+        ...message,
+        groupWithNext: shouldGroupWithNext(index, allMessages as MessageOrDate[]),
+        groupWithPrevious: shouldGroupWithNext(index - 1, allMessages as MessageOrDate[]),
+      })),
+    [allMessages],
+  );
 
   const { inboxId } = conversation || {};
   const inbox = useAppSelector(state => (inboxId ? selectInboxById(state, inboxId) : undefined));
@@ -300,6 +308,27 @@ export const MessagesListContainer = () => {
   // so the list mounts once with stable data. Gated on isSearchLoading only: once
   // loading settles the list renders even with no messages, so an empty or deleted
   // target lands on a recoverable empty state instead of a permanent spinner.
+  // A failed first-page load previously rendered a silently empty chat; show a
+  // retryable error instead (a pending retry clears the flag via pending).
+  if (messagesError && !messages.length && !isSearchLoading) {
+    return (
+      <View style={tailwind.style('flex-1 bg-white justify-center items-center px-8')}>
+        <Text style={tailwind.style('text-sm text-gray-800 text-center')}>
+          {i18n.t('CONVERSATION.NOT_FOUND.DESCRIPTION')}
+        </Text>
+        <Pressable
+          onPress={() =>
+            dispatch(conversationActions.fetchPreviousMessages({ conversationId, beforeId: null }))
+          }
+          style={tailwind.style('mt-4 rounded-lg bg-gray-800 py-2 px-6')}>
+          <Text style={tailwind.style('text-snow text-sm')}>
+            {i18n.t('CONVERSATION.NOT_FOUND.RETRY')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   if (messageId && isSearchLoading) {
     return (
       <View style={tailwind.style('flex-1 bg-white justify-center items-center')}>

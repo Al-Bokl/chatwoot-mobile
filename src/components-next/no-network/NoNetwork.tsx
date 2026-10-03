@@ -54,7 +54,7 @@ export const NoNetworkBar = () => {
     <SafeAreaView style={tailwind.style('bg-red-900')}>
       <StatusBar backgroundColor={tailwind.color('red-900')} />
       <Animated.View style={[tailwind.style(' px-4 py-2'), animationStyle]}>
-        <Animated.Text style={[tailwind.style('text-white text-center text-sm'), animationStyle]}>
+        <Animated.Text style={[tailwind.style('text-snow text-center text-sm'), animationStyle]}>
           {i18n.t('ERRORS.OfFLINE')}
         </Animated.Text>
       </Animated.View>

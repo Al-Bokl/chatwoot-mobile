@@ -9,7 +9,7 @@ import { TypingUser } from '@/types';
 
 describe('conversationTyping reducer', () => {
   const initialState = {
-    records: [],
+    records: {},
   };
 
   const mockTypingUser: TypingUser = {
@@ -115,14 +115,12 @@ describe('conversationTyping reducer', () => {
     });
 
     it('selectTypingUsersByConversationId should return typing users for specific conversation', () => {
-      const selector = selectTypingUsersByConversationId(1);
-      const selected = selector(mockState);
+      const selected = selectTypingUsersByConversationId(mockState, 1);
       expect(selected).toEqual([mockTypingUser]);
     });
 
     it('selectTypingUsersByConversationId should return empty array for non-existent conversation', () => {
-      const selector = selectTypingUsersByConversationId(999);
-      const selected = selector(mockState);
+      const selected = selectTypingUsersByConversationId(mockState, 999);
       expect(selected).toEqual([]);
     });
   });

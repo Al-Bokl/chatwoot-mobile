@@ -26,6 +26,7 @@ import { PrimaryActorType } from '@/types/Notification';
 import { assignableAgentActions } from '@/store/assignable-agent/assignableAgentActions';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { conversationActions } from '@/store/conversation/conversationActions';
+import { clearLocalUnreadCount } from '@/store/conversation/conversationSlice';
 import { TAB_BAR_HEIGHT } from '@/constants';
 import { ErrorIcon } from '@/svg-icons';
 import { Button } from '@/components-next';
@@ -125,6 +126,16 @@ const ChatScreen = (props: ChatScreenProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
 
+  // Reading a conversation clears it from the local Unread view (the web
+  // dashboard does the same). The server-side read state is still only persisted
+  // by an outgoing message, matching this fork's read-on-reply design.
+  useEffect(() => {
+    if (conversation?.unreadCount) {
+      dispatch(clearLocalUnreadCount(conversationId));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversation?.unreadCount, conversationId]);
+
   useEffect(() => {
     if (primaryActorId && primaryActorType) {
       const payload: MarkAsReadPayload = {
@@ -185,7 +196,9 @@ const ChatScreen = (props: ChatScreenProps) => {
               style={tailwind.style(
                 'text-2xl font-inter-420-20 text-gray-950 font-inter-semibold-20',
               )}>
-              {conversationError || i18n.t('CONVERSATION.NOT_FOUND.TITLE')}
+              {/* A raw API error string is not user-facing copy; always show the
+                  localized title. */}
+              {i18n.t('CONVERSATION.NOT_FOUND.TITLE')}
             </Animated.Text>
             <Animated.Text
               style={tailwind.style(

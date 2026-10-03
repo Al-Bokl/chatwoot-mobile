@@ -1,5 +1,8 @@
 import { ActionCable, Cable } from '@kesha-antonov/react-native-action-cable';
 
+import { cableConnected, cableDisconnected } from '@/store/connection/connectionSlice';
+import { store } from '@/store';
+
 const cable = new Cable({});
 const channelName = 'RoomChannel';
 const PRESENCE_INTERVAL = 20000;
@@ -86,14 +89,18 @@ class BaseActionCableConnector {
     }
   };
 
-  private handleConnected = (): void => {
+  protected handleConnected = (): void => {
+    // Consumers reconcile state missed during an outage on the disconnected →
+    // connected transition (see connectionSlice + ConversationScreen).
+    store.dispatch(cableConnected());
     if (__DEV__) {
       // eslint-disable-next-line no-console
       console.log('Connected to ActionCable');
     }
   };
 
-  private handleDisconnected = (): void => {
+  protected handleDisconnected = (): void => {
+    store.dispatch(cableDisconnected());
     if (__DEV__) {
       // eslint-disable-next-line no-console
       console.log('Disconnected from ActionCable');

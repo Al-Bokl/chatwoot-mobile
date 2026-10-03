@@ -144,6 +144,10 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
 
   const maxTranslation = WIDTH * 0.6;
   const tappedBgStyle = tailwind.color('bg-gray-200') as string;
+  // Row resting background: theme-aware (dark mode remaps bg-white to the dark
+  // surface). Captured at render time like tappedBgStyle — the worklet only
+  // sees the resolved string.
+  const restBgStyle = tailwind.color('bg-white') as string;
   const maxSnapPointLeft = -maxTranslation;
   const maxSnapPointRight = maxTranslation;
 
@@ -450,7 +454,7 @@ export const Swipeable = forwardRef((props: SwipeableProps, _ref) => {
 
   const tappedCellStyle = useAnimatedStyle(() => {
     return {
-      backgroundColor: interpolateColor(isTapped.value, [0, 1], ['white', tappedBgStyle]),
+      backgroundColor: interpolateColor(isTapped.value, [0, 1], [restBgStyle, tappedBgStyle]),
     };
   });
 

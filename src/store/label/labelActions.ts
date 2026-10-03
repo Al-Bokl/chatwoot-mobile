@@ -10,7 +10,8 @@ export const labelActions = {
         const response = await LabelService.index();
         return response;
       } catch (error) {
-        console.error(error);
+        // The rejection is handed to the slice via rejectWithValue; console.error here
+        // would pop the LogBox modal for expected drops (stale-account cancellation).
         const message = error instanceof Error ? error.message : '';
         return rejectWithValue(message);
       }

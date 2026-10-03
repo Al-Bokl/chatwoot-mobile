@@ -21,13 +21,25 @@ const nonAccountRoutes = [
 
 // True when a request was made for an account other than the one now active (e.g. it was
 // in flight when the user switched accounts), so its response/error should be ignored.
+// When no account is active (logged out), account-scoped responses are dropped too, so
+// in-flight requests can't repopulate the freshly reset store.
 const isForPreviousAccount = (url?: string): boolean => {
   const requestedAccountId = url?.match(/accounts\/(\d+)\//)?.[1];
   const activeAccountId = getStore().getState().auth.user?.account_id;
-  return Boolean(
-    requestedAccountId && activeAccountId && Number(requestedAccountId) !== Number(activeAccountId),
-  );
+  if (!activeAccountId) {
+    return Boolean(requestedAccountId);
+  }
+  return Boolean(requestedAccountId && Number(requestedAccountId) !== Number(activeAccountId));
 };
+
+// Routes that can legitimately answer 401 during authentication (wrong password /
+// wrong MFA code). A 401 from these must NOT trigger the global session-expiry
+// logout: that reset wipes the pending mfaToken, making the MFA retry a silent
+// no-op, and it clears the offline cache on a simple wrong password.
+const UNAUTHENTICATED_ROUTES = ['auth/sign_in'];
+
+const isUnauthenticatedRoute = (url?: string): boolean =>
+  Boolean(url && UNAUTHENTICATED_ROUTES.some(route => url.includes(route)));
 
 const CLIENT_NAME = 'Albokl Chat Mobile';
 const CLIENT_VERSION = Constants.expoConfig?.version ?? 'unknown';
@@ -109,6 +121,16 @@ class APIService {
             new axios.CanceledError('Ignoring response for a previous account'),
           );
         }
+        // devise_token_auth may rotate the auth headers on any response; capture the
+        // newest set so the session survives servers that enable per-request rotation.
+        const rotatedHeaders = {
+          'access-token': response.headers?.['access-token'],
+          client: response.headers?.client,
+          uid: response.headers?.uid,
+        };
+        if (rotatedHeaders['access-token'] && rotatedHeaders.client && rotatedHeaders.uid) {
+          getStore().dispatch({ type: 'auth/setHeaders', payload: rotatedHeaders });
+        }
         return response;
       },
       async (error: AxiosError) => {
@@ -120,8 +142,13 @@ class APIService {
         if (isForPreviousAccount(error.config?.url)) {
           return Promise.reject(new axios.CanceledError('Ignoring error for a previous account'));
         }
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && !isUnauthenticatedRoute(error.config?.url)) {
           const store = getStore();
+          // Already logged out: a burst of parallel 401s must not re-run the full
+          // store reset and push/cable teardown once per request.
+          if (!store.getState().auth.user) {
+            return Promise.reject(error);
+          }
           // One localized message per burst: several parallel bootstrap
           // requests can 401 together on a stale session.
           if (!sessionExpiredNoticeAt || Date.now() - sessionExpiredNoticeAt > 3000) {
@@ -129,7 +156,7 @@ class APIService {
             showToast({ message: I18n.t('ERRORS.SESSION_EXPIRED') });
           }
           store.dispatch({ type: 'auth/logout' });
-        } else {
+        } else if (error.response?.status !== 401) {
           showToast({ message: I18n.t('ERRORS.COMMON_ERROR') });
         }
         return Promise.reject(error);

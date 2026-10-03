@@ -12,7 +12,7 @@ interface ConversationTypingState {
 }
 
 const initialState: ConversationTypingState = {
-  records: [],
+  records: {},
 };
 
 const conversationTypingSlice = createSlice({
@@ -26,7 +26,9 @@ const conversationTypingSlice = createSlice({
         record => record.id === user.id && record.type === user.type,
       );
       if (!hasUserRecordAlready) {
+        // Spread the existing map so typing indicators of other conversations survive.
         state.records = {
+          ...state.records,
           [conversationId]: [...records, user],
         };
       }
@@ -48,7 +50,17 @@ export const { setTypingUsers, removeTypingUser } = conversationTypingSlice.acti
 
 export const selectTypingUsers = (state: RootState) => state.conversationTyping.records;
 
-export const selectTypingUsersByConversationId = (conversationId: number) =>
-  createSelector(selectTypingUsers, records => records[conversationId] || []);
+// Stable selector: one shared instance parameterized by conversation id, with a
+// module-level empty fallback. A factory selector (a new createSelector per render)
+// plus a fresh `|| []` made useAppSelector see a new reference on every dispatch,
+// re-rendering every conversation row on any store update. The lookup itself is a
+// cheap object read, so sharing one memoizer across rows is safe even when calls
+// interleave.
+const EMPTY_TYPING_USERS: TypingUser[] = [];
+
+export const selectTypingUsersByConversationId = createSelector(
+  [selectTypingUsers, (_state: RootState, conversationId: number) => conversationId],
+  (records, conversationId): TypingUser[] => records[conversationId] ?? EMPTY_TYPING_USERS,
+);
 
 export default conversationTypingSlice.reducer;

@@ -145,11 +145,11 @@ const Tabs = () => {
   }, []);
 
   const initSentry = useCallback(async () => {
+    // PII (email/name) is deliberately excluded: Sentry needs a correlation id,
+    // not identity. The email lives in the Chatwoot DB and can be joined there.
     Sentry.setUser({
       id: user?.id,
-      email: user?.email,
       account_id: user?.account_id,
-      name: user?.name,
       role: user?.role,
       installation_url: installationUrl,
     });
