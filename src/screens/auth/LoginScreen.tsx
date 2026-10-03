@@ -7,7 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { EMAIL_REGEX } from '@/constants';
 import { EyeIcon, EyeSlash, LockIcon } from '@/svg-icons';
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 import i18n from '@/i18n';
 import { resetAuth } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
@@ -130,7 +130,7 @@ const LoginScreen = () => {
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <View style={tailwind.style('flex-1 bg-white')}>
         <KeyboardAwareScrollView
@@ -138,23 +138,24 @@ const LoginScreen = () => {
           keyboardShouldPersistTaps="handled"
           bottomOffset={24}
           contentContainerStyle={tailwind.style('px-6 pt-24 pb-8')}>
-          <Image
-            // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-            source={require('@/assets/images/logo.png')}
-            style={tailwind.style('w-10 h-10')}
-            resizeMode="contain"
-          />
-          <View style={tailwind.style('pt-6 gap-4')}>
-            <Animated.Text style={tailwind.style('text-2xl text-gray-950 font-inter-semibold-20')}>
+          <View style={tailwind.style('flex-row items-center gap-4')}>
+            <Image
+              // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+              source={require('@/assets/images/logo.png')}
+              style={tailwind.style('w-20 h-20')}
+              resizeMode="contain"
+            />
+            <Animated.Text
+              style={tailwind.style('flex-1 text-2xl text-gray-950 font-inter-semibold-20')}>
               {i18n.t('LOGIN.TITLE')}
             </Animated.Text>
-            <Animated.Text
-              style={tailwind.style(
-                'font-inter-normal-20 leading-[18px] tracking-[0.32px] text-gray-900',
-              )}>
-              {i18n.t('LOGIN.DESCRIPTION', { baseUrl })}
-            </Animated.Text>
           </View>
+          <Animated.Text
+            style={tailwind.style(
+              'mt-4 font-inter-normal-20 leading-[18px] tracking-[0.32px] text-gray-900',
+            )}>
+            {i18n.t('LOGIN.DESCRIPTION', { baseUrl })}
+          </Animated.Text>
 
           {showSsoLogin && (
             <View>
@@ -195,7 +196,7 @@ const LoginScreen = () => {
                   style={[
                     tailwind.style(
                       'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-blackA-A4',
+                      'py-2 px-3 rounded-xl text-gray-950 bg-inputBg',
                       'h-10',
                     ),
                   ]}
@@ -235,7 +236,7 @@ const LoginScreen = () => {
                     style={[
                       tailwind.style(
                         'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                        'py-2 pl-3 pr-10 rounded-xl text-gray-950 bg-blackA-A4',
+                        'py-2 pl-3 pr-10 rounded-xl text-gray-950 bg-inputBg',
                         'h-10',
                       ),
                     ]}
@@ -262,7 +263,7 @@ const LoginScreen = () => {
           />
 
           <Pressable style={tailwind.style('pt-1 mb-8')} onPress={openResetPassword}>
-            <Animated.Text style={tailwind.style('text-blue-800 font-inter-medium-24 text-right')}>
+            <Animated.Text style={tailwind.style('text-primary font-inter-medium-24 text-right')}>
               {i18n.t('LOGIN.FORGOT_PASSWORD')}
             </Animated.Text>
           </Pressable>
@@ -278,13 +279,6 @@ const LoginScreen = () => {
             onPress={openConfigInstallationURL}>
             <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
               {i18n.t('LOGIN.CHANGE_URL')}
-            </Animated.Text>
-          </Pressable>
-          <Pressable
-            style={tailwind.style('flex-row justify-center items-center mt-4')}
-            onPress={() => languagesModalSheetRef.current?.present()}>
-            <Animated.Text style={tailwind.style('text-sm text-gray-900')}>
-              {i18n.t('LOGIN.CHANGE_LANGUAGE')}
             </Animated.Text>
           </Pressable>
         </KeyboardAwareScrollView>

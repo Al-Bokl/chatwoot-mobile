@@ -7,6 +7,7 @@ import ForgotPassword from '@/screens/auth/ForgotPassword';
 import MFAScreen from '@/screens/auth/MFAScreen';
 
 import i18n from '@/i18n';
+import { tailwind } from '@/theme';
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -45,6 +46,10 @@ export const AuthStack = () => {
           headerBackVisible: true,
           headerShadowVisible: false,
           title: '',
+          // Native headers follow the OS appearance, not the app palette — pin
+          // them to the active theme tokens so the header tracks dark mode.
+          headerStyle: { backgroundColor: tailwind.color('bg-white') as string },
+          headerTintColor: tailwind.color('text-gray-950') as string,
         }}
         name="ConfigureURL"
         component={ConfigInstallationURL}

@@ -9,7 +9,6 @@ export const SCREENS = {
   SETTINGS: 'SettingsScreen',
   DETAIL: 'Detail',
   CHAT: 'ChatScreen',
-  INBOX: 'InboxScreen',
 };
 
 export const TAB_BAR_HEIGHT = 83;

@@ -84,6 +84,23 @@ RADIX_FAMILIES.forEach(family => {
 DARK_PALETTE.white = SOURCE_DARK_COLORS.grayDark[50];
 DARK_PALETTE.black = SOURCE_DARK_COLORS.grayDark[950];
 
+// Semantic tokens whose light value reads as a light-mode color on the dark
+// palette. Each maps to the dark-palette step with the same ROLE, so the same
+// token classes resolve correctly in both modes. The dark background is
+// deliberately grayDark-50 (hsl 0,0%,10.5%) — never pure black — and the step
+// ramp (50 background → 100/200 raised surfaces → 950 near-white text) keeps
+// surface hierarchy while staying comfortably above #000.
+DARK_PALETTE.surface = SOURCE_DARK_COLORS.grayDark[50]; // alias of `white`
+DARK_PALETTE.ink = SOURCE_DARK_COLORS.grayDark[950]; // alias of `black`
+DARK_PALETTE.borderSubtle = SOURCE_DARK_COLORS.grayDarkA[200]; // white-alpha hairline
+DARK_PALETTE.switchTrackOff = SOURCE_DARK_COLORS.grayDark[600];
+DARK_PALETTE.copilotSurface = SOURCE_DARK_COLORS.indigoDark[100];
+DARK_PALETTE.copilotText = SOURCE_DARK_COLORS.indigoDark[900];
+// Input fields read as raised surfaces in dark mode: grayDark-200 (~#303030)
+// sits clearly above the grayDark-50 page background, where the light-mode
+// translucent-black field would render darker than the page and disappear.
+DARK_PALETTE.inputBg = SOURCE_DARK_COLORS.grayDark[200];
+
 const darkInstance = create({
   ...twConfig,
   theme: {
@@ -111,6 +128,10 @@ export const setDarkMode = (enabled: boolean) => {
 };
 
 export const isDarkModeEnabled = () => darkMode;
+
+/** Status-bar content style matching the active palette (light text on dark). */
+export const statusBarStyle = (): 'light-content' | 'dark-content' =>
+  darkMode ? 'light-content' : 'dark-content';
 
 /** Called by the app when the active locale changes (see app.tsx). */
 export const setArabicFontMode = (enabled: boolean) => {

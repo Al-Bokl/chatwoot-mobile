@@ -89,10 +89,13 @@ export const SLAIndicator = ({
         }
       />
       <Text
-        style={tailwind.style(
-          'pl-1 text-sm leading-[20px] text-center',
-          slaStatus?.isSlaMissed ? 'text-ruby-800' : 'text-gray-800',
-        )}>
+        style={[
+          tailwind.style(
+            'text-sm leading-[20px] text-center',
+            slaStatus?.isSlaMissed ? 'text-ruby-800' : 'text-gray-800',
+          ),
+          { paddingStart: 4 },
+        ]}>
         {`${sLAStatusText()}: ${slaStatus?.threshold}`}
       </Text>
     </NativeView>

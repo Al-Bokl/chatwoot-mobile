@@ -13,8 +13,6 @@ import labelReducer from '@/store/label/labelSlice';
 import contactSlice from '@/store/contact/contactSlice';
 import assignableAgentSlice from '@/store/assignable-agent/assignableAgentSlice';
 import conversationTypingSlice from '@/store/conversation/conversationTypingSlice';
-import notificationSlice from '@/store/notification/notificationSlice';
-import notificationFilterSlice from '@/store/notification/notificationFilterSlice';
 import sendMessageSlice from '@/store/conversation/sendMessageSlice';
 import audioPlayerSlice from '@/store/conversation/audioPlayerSlice';
 import teamSlice from '@/store/team/teamSlice';
@@ -44,8 +42,6 @@ export const appReducer = combineReducers({
   inboxes: inboxSlice,
   assignableAgents: assignableAgentSlice,
   conversationTyping: conversationTypingSlice,
-  notifications: notificationSlice,
-  notificationFilter: notificationFilterSlice,
   sendMessage: sendMessageSlice,
   audioPlayer: audioPlayerSlice,
   teams: teamSlice,

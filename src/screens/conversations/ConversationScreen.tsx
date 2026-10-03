@@ -33,7 +33,7 @@ import {
   useRefsContext,
 } from '@/context';
 
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 import { Conversation } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import {
@@ -73,7 +73,7 @@ import { useTabBarHeight } from '@/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // The screen list thats need to be checked for refreshing the conversations list
-const REFRESH_SCREEN_LIST = [SCREENS.CONVERSATION, SCREENS.INBOX, SCREENS.SETTINGS];
+const REFRESH_SCREEN_LIST = [SCREENS.CONVERSATION, SCREENS.SETTINGS];
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
 
@@ -449,7 +449,7 @@ const ConversationScreen = () => {
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <ConversationListStateProvider>
         <ConversationHeader />

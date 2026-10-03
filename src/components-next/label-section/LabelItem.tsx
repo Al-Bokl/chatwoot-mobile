@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { tailwind } from '@/theme';
@@ -15,7 +15,7 @@ export const LabelItem = (props: LabelItemProps) => {
   return (
     <Animated.View
       style={[
-        styles.labelShadow,
+        labelShadowStyle(),
         tailwind.style('flex flex-row items-center bg-white px-3 py-[7px] rounded-lg mr-2 mt-3'),
       ]}>
       <Animated.View style={tailwind.style('h-2 w-2 rounded-full', `bg-[${item.color}]`)} />
@@ -29,19 +29,20 @@ export const LabelItem = (props: LabelItemProps) => {
   );
 };
 
-const styles = StyleSheet.create({
-  labelShadow:
-    Platform.select({
-      ios: {
-        shadowColor: tailwind.color('shadow'),
-        shadowOffset: { width: 0, height: 0.15 },
-        shadowRadius: 2,
-        shadowOpacity: 0.35,
-        elevation: 2,
-      },
-      android: {
-        elevation: 4,
-        backgroundColor: tailwind.color('surface'),
-      },
-    }) || {}, // Add fallback empty object
-});
+// Resolved at call time so the values track the active palette — dark mode
+// swaps the twrnc instance at runtime, and a module-level StyleSheet would
+// freeze the light values for the whole session.
+const labelShadowStyle = () =>
+  Platform.select({
+    ios: {
+      shadowColor: tailwind.color('shadow'),
+      shadowOffset: { width: 0, height: 0.15 },
+      shadowRadius: 2,
+      shadowOpacity: 0.35,
+      elevation: 2,
+    },
+    android: {
+      elevation: 4,
+      backgroundColor: tailwind.color('surface'),
+    },
+  }) || {};

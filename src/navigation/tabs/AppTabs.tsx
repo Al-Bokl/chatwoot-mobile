@@ -14,14 +14,13 @@ import {
   selectPubSubToken,
   selectUserId,
   selectCurrentUserAccountId,
-  selectIsSuperAdmin,
 } from '@/store/auth/authSelectors';
 import { selectWebSocketUrl } from '@/store/settings/settingsSelectors';
 
 import { getUserPermissions } from '@/utils/permissionUtils';
 import { CONVERSATION_PERMISSIONS } from 'constants/permissions';
 
-import { AuthStack, ConversationStack, SettingsStack, InboxStack } from '../stack';
+import { AuthStack, ConversationStack, SettingsStack } from '../stack';
 import ChatScreen from '@/screens/chat-screen/ChatScreen';
 import ContactDetailsScreen from '@/screens/contact-details/ContactDetailsScreen';
 import DashboardScreen from '@/screens/dashboard/DashboardScreen';
@@ -49,7 +48,6 @@ const Tab = createBottomTabNavigator();
 
 export type TabParamList = {
   Conversations: undefined;
-  Inbox: undefined;
   Settings: undefined;
   Login: undefined;
   ConfigInstallationURL: undefined;
@@ -89,7 +87,6 @@ const Tabs = () => {
   const pubSubToken = useAppSelector(selectPubSubToken);
   const userId = useAppSelector(selectUserId);
   const accountId = useAppSelector(selectCurrentUserAccountId);
-  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
   const webSocketUrl = useAppSelector(selectWebSocketUrl);
 
   useEffect(() => {
@@ -204,9 +201,6 @@ const Tabs = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Inbox (notifications) and the admin conversation filters/bulk actions are Super-Admin-only.
-  const canAccessInbox = hasConversationPermission && isSuperAdminUser;
-
   // Conversations is the default tab; users without conversation permission land on Settings.
   const initialRouteName = hasConversationPermission ? 'Conversations' : 'Settings';
 
@@ -220,16 +214,6 @@ const Tabs = () => {
             tabBarAccessibilityLabel: i18n.t('A11Y.TABS_CONVERSATIONS'),
           }}
           component={ConversationStack}
-        />
-      )}
-      {canAccessInbox && (
-        <Tab.Screen
-          name="Inbox"
-          component={InboxStack}
-          options={{
-            headerShown: false,
-            tabBarAccessibilityLabel: i18n.t('A11Y.TABS_NOTIFICATIONS'),
-          }}
         />
       )}
       <Tab.Screen

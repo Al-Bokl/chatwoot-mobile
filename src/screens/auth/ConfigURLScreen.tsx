@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon } from '@/components-next';
 import { URL_WITHOUT_HTTP_REGEX } from '@/constants';
 import { LinkIcon } from '@/svg-icons';
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 import i18n from '@/i18n';
 import { useAppSelector, useAppDispatch } from '@/hooks';
 import { selectBaseUrl } from '@/store/settings/settingsSelectors';
@@ -60,7 +60,7 @@ const ConfigURLScreen = () => {
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <View style={tailwind.style('flex-1 bg-white')}>
         <Animated.ScrollView
@@ -94,7 +94,7 @@ const ConfigURLScreen = () => {
                   style={[
                     tailwind.style(
                       'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-blackA-A4',
+                      'py-2 px-3 rounded-xl text-gray-950 bg-inputBg',
                       'h-10',
                     ),
                   ]}

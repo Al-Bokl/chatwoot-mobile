@@ -55,7 +55,7 @@ export const ChatHeader = ({
             onPress={onContactDetailsPress}
             style={tailwind.style('flex flex-row items-center flex-1')}>
             <Avatar size="xl" src={imageSrc} name={name} />
-            <Animated.View style={tailwind.style('pl-2')}>
+            <Animated.View style={{ paddingStart: 8 }}>
               <Animated.Text
                 numberOfLines={1}
                 style={tailwind.style(

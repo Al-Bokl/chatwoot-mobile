@@ -26,7 +26,7 @@ const shouldLoadDebugger = __DEV__ && !process.env.JEST_WORKER_ID;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const reactotronInstance = shouldLoadDebugger ? require('../../ReactotronConfig').default : null;
 
-const CURRENT_VERSION = 4;
+const CURRENT_VERSION = 5;
 
 // Slices excluded from the persisted payload. `auth` carries the session
 // credentials and is mirrored to Keychain/Keystore by authPersistMiddleware
@@ -60,6 +60,13 @@ const persistConfig = {
   version: CURRENT_VERSION,
   storage: hybridStorage,
   transforms: [stripEphemeralSlices],
+  // redux-persist's default (5 s) seals rehydration before the payload lands on
+  // cold boots: reading the multi-MB cache blob from SQLite plus the chunked
+  // Keystore reads in restoreAuthFromSecureStorage regularly exceeds it, and a
+  // sealed timeout DISCARDS the stored cache (and re-persists the empty state
+  // over it). 30 s still bounds a genuinely hung storage (PersistGate lifts
+  // with defaults) while letting slow-but-working devices rehydrate in full.
+  timeout: 30000,
   migrate: (state: unknown, version: number) =>
     restoreAuthFromSecureStorage(
       migratePersistedState(state, version) as unknown as Record<string, unknown> | undefined,

@@ -15,12 +15,10 @@ import { selectCurrentState } from '@/store/conversation/conversationHeaderSlice
 import {
   ConversationIconFilled,
   ConversationIconOutline,
-  InboxIconFilled,
-  InboxIconOutline,
   SettingsIconFilled,
   SettingsIconOutline,
 } from '@/svg-icons';
-import { tailwind } from '@/theme';
+import { isDarkModeEnabled, tailwind } from '@/theme';
 import { useHaptic, useScaleAnimation, useTabBarHeight } from '@/utils';
 
 import { TabParamList } from './AppTabs';
@@ -38,8 +36,6 @@ const TabBarIcons = ({ focused, route }: TabBarIconsProps) => {
   switch (route.name) {
     case 'Conversations':
       return focused ? <ConversationIconFilled /> : <ConversationIconOutline />;
-    case 'Inbox':
-      return focused ? <InboxIconFilled /> : <InboxIconOutline />;
     case 'Settings':
       return focused ? <SettingsIconFilled /> : <SettingsIconOutline />;
   }
@@ -155,7 +151,7 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
   return (
     <TabBarBackground
       blurAmount={25}
-      blurType="light"
+      blurType={isDarkModeEnabled() ? 'dark' : 'light'}
       style={Platform.select({
         ios: [
           tailwind.style(

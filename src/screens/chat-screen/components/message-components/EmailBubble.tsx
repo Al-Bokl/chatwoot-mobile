@@ -2,7 +2,7 @@ import React from 'react';
 import { Animated } from 'react-native';
 import AutoHeightWebView from 'react-native-autoheight-webview';
 
-import { tailwind } from '@/theme';
+import { isDarkModeEnabled, tailwind } from '@/theme';
 
 import { EmailMeta } from './EmailMeta';
 import { Message } from '@/types';
@@ -50,7 +50,21 @@ export const EmailBubble = (props: EmailBubbleProps) => {
           max-width: 100% !important;
         }
       `;
-  const outgoingReadableStyle = `
+  // Outgoing emails render in a WebView with an explicit readable surface; in
+  // dark mode the palette's background/high-contrast steps are interpolated so
+  // the email is not a white rectangle on a dark screen. Light keeps its exact
+  // previous CSS. Resolved per render — DirectionGate remounts on theme flips.
+  const outgoingReadableStyle = isDarkModeEnabled()
+    ? `
+        :root {
+          color-scheme: dark;
+        }
+        html, body {
+          background: ${tailwind.color('bg-white')};
+          color: ${tailwind.color('text-black')};
+        }
+      `
+    : `
         :root {
           color-scheme: light;
         }

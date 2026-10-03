@@ -22,9 +22,10 @@ const LabelText = ({ labelText, labelColor }: { labelText: string; labelColor: s
   <NativeView style={tailwind.style('flex-row items-center py-[3px]')}>
     <NativeView style={tailwind.style('h-[5px] w-[5px] rounded-full', `bg-[${labelColor}]`)} />
     <Text
-      style={tailwind.style(
-        'pl-1 text-sm font-inter-420-20 leading-[16px] tracking-[0.32px] text-gray-700',
-      )}>
+      style={[
+        tailwind.style('text-sm font-inter-420-20 leading-[16px] tracking-[0.32px] text-gray-700'),
+        { paddingStart: 4 },
+      ]}>
       {labelText}
     </Text>
   </NativeView>
@@ -71,7 +72,7 @@ export const LabelIndicator = ({ labels, allLabels }: { labels: string[]; allLab
       }}>
       <NativeView style={tailwind.style('flex-row items-center overflow-hidden')}>
         {activeLabels.map((label, index) => (
-          <NativeView key={index} style={tailwind.style(index !== 0 ? 'pl-1.5' : '')}>
+          <NativeView key={index} style={index !== 0 ? { paddingStart: 6 } : undefined}>
             <LabelText labelText={label.title} labelColor={label.color} />
           </NativeView>
         ))}

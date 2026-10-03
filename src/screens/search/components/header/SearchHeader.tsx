@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { SearchBar } from '@/components-next/common/search';
 import { DirectionalBackIcon } from '@/components-next/common/DirectionalIcons';
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 import i18n from 'i18n';
 
 interface SearchHeaderProps {
@@ -27,10 +27,15 @@ export function SearchHeader({
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <Animated.View style={tailwind.style('pt-2 pb-[12px] border-b border-b-blackA-A3')}>
-        <Animated.View style={tailwind.style('flex flex-row items-center gap-2 pl-4 pr-2')}>
+        <Animated.View
+          style={[
+            tailwind.style('flex flex-row items-center gap-2'),
+            // Logical spacing so the leading/trailing paddings mirror in RTL.
+            { paddingStart: 16, paddingEnd: 8 },
+          ]}>
           <Pressable
             hitSlop={8}
             style={tailwind.style('h-6 w-6 flex justify-center items-start')}

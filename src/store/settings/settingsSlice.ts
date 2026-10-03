@@ -46,7 +46,10 @@ const initialState: SettingsState = {
     user_id: 0,
   },
   webSocketUrl: 'wss://chat.albokl.com/cable',
-  theme: 'system',
+  // Light is the product default: users start in Light Mode unless they pick
+  // System or Dark in Settings (a persisted preference always wins — rehydrated
+  // state overwrites this initial value).
+  theme: 'light',
   version: '',
 };
 export const settingsSlice = createSlice({

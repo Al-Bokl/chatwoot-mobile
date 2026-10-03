@@ -17,7 +17,6 @@ interface RefsContextType {
   switchAccountSheetRef: React.RefObject<SheetRef | null>;
   debugActionsSheetRef: React.RefObject<SheetRef | null>;
   messageListRef: React.RefObject<FlashListRef<Message | { date: string }> | null>;
-  inboxFiltersSheetRef: React.RefObject<SheetRef | null>;
   slaEventsSheetRef: React.RefObject<SheetRef | null>;
   deliveryStatusSheetRef: React.RefObject<SheetRef | null>;
   updateParticipantSheetRef: React.RefObject<SheetRef | null>;
@@ -50,7 +49,6 @@ const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNo
   const chatPagerView = useRef<PagerView>(null);
   const switchAccountSheetRef = useRef<SheetRef>(null);
   const debugActionsSheetRef = useRef<SheetRef>(null);
-  const inboxFiltersSheetRef = useRef<SheetRef>(null);
   const messageListRef = useRef<FlashListRef<Message | { date: string }>>(null);
   const slaEventsSheetRef = useRef<SheetRef>(null);
   const deliveryStatusSheetRef = useRef<SheetRef>(null);
@@ -72,7 +70,6 @@ const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNo
     macrosListSheetRef,
     switchAccountSheetRef,
     debugActionsSheetRef,
-    inboxFiltersSheetRef,
     messageListRef,
     slaEventsSheetRef,
     deliveryStatusSheetRef,

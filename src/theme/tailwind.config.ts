@@ -31,10 +31,17 @@ const brandColors = {
 // success/warning/error = the Radix `green`/`amber`/`red`/`ruby` scales.
 const semanticColors = {
   surface: '#ffffff', // opaque elevated surface (Android elevation backgrounds)
+  // Form input field background. Light value is exactly the blackA-A4 alpha it
+  // replaces; dark mode maps it to a raised dark gray (see theme/tailwind.ts)
+  // because translucent black vanishes against the dark page background.
+  inputBg: 'hsla(0, 0%, 0%, 0.078)',
   overlay: '#00000009', // translucent scrim behind the blurred tab bars
   borderSubtle: '#0000000F', // hairline borders on media attachments
   shadow: '#00000040', // shared iOS card shadow
   shadowStrong: '#00000066', // Slider knob shadow
+  // UI icon ink (tab bar, channel icons). Dark mode maps it to the near-white
+  // high-contrast step, mirroring how `black` flips — see theme/tailwind.ts.
+  ink: '#171717',
   slaMissed: '#E13D45', // SLA dot/icon when a threshold is breached
   slaNeutral: '#BBBBBB', // SLA dot/icon when on track
   presenceOnline: '#44ce4b',

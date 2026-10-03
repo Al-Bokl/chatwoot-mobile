@@ -1,5 +1,5 @@
 import React, { PropsWithChildren } from 'react';
-import { Dimensions, Platform, Pressable, StyleSheet } from 'react-native';
+import { Dimensions, Platform, Pressable } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -12,7 +12,7 @@ import { BlurView, BlurViewProps } from '@react-native-community/blur';
 
 import { TAB_BAR_HEIGHT } from '@/constants';
 import { useRefsContext } from '@/context';
-import { tailwind } from '@/theme';
+import { isDarkModeEnabled, tailwind } from '@/theme';
 import { hasAnyUnreadConversation, useHaptic, useScaleAnimation } from '@/utils';
 import { Icon } from '../common';
 import { useAppDispatch, useAppSelector } from '@/hooks';
@@ -146,14 +146,14 @@ const ActionTabBarBackground = (props: ActionTabBarBackgroundProps) => {
   // Layout and shadow sit on the Animated.View. BlurView fills it as a
   // background, clipped to the corner radius by its own wrapper.
   return Platform.OS === 'ios' ? (
-    <Animated.View style={[style, animatedTabBarStyle, styles.listShadow]}>
+    <Animated.View style={[style, animatedTabBarStyle, listShadowStyle()]}>
       <Animated.View style={tailwind.style('absolute inset-0 rounded-[30px] overflow-hidden')}>
         <BlurView {...{ blurAmount, blurType }} style={tailwind.style('flex-1 bg-overlay')} />
       </Animated.View>
       {children}
     </Animated.View>
   ) : (
-    <Animated.View style={[style, animatedTabBarStyle, styles.listShadow]}>
+    <Animated.View style={[style, animatedTabBarStyle, listShadowStyle()]}>
       {children}
     </Animated.View>
   );
@@ -260,7 +260,7 @@ export const ActionTabs = () => {
   return (
     <ActionTabBarBackground
       blurAmount={25}
-      blurType="light"
+      blurType={isDarkModeEnabled() ? 'dark' : 'light'}
       style={Platform.select({
         ios: [
           tailwind.style(
@@ -286,18 +286,19 @@ export const ActionTabs = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  listShadow:
-    Platform.select({
-      ios: {
-        shadowColor: tailwind.color('black'),
-        shadowOffset: { width: 0, height: 8 },
-        shadowRadius: 10,
-        shadowOpacity: 0.25,
-      },
-      android: {
-        elevation: 4,
-        backgroundColor: tailwind.color('surface'),
-      },
-    }) || {}, // Add fallback empty object
-});
+// Resolved at call time so the values track the active palette — dark mode
+// swaps the twrnc instance at runtime, and a module-level StyleSheet would
+// freeze the light values for the whole session.
+const listShadowStyle = () =>
+  Platform.select({
+    ios: {
+      shadowColor: tailwind.color('black'),
+      shadowOffset: { width: 0, height: 8 },
+      shadowRadius: 10,
+      shadowOpacity: 0.25,
+    },
+    android: {
+      elevation: 4,
+      backgroundColor: tailwind.color('surface'),
+    },
+  }) || {};

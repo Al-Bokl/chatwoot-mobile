@@ -216,7 +216,7 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
 
           <AnimatedNativeView style={tailwind.style('flex flex-row items-end gap-1')}>
             {assignee ? (
-              <NativeView style={tailwind.style(unreadCount >= 1 ? 'pr-1' : '')}>
+              <NativeView style={unreadCount >= 1 ? { paddingEnd: 4 } : undefined}>
                 <Avatar
                   size="sm"
                   name={assignee.name as string}

@@ -19,16 +19,8 @@ import {
   transformConversation,
   transformTypingData,
   transformContact,
-  transformNotificationCreatedResponse,
-  transformNotificationRemovedResponse,
 } from './camelCaseKeys';
-import { addNotification } from '@/store/notification/notificationSlice';
 import { setCurrentUserAvailability } from '@/store/auth/authSlice';
-import { removeNotification } from '@/store/notification/notificationSlice';
-import {
-  NotificationCreatedResponse,
-  NotificationRemovedResponse,
-} from '@/store/notification/notificationTypes';
 
 interface ActionCableConfig {
   pubSubToken: string;
@@ -57,8 +49,6 @@ class ActionCableConnector extends BaseActionCableConnector {
       'conversation.typing_off': this.onTypingOff,
       'contact.updated': this.onContactUpdate,
       'contact.deleted': this.onContactDelete,
-      'notification.created': this.onNotificationCreated,
-      'notification.deleted': this.onNotificationRemoved,
       'presence.update': this.onPresenceUpdate,
 
       // TODO: Handle all these events later
@@ -129,16 +119,6 @@ class ActionCableConnector extends BaseActionCableConnector {
   onContactUpdate = (data: Contact) => {
     const contact = transformContact(data);
     store.dispatch(updateContact(contact));
-  };
-
-  onNotificationCreated = (data: NotificationCreatedResponse) => {
-    const notification: NotificationCreatedResponse = transformNotificationCreatedResponse(data);
-    store.dispatch(addNotification(notification));
-  };
-
-  onNotificationRemoved = (data: NotificationRemovedResponse) => {
-    const notification: NotificationRemovedResponse = transformNotificationRemovedResponse(data);
-    store.dispatch(removeNotification(notification));
   };
 
   onTypingOn = (data: TypingData) => {

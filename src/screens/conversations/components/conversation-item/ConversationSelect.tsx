@@ -18,7 +18,7 @@ export const ConversationSelect = memo((props: ConversationSelectProps) => {
   return currentState === 'Select' ? (
     <AnimatedNativeView
       layout={LinearTransition.springify().mass(1).damping(21).stiffness(115)}
-      style={tailwind.style('h-full pt-[23px] pr-3')}>
+      style={[tailwind.style('h-full pt-[23px]'), { paddingEnd: 12 }]}>
       <Icon icon={isSelected ? <CheckedIcon /> : <UncheckedIcon />} size={20} />
     </AnimatedNativeView>
   ) : null;

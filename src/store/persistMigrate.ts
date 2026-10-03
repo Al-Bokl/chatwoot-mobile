@@ -13,6 +13,10 @@ import { defaultFilterState } from '@/store/conversation/conversationFilterSlice
  * re-persists the migrated state through the hybrid storage adapter, which routes
  * the auth slice to the Keychain/Keystore; here we only delete the legacy
  * plaintext copy so credentials do not remain in AsyncStorage.
+ *
+ * v4 → v5: the Inbox (notifications) page was removed along with its
+ * `notifications`/`notificationFilter` slices. Both were persisted, so the
+ * stale cache would otherwise ride along in storage forever.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const migratePersistedState = async (state: any, currentVersion: number) => {
@@ -32,6 +36,15 @@ export const migratePersistedState = async (state: any, currentVersion: number) 
 
   if (state._persist.version === 3) {
     AsyncStorage.removeItem('persist:Root/auth').catch(() => {});
+  }
+
+  if (state._persist.version === 4) {
+    const {
+      notifications: _notifications,
+      notificationFilter: _notificationFilter,
+      ...rest
+    } = state;
+    state = rest;
   }
 
   // A payload written by a NEWER build carries an unknown schema; rehydrating it

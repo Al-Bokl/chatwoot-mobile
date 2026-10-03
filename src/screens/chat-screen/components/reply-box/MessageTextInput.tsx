@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { BlurEvent, FocusEvent, Platform, Pressable, StyleSheet, ScrollView } from 'react-native';
+import { BlurEvent, FocusEvent, Platform, Pressable, ScrollView } from 'react-native';
 import Animated, {
   LayoutAnimationConfig,
   LinearTransition,
@@ -189,7 +189,7 @@ export const MessageTextInput = ({
               'bg-white border-t border-gray-200 rounded-[13px] mx-4 px-2 w-full max-h-[250px]',
               Platform.OS === 'ios' ? 'absolute bottom-full' : 'relative h-[150px]',
             ),
-            styles.listShadow,
+            listShadowStyle(),
           ]}>
           <ScrollView keyboardShouldPersistTaps="always">
             {filteredSuggestions.map(agent => {
@@ -240,7 +240,7 @@ export const MessageTextInput = ({
               'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
               'ml-[5px] mr-2 py-2 pl-3 pr-[36px] rounded-2xl text-gray-950',
               'min-h-9 max-h-[76px]',
-              isPrivateMessage ? 'bg-amber-100' : 'bg-blackA-A4',
+              isPrivateMessage ? 'bg-amber-100' : 'bg-inputBg',
             ),
             // TODO: Try settings includeFontPadding to false and have a single lineHeight value of 20
           ]}
@@ -278,19 +278,20 @@ export const MessageTextInput = ({
   );
 };
 
-const styles = StyleSheet.create({
-  listShadow:
-    Platform.select({
-      ios: {
-        shadowColor: tailwind.color('shadow'),
-        shadowOffset: { width: 0, height: 0.15 },
-        shadowRadius: 2,
-        shadowOpacity: 0.35,
-        elevation: 2,
-      },
-      android: {
-        elevation: 4,
-        backgroundColor: tailwind.color('surface'),
-      },
-    }) || {}, // Add fallback empty object
-});
+// Resolved at call time so the values track the active palette — dark mode
+// swaps the twrnc instance at runtime, and a module-level StyleSheet would
+// freeze the light values for the whole session.
+const listShadowStyle = () =>
+  Platform.select({
+    ios: {
+      shadowColor: tailwind.color('shadow'),
+      shadowOffset: { width: 0, height: 0.15 },
+      shadowRadius: 2,
+      shadowOpacity: 0.35,
+      elevation: 2,
+    },
+    android: {
+      elevation: 4,
+      backgroundColor: tailwind.color('surface'),
+    },
+  }) || {};

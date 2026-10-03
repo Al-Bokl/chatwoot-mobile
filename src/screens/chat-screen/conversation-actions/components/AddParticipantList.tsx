@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AddParticipant, CloseIcon, Overflow } from '@/svg-icons';
@@ -121,7 +121,7 @@ export const AddParticipantList = (props: AddParticipantListProps) => {
           {i18n.t('CONVERSATION_PARTICIPANTS.TITLE')}
         </Animated.Text>
       </Animated.View>
-      <Animated.View style={[tailwind.style('rounded-[13px] mx-4 bg-white'), styles.listShadow]}>
+      <Animated.View style={[tailwind.style('rounded-[13px] mx-4 bg-white'), listShadowStyle()]}>
         {conversationParticipants &&
           conversationParticipants.slice(0, 4).map((listItem, index) => {
             return (
@@ -166,19 +166,20 @@ export const AddParticipantList = (props: AddParticipantListProps) => {
   );
 };
 
-const styles = StyleSheet.create({
-  listShadow:
-    Platform.select({
-      ios: {
-        shadowColor: tailwind.color('shadow'),
-        shadowOffset: { width: 0, height: 0.15 },
-        shadowRadius: 2,
-        shadowOpacity: 0.35,
-        elevation: 2,
-      },
-      android: {
-        elevation: 4,
-        backgroundColor: tailwind.color('surface'),
-      },
-    }) || {}, // Add fallback empty object
-});
+// Resolved at call time so the values track the active palette — dark mode
+// swaps the twrnc instance at runtime, and a module-level StyleSheet would
+// freeze the light values for the whole session.
+const listShadowStyle = () =>
+  Platform.select({
+    ios: {
+      shadowColor: tailwind.color('shadow'),
+      shadowOffset: { width: 0, height: 0.15 },
+      shadowRadius: 2,
+      shadowOpacity: 0.35,
+      elevation: 2,
+    },
+    android: {
+      elevation: 4,
+      backgroundColor: tailwind.color('surface'),
+    },
+  }) || {};

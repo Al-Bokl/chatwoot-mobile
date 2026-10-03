@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Animated, TextInput, Text, Pressable } from 'react-native';
 import i18n from '@/i18n';
 
-import { tailwind } from '@/theme';
+import { isDarkModeEnabled, tailwind } from '@/theme';
 
 type EmailMetaProps = {
   ccEmails: string;
@@ -18,6 +18,11 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
 
   const [showBcc, setShowBcc] = useState(false);
 
+  // These inputs set no explicit text colour, so RN's default (near-black — the
+  // native appearance is locked to light) becomes unreadable on the dark reply
+  // surface. Theme them in dark only; light keeps the stock default colour.
+  const inputTextClass = isDarkModeEnabled() ? 'text-gray-950' : '';
+
   return (
     <Animated.View style={tailwind.style('flex flex-col mb-2')}>
       <Animated.View
@@ -31,7 +36,7 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
               {i18n.t('CONVERSATION.EMAIL_HEAD.TO')}
             </Text>
             <TextInput
-              style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2')}
+              style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
               value={toEmails}
               onChangeText={onUpdateTo}
               placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}
@@ -51,7 +56,7 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
           {i18n.t('CONVERSATION.EMAIL_HEAD.CC')}
         </Text>
         <TextInput
-          style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2')}
+          style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
           value={ccEmails}
           onChangeText={onUpdateCC}
           placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}
@@ -75,7 +80,7 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
             {i18n.t('CONVERSATION.EMAIL_HEAD.BCC')}
           </Text>
           <TextInput
-            style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2')}
+            style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
             value={bccEmails}
             onChangeText={onUpdateBCC}
             placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}

@@ -17,7 +17,7 @@ import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
 import { HELP_URL } from '@/constants/url';
 import { openURL } from '@/utils/urlUtils';
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 
 import {
   BottomSheetHeader,
@@ -288,7 +288,7 @@ const SettingsScreen = () => {
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <SettingsHeader />
       <Animated.ScrollView

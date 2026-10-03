@@ -12,7 +12,7 @@ const baseState = (version: number): any => ({
 
 describe('persistMigrate', () => {
   it('returns initial state when no persisted version exists', async () => {
-    const result = await migratePersistedState({}, 4);
+    const result = await migratePersistedState({}, 5);
 
     expect(result).toEqual(appReducer(undefined, { type: 'INIT' }));
   });
@@ -49,16 +49,31 @@ describe('persistMigrate', () => {
     expect(result.settings).toEqual(state.settings);
   });
 
-  it('v4+: passes state through untouched (up to URL repair)', async () => {
-    const state = baseState(4);
+  it('v4 → v5: strips the removed notifications slices, keeps everything else', async () => {
+    const state = {
+      ...baseState(4),
+      notifications: { notifications: { ids: [1], entities: { 1: { id: 1 } } }, meta: {} },
+      notificationFilter: { sortOrder: 'desc' },
+    };
 
-    const result = await migratePersistedState(state, 4);
+    const result = await migratePersistedState(state, 5);
+
+    expect(result.notifications).toBeUndefined();
+    expect(result.notificationFilter).toBeUndefined();
+    expect(result.auth).toEqual(state.auth);
+    expect(result.settings).toEqual(state.settings);
+  });
+
+  it('v5+: passes state through untouched (up to URL repair)', async () => {
+    const state = baseState(5);
+
+    const result = await migratePersistedState(state, 5);
 
     expect(result).toBe(state);
   });
 
   it('versions older than v2 start fresh', async () => {
-    const result = await migratePersistedState(baseState(1), 4);
+    const result = await migratePersistedState(baseState(1), 5);
 
     expect(result).toEqual(appReducer(undefined, { type: 'INIT' }));
   });

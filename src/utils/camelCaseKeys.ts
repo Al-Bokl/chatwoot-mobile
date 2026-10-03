@@ -16,9 +16,6 @@ import {
   Macro,
 } from '@/types';
 import type { Inbox } from '@/types/Inbox';
-import type { NotificationMeta, Notification } from '@/types/Notification';
-import { NotificationCreatedResponse } from '@/store/notification/notificationTypes';
-import { NotificationRemovedResponse } from '@/store/notification/notificationTypes';
 
 export const transformConversation = (conversation: any): Conversation => {
   // Exclude the heavy arrays from the deep camelCase clone: `messages` is merged
@@ -65,14 +62,6 @@ export const transformConversationListMeta = (meta: any): ConversationListMeta =
   return camelcaseKeys(meta, { deep: true }) as unknown as ConversationListMeta;
 };
 
-export const transformNotificationMeta = (meta: any): NotificationMeta => {
-  return camelcaseKeys(meta, { deep: true }) as unknown as NotificationMeta;
-};
-
-export const transformNotification = (notification: any): Notification => {
-  return camelcaseKeys(notification, { deep: true }) as unknown as Notification;
-};
-
 export const transformLabel = (label: any): Label => {
   return camelcaseKeys(label, { deep: true }) as unknown as Label;
 };
@@ -103,14 +92,6 @@ export const transformCustomAttribute = (customAttribute: any): CustomAttribute 
 
 export const transformAgent = (agent: any): Agent => {
   return camelcaseKeys(agent, { deep: true }) as unknown as Agent;
-};
-
-export const transformNotificationCreatedResponse = (data: any): NotificationCreatedResponse => {
-  return camelcaseKeys(data, { deep: true }) as unknown as NotificationCreatedResponse;
-};
-
-export const transformNotificationRemovedResponse = (data: any): NotificationRemovedResponse => {
-  return camelcaseKeys(data, { deep: true }) as unknown as NotificationRemovedResponse;
 };
 
 export const transformCannedResponse = (cannedResponse: any): CannedResponse => {

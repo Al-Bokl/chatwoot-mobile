@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Clipboard from '@react-native-clipboard/clipboard';
 import * as Sentry from '@sentry/react-native';
@@ -65,11 +65,13 @@ const AttributeItem = (props: AttributeItemProps) => {
           </Animated.View>
         ) : null}
         <Animated.View
-          style={tailwind.style(
-            'flex-1 flex-row items-center justify-between py-[11px]',
-            listItem.icon ? 'ml-3' : '',
-            !isLastItem ? 'border-b-[1px] border-b-blackA-A3' : '',
-          )}>
+          style={[
+            tailwind.style(
+              'flex-1 flex-row items-center justify-between py-[11px]',
+              !isLastItem ? 'border-b-[1px] border-b-blackA-A3' : '',
+            ),
+            listItem.icon ? { marginStart: 12 } : null,
+          ]}>
           <Animated.View>
             <Animated.Text
               style={tailwind.style(
@@ -107,7 +109,7 @@ export const AttributeList = (props: AttributeListProps) => {
   return (
     <Animated.View>
       {sectionTitle ? (
-        <Animated.View style={tailwind.style('pl-4 pb-3')}>
+        <Animated.View style={[tailwind.style('pb-3'), { paddingStart: 16 }]}>
           <Animated.Text
             style={tailwind.style(
               'text-sm font-inter-medium-24 leading-[16px] tracking-[0.32px] text-gray-700',
@@ -116,7 +118,7 @@ export const AttributeList = (props: AttributeListProps) => {
           </Animated.Text>
         </Animated.View>
       ) : null}
-      <Animated.View style={[tailwind.style('rounded-[13px] mx-4 bg-white'), styles.listShadow]}>
+      <Animated.View style={[tailwind.style('rounded-[13px] mx-4 bg-white'), listShadowStyle()]}>
         {list.map(
           (listItem, index) =>
             !listItem.disabled &&
@@ -134,19 +136,20 @@ export const AttributeList = (props: AttributeListProps) => {
   );
 };
 
-const styles = StyleSheet.create({
-  listShadow:
-    Platform.select({
-      ios: {
-        shadowColor: tailwind.color('shadow'),
-        shadowOffset: { width: 0, height: 0.15 },
-        shadowRadius: 2,
-        shadowOpacity: 0.35,
-        elevation: 2,
-      },
-      android: {
-        elevation: 4,
-        backgroundColor: tailwind.color('surface'),
-      },
-    }) || {}, // Add fallback empty object
-});
+// Resolved at call time so the values track the active palette — dark mode
+// swaps the twrnc instance at runtime, and a module-level StyleSheet would
+// freeze the light values for the whole session.
+const listShadowStyle = () =>
+  Platform.select({
+    ios: {
+      shadowColor: tailwind.color('shadow'),
+      shadowOffset: { width: 0, height: 0.15 },
+      shadowRadius: 2,
+      shadowOpacity: 0.35,
+      elevation: 2,
+    },
+    android: {
+      elevation: 4,
+      backgroundColor: tailwind.color('surface'),
+    },
+  }) || {};

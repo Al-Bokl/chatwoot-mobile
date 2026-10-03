@@ -9,7 +9,7 @@ import { Icon } from '@/components-next/common';
 import { CheckedIcon, LockKeyholeIcon, UncheckedIcon } from '@/svg-icons';
 import { useAnimatedShake } from '@/components-next/verification-code/hooks/use-animated-shake';
 import type { StatusType } from '@/components-next/verification-code';
-import { tailwind } from '@/theme';
+import { tailwind, statusBarStyle } from '@/theme';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { resetSettings } from '@/store/settings/settingsSlice';
 import { authActions } from '@/store/auth/authActions';
@@ -131,7 +131,7 @@ const MFAScreen = () => {
       <StatusBar
         translucent
         backgroundColor={tailwind.color('bg-white')}
-        barStyle={'dark-content'}
+        barStyle={statusBarStyle()}
       />
       <View style={tailwind.style('flex-1 bg-white')}>
         <KeyboardAwareScrollView

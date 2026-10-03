@@ -20,8 +20,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectCurrentUserAccountId, selectIsSuperAdmin } from '@/store/auth/authSelectors';
 
-import { notificationActions } from '@/store/notification/notificationAction';
-import { MarkAsReadPayload } from '@/store/notification/notificationTypes';
+import { NotificationService, MarkAsReadPayload } from '@/store/notification/notificationService';
 import { PrimaryActorType } from '@/types/Notification';
 import { assignableAgentActions } from '@/store/assignable-agent/assignableAgentActions';
 import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
@@ -142,7 +141,10 @@ const ChatScreen = (props: ChatScreenProps) => {
         primaryActorId,
         primaryActorType: primaryActorType as PrimaryActorType,
       };
-      dispatch(notificationActions.markAsRead(payload));
+      // Opening a conversation from a push deep link marks the matching
+      // notification read server-side. Fire-and-forget: read-state sync must
+      // not block or fail the screen.
+      NotificationService.markAsRead(payload).catch(() => {});
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
