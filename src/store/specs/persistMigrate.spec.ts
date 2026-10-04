@@ -72,6 +72,32 @@ describe('persistMigrate', () => {
     expect(result).toBe(state);
   });
 
+  it('v5+: strips unknown top-level keys (legacy garbage) but keeps owned slices and _persist', async () => {
+    const state = {
+      ...baseState(5),
+      _x: { garbage: true },
+      _y: [1, 2, 3],
+      _z: 'junk',
+      _A: null,
+      // A slice removed from the app (dead Dashboard feature) is stripped by the
+      // owned-keys filter without needing a version bump.
+      dashboardApps: { ids: [1], entities: { 1: { id: 1 } } },
+      settings: { installationUrl: 'https://chat.albokl.com' },
+    };
+
+    const result = await migratePersistedState(state, 5);
+
+    expect(result._x).toBeUndefined();
+    expect(result._y).toBeUndefined();
+    expect(result._z).toBeUndefined();
+    expect(result._A).toBeUndefined();
+    expect(result.dashboardApps).toBeUndefined();
+    // Owned slices and the redux-persist meta key survive.
+    expect(result.settings).toEqual(state.settings);
+    expect(result._persist).toEqual(state._persist);
+    expect(result.auth).toEqual(state.auth);
+  });
+
   it('versions older than v2 start fresh', async () => {
     const result = await migratePersistedState(baseState(1), 5);
 

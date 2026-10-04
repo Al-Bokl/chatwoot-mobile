@@ -78,14 +78,3 @@ export const hasOneDayPassed = (timestamp: UnixTimestamp) => {
   if (!timestamp) return true;
   return getDayDifferenceFromNow(new Date(), timestamp) >= 1;
 };
-
-export const messageStamp = ({
-  time,
-  dateFormat = 'h:mm a',
-}: {
-  time: number;
-  dateFormat?: string;
-}) => {
-  const unixTime = fromUnixTime(time);
-  return format(unixTime, dateFormat, { locale: getDateLocale() });
-};

@@ -23,7 +23,6 @@ import { CONVERSATION_PERMISSIONS } from 'constants/permissions';
 import { AuthStack, ConversationStack, SettingsStack } from '../stack';
 import ChatScreen from '@/screens/chat-screen/ChatScreen';
 import ContactDetailsScreen from '@/screens/contact-details/ContactDetailsScreen';
-import DashboardScreen from '@/screens/dashboard/DashboardScreen';
 import SearchScreen from '@/screens/search/SearchScreen';
 
 import { selectInstallationUrl } from '@/store/settings/settingsSelectors';
@@ -38,7 +37,6 @@ import { setCurrentState } from '@/store/conversation/conversationHeaderSlice';
 import AnalyticsHelper from '@/utils/analyticsUtils';
 import { clearAllDeliveredNotifications } from '@/utils/pushUtils';
 import { initializePushNotifications } from '@/services/notifications/pushBootstrap';
-import { dashboardAppActions } from '@/store/dashboard-app/dashboardAppActions';
 import { customAttributeActions } from '@/store/custom-attribute/customAttributeActions';
 import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
 
@@ -65,13 +63,8 @@ export type TabBarExcludedScreenParamList = {
     messageId?: number;
   };
   ContactDetails: { conversationId?: number; contactId?: number };
-  ConversationActions: undefined;
-  Dashboard: { url: string };
   Login: undefined;
   SearchScreen: undefined;
-  ImageScreen: undefined;
-  ConversationDetails: undefined;
-  ConversationAction: undefined;
 };
 const Stack = createNativeStackNavigator<TabBarExcludedScreenParamList>();
 
@@ -97,7 +90,6 @@ const Tabs = () => {
     dispatch(labelActions.fetchLabels());
     dispatch(setCurrentState('none'));
     dispatch(clearSelection());
-    dispatch(dashboardAppActions.index());
     dispatch(customAttributeActions.index());
     initAnalytics();
     initSentry();
@@ -169,7 +161,6 @@ const Tabs = () => {
     }
     dispatch(inboxActions.fetchInboxes());
     dispatch(labelActions.fetchLabels());
-    dispatch(dashboardAppActions.index());
     dispatch(customAttributeActions.index());
     initActionCable();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -247,14 +238,6 @@ export const AppTabs = () => {
           }}
           name="ContactDetails"
           component={ContactDetailsScreen}
-        />
-        <Stack.Screen
-          options={{
-            presentation: Platform.OS === 'ios' ? 'formSheet' : 'modal',
-            animation: 'slide_from_bottom',
-          }}
-          name="Dashboard"
-          component={DashboardScreen}
         />
         <Stack.Screen
           options={{ headerShown: false, animation: 'slide_from_right' }}

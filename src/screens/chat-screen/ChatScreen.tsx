@@ -1,15 +1,13 @@
 import React, { useEffect } from 'react';
-import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { ChatHeaderContainer } from './components';
-import { ConversationActions } from './conversation-actions';
 
 import { ReplyBoxContainer } from './components';
 import { MessagesListContainer } from './components';
-import { ChatWindowProvider, useChatWindowContext, useRefsContext } from '@/context';
+import { ChatWindowProvider, useChatWindowContext } from '@/context';
 import { TabBarExcludedScreenParamList } from '@/navigation/tabs/AppTabs';
 import { tailwind } from '@/theme';
 import {
@@ -18,7 +16,7 @@ import {
   selectConversationError,
 } from '@/store/conversation/conversationSelectors';
 import { useAppDispatch, useAppSelector } from '@/hooks';
-import { selectCurrentUserAccountId, selectIsSuperAdmin } from '@/store/auth/authSelectors';
+import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 
 import { NotificationService, MarkAsReadPayload } from '@/store/notification/notificationService';
 import { PrimaryActorType } from '@/types/Notification';
@@ -49,31 +47,6 @@ export const ChatWindow = (props: ChatScreenProps) => {
 
 type ChatScreenProps = NativeStackScreenProps<TabBarExcludedScreenParamList, 'ChatScreen'>;
 
-const ConversationPagerView = (props: ChatScreenProps) => {
-  const { chatPagerView } = useRefsContext();
-  const { setPagerViewIndex } = useChatWindowContext();
-  // The quick-control panel (Status/Assignment/Team/Labels/…) on page 2 is restricted to
-  // Super Admins: disabling paging blocks the swipe gesture itself, so agents can neither
-  // open the panel nor trigger anything through the gesture.
-  const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
-  const onPageSelected = (e: PagerViewOnPageSelectedEvent) => {
-    setPagerViewIndex(e.nativeEvent.position);
-  };
-  return (
-    <PagerView
-      ref={chatPagerView}
-      orientation="horizontal"
-      overdrag
-      style={tailwind.style('flex-1')}
-      scrollEnabled={isSuperAdminUser}
-      initialPage={0}
-      onPageSelected={onPageSelected}>
-      <ChatWindow {...props} />
-      <ConversationActions />
-    </PagerView>
-  );
-};
-
 const ChatScreenWrapper = (props: ChatScreenProps) => {
   const dispatch = useAppDispatch();
   const { conversationId } = useChatWindowContext();
@@ -93,7 +66,7 @@ const ChatScreenWrapper = (props: ChatScreenProps) => {
   return (
     <React.Fragment>
       <ChatHeaderContainer name={name || ''} imageSrc={{ uri: thumbnail || '' }} />
-      <ConversationPagerView {...props} />
+      <ChatWindow {...props} />
     </React.Fragment>
   );
 };

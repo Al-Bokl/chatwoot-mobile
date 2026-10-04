@@ -159,12 +159,13 @@ export const QuoteReply = () => {
             ) : (
               <Text
                 numberOfLines={1}
-                style={tailwind.style('text-md font-inter-normal-20 tracking-[0.32px]')}>
+                style={tailwind.style('text-md font-inter-normal-20 tracking-[0.32px] text-black')}>
                 {quoteMessage?.content}
               </Text>
             )
           ) : (
-            <Text style={tailwind.style('text-md font-inter-normal-20 tracking-[0.32px]')}>
+            <Text
+              style={tailwind.style('text-md font-inter-normal-20 tracking-[0.32px] text-black')}>
               {quoteMessage?.attachments?.[0]?.fileType}
             </Text>
           )}

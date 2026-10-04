@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Image, KeyboardTypeOptions, TextInput, View } from 'react-native';
+import { Image, KeyboardTypeOptions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { TextField } from '@/components-next';
 import i18n from '@/i18n';
 import { tailwind } from '@/theme';
 
@@ -39,13 +40,11 @@ const TemplateMediaInputField = ({
 
   return (
     <View style={tailwind.style('mt-6')}>
-      <Animated.Text
-        style={tailwind.style(
-          'mb-3 text-[15px] font-inter-medium-24 tracking-[0.225px] text-gray-500',
-        )}>
-        {label}
-      </Animated.Text>
-      <TextInput
+      <TextField
+        variant="outline"
+        isFocused={isFocused}
+        label={label}
+        labelClassName="mb-3 text-[15px] font-inter-medium-24 tracking-[0.225px] text-gray-500"
         value={value}
         onChangeText={onChangeText}
         onFocus={onFocus}
@@ -55,10 +54,6 @@ const TemplateMediaInputField = ({
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType={keyboardType}
-        style={tailwind.style(
-          'px-3 py-2 rounded-[10px] border text-base font-inter-420-20 text-gray-950',
-          isFocused ? 'border-blue-700' : 'border-blackA-A4',
-        )}
       />
       {showPreview && (
         <View

@@ -73,21 +73,6 @@ const getLastNonActivityMessage = (
   return messageInStore || messageFromAPI;
 };
 
-export const filterDuplicateSourceMessages = (messages: Message[] = []): Message[] => {
-  const messagesWithoutDuplicates: Message[] = [];
-  messages.forEach(m1 => {
-    if (m1.sourceId) {
-      const index = messagesWithoutDuplicates.findIndex(m2 => m1.sourceId === m2.sourceId);
-      if (index < 0) {
-        messagesWithoutDuplicates.push(m1);
-      }
-    } else {
-      messagesWithoutDuplicates.push(m1);
-    }
-  });
-  return messagesWithoutDuplicates;
-};
-
 export const getLastMessage = (conversation: Conversation): Message | null => {
   // transformConversation normalises this, so the fallback only covers
   // conversations built outside that path.
@@ -108,14 +93,6 @@ export const getLastMessage = (conversation: Conversation): Message | null => {
     return lastMessageIncludingActivity ?? null;
   }
   return getLastNonActivityMessage(lastNonActivityMessageInStore, lastNonActivityMessageFromAPI);
-};
-
-export const getReadMessages = (messages: Message[], agentLastSeenAt: number): Message[] => {
-  return messages.filter(message => message.createdAt * 1000 <= agentLastSeenAt * 1000);
-};
-
-export const getUnreadMessages = (messages: Message[], agentLastSeenAt: number): Message[] => {
-  return messages.filter(message => message.createdAt * 1000 > agentLastSeenAt * 1000);
 };
 
 export const findPendingMessageIndex = (

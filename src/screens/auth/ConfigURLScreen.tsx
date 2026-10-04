@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Animated, StatusBar, TextInput, View } from 'react-native';
+import { Animated, StatusBar, View } from 'react-native';
 import * as Application from 'expo-application';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Icon } from '@/components-next';
+import { Button, Icon, TextField } from '@/components-next';
 import { URL_WITHOUT_HTTP_REGEX } from '@/constants';
 import { LinkIcon } from '@/svg-icons';
 import { tailwind, statusBarStyle } from '@/theme';
@@ -89,28 +89,16 @@ const ConfigURLScreen = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-8 mb-8 gap-2')}>
-                <TextInput
-                  style={[
-                    tailwind.style(
-                      'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-inputBg',
-                      'h-10',
-                    ),
-                  ]}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                  placeholderTextColor={tailwind.color('text-gray-900')}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-                {errors.url && (
-                  <Animated.Text style={tailwind.style('text-ruby-900')}>
-                    {errors.url.message}
-                  </Animated.Text>
-                )}
-              </View>
+              <TextField
+                containerClassName="pt-8 mb-8 gap-2"
+                error={errors.url?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                placeholderTextColor={tailwind.color('text-gray-900')}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
             )}
             name="url"
           />

@@ -1,13 +1,8 @@
-import { tailwind } from '@/theme';
-
 export const SCREENS = {
   LOGIN: 'Login',
   CONFIG_URL: 'ConfigureURL',
   CONVERSATION: 'ConversationScreen',
-  // Deprecated
-  NOTIFICATION: 'NotificationScreen',
   SETTINGS: 'SettingsScreen',
-  DETAIL: 'Detail',
   CHAT: 'ChatScreen',
 };
 
@@ -26,76 +21,7 @@ export const AVAILABILITY_STATUS_LIST = [
   { statusColor: 'bg-gray-800', status: 'offline' },
 ];
 
-export const AUDIO_FORMATS = {
-  WEBM: 'audio/webm',
-  OGG: 'audio/ogg',
-  MP3: 'audio/mp3',
-  WAV: 'audio/wav',
-  M4A: 'audio/m4a',
-};
-
 export const MAXIMUM_FILE_UPLOAD_SIZE = 20;
-
-export const CONVERSATION_STATUSES = [
-  {
-    key: 'open',
-    name: 'Open',
-  },
-  {
-    key: 'resolved',
-    name: 'Resolved',
-  },
-  {
-    key: 'pending',
-    name: 'Pending',
-  },
-  {
-    key: 'snoozed',
-    name: 'Snoozed',
-  },
-  {
-    key: 'all',
-    name: 'All',
-  },
-];
-export const SORT_TYPES = [
-  {
-    key: 'latest',
-    name: 'Latest',
-  },
-  {
-    key: 'sort_on_created_at',
-    name: 'Created At',
-  },
-  {
-    key: 'sort_on_priority',
-    name: 'Priority',
-  },
-];
-
-export const ASSIGNEE_TYPES = [
-  {
-    key: 'mine',
-    name: 'Mine',
-  },
-  {
-    key: 'unassigned',
-    name: 'Unassigned',
-  },
-  {
-    key: 'all',
-    name: 'All',
-  },
-];
-
-export const CONVERSATION_STATUS = {
-  OPEN: 'open',
-  RESOLVED: 'resolved',
-  BOT: 'bot',
-  PENDING: 'pending',
-  SNOOZED: 'snoozed',
-  ALL: 'all',
-};
 
 export const MESSAGE_TYPES = {
   INCOMING: 0,
@@ -144,52 +70,12 @@ export const INBOX_FEATURES = {
   REPLY_TO_OUTGOING: 'replyToOutgoing',
 };
 
-export const INBOX_ICON = {
-  'Channel::All': 'copy-outline',
-  'Channel::Api': 'inbox-outline',
-  'Channel::Email': 'email-outline',
-  'Channel::WebWidget': 'globe-outline',
-  'Channel::TwitterProfile': 'twitter-outline',
-  'Channel::FacebookPage': 'facebook-outline',
-  'Channel::TwilioSms': 'message-square-outline',
-  'Channel::Telegram': 'paper-plane-outline',
-  'Channel::Line': 'message-circle-outline',
-};
-
 export const LANGUAGES = {
   ar: 'Arabic',
   en: 'English',
 };
 
-export const URL_REGEX = {
-  CONVERSATION: 'app/accounts/[-0-9]+/conversations/[-0-9]',
-};
-
 export const SSO_CALLBACK_URL = 'chatwootapp://auth/saml';
-
-export const CONVERSATION_TOGGLE_STATUS = {
-  open: 'RESOLVE',
-  resolved: 'RE_OPEN',
-};
-
-export const PRESENCE_STATUS_COLORS = {
-  online: tailwind.color('presenceOnline') as string,
-  busy: tailwind.color('presenceBusy') as string,
-  offline: tailwind.color('presenceOffline') as string,
-};
-
-export const AVAILABILITY_TYPES = {
-  online: 'ONLINE',
-  busy: 'BUSY',
-  offline: 'OFFLINE',
-};
-
-export const CONVERSATION_PRIORITY = {
-  URGENT: 'urgent',
-  HIGH: 'high',
-  LOW: 'low',
-  MEDIUM: 'medium',
-};
 
 export const CONVERSATION_PRIORITY_ORDER = {
   urgent: 1,
@@ -209,17 +95,6 @@ export const NOTIFICATION_PREFERENCE_TYPES = {
   push_sla_missed_next_response: 'CONVERSATION_SLA_MISSED_NEXT_RESPONSE',
   push_sla_missed_resolution: 'CONVERSATION_SLA_MISSED_RESOLUTION',
 };
-
-export const NOTIFICATION_TYPES = [
-  'conversation_creation',
-  'conversation_assignment',
-  'assigned_conversation_new_message',
-  'conversation_mention',
-  'participating_conversation_new_message',
-  'sla_missed_first_response',
-  'sla_missed_next_response',
-  'sla_missed_resolution',
-];
 
 // Anchored and flag-free: a `g` flag here makes the regex stateful
 // (lastIndex alternates), which silently failed every second submit of the
@@ -257,13 +132,6 @@ export const ATTACHMENT_TYPES = {
   CONTACT: 'contact',
   IG_REEL: 'ig_reel',
 };
-
-export const MEDIA_TYPES = [
-  ATTACHMENT_TYPES.IMAGE,
-  ATTACHMENT_TYPES.VIDEO,
-  ATTACHMENT_TYPES.AUDIO,
-  ATTACHMENT_TYPES.IG_REEL,
-];
 
 export const CONTENT_TYPES = {
   INCOMING_EMAIL: 'incoming_email',

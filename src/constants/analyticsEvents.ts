@@ -35,13 +35,6 @@ export const ACCOUNT_EVENTS = Object.freeze({
   FORGOT_PASSWORD: 'Requested forgot password',
 });
 
-export const LABEL_EVENTS = Object.freeze({
-  CREATE: 'Created a label',
-  UPDATE: 'Updated a label',
-  DELETED: 'Deleted a label',
-  APPLY_LABEL: 'Applied a label',
-});
-
 export const PROFILE_EVENTS = Object.freeze({
   TOGGLE_AVAILABILITY_STATUS: 'Changed availability status',
   CHANGE_PREFERENCES: 'Changed notification preferences',

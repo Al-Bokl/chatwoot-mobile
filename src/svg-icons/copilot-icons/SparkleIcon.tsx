@@ -4,6 +4,8 @@ import { Path, Svg } from 'react-native-svg';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
 
+import { tailwind } from '@/theme';
+
 import { IconProps } from '../../types';
 
 type SparkleIconProps = IconProps & {
@@ -23,7 +25,7 @@ const PATHS = {
 };
 
 export const SparkleIcon = ({
-  stroke = 'black',
+  stroke = tailwind.color('black'),
   filled = false,
 }: SparkleIconProps): JSX.Element => {
   if (filled) {

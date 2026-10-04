@@ -42,6 +42,10 @@ const semanticColors = {
   // UI icon ink (tab bar, channel icons). Dark mode maps it to the near-white
   // high-contrast step, mirroring how `black` flips — see theme/tailwind.ts.
   ink: '#171717',
+  // Tab bar active icon fill. Light mirrors the brand primary (the brand token
+  // itself stays mode-invariant everywhere else); dark flips to the near-white
+  // ink step — brand primary on the dark bar is ~1.6:1.
+  tabActive: '#00468B',
   slaMissed: '#E13D45', // SLA dot/icon when a threshold is breached
   slaNeutral: '#BBBBBB', // SLA dot/icon when on track
   presenceOnline: '#44ce4b',

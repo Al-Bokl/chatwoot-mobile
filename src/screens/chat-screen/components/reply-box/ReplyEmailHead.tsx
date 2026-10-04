@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Animated, TextInput, Text, Pressable } from 'react-native';
+import { Animated, Text, Pressable } from 'react-native';
 import i18n from '@/i18n';
 
+import { TextField } from '@/components-next';
 import { isDarkModeEnabled, tailwind } from '@/theme';
 
 type EmailMetaProps = {
@@ -18,10 +19,12 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
 
   const [showBcc, setShowBcc] = useState(false);
 
-  // These inputs set no explicit text colour, so RN's default (near-black — the
-  // native appearance is locked to light) becomes unreadable on the dark reply
-  // surface. Theme them in dark only; light keeps the stock default colour.
-  const inputTextClass = isDarkModeEnabled() ? 'text-gray-950' : '';
+  // The stock placeholder step (gray-300) resolves to ~21% lightness in dark —
+  // under 2:1 against the reply surface. Gray-600's dark step keeps it legible;
+  // light keeps the exact original gray-300.
+  const placeholderColor = isDarkModeEnabled()
+    ? tailwind.color('text-gray-600')
+    : tailwind.color('text-gray-300');
 
   return (
     <Animated.View style={tailwind.style('flex flex-col mb-2')}>
@@ -35,12 +38,13 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
               )}>
               {i18n.t('CONVERSATION.EMAIL_HEAD.TO')}
             </Text>
-            <TextInput
-              style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
+            <TextField
+              variant="plain"
+              containerClassName="flex-1"
               value={toEmails}
               onChangeText={onUpdateTo}
               placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}
-              placeholderTextColor={tailwind.color('text-gray-300')}
+              placeholderTextColor={placeholderColor}
             />
           </Animated.View>
         )}
@@ -55,12 +59,13 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
           )}>
           {i18n.t('CONVERSATION.EMAIL_HEAD.CC')}
         </Text>
-        <TextInput
-          style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
+        <TextField
+          variant="plain"
+          containerClassName="flex-1"
           value={ccEmails}
           onChangeText={onUpdateCC}
           placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}
-          placeholderTextColor={tailwind.color('text-gray-300')}
+          placeholderTextColor={placeholderColor}
         />
         <Pressable style={tailwind.style('')} onPress={() => setShowBcc(!showBcc)}>
           <Animated.Text style={tailwind.style('text-blue-800')}>
@@ -79,12 +84,13 @@ export const ReplyEmailHead = (props: EmailMetaProps) => {
             )}>
             {i18n.t('CONVERSATION.EMAIL_HEAD.BCC')}
           </Text>
-          <TextInput
-            style={tailwind.style('flex-1 rounded-t-md pl-0 py-2 pr-2', inputTextClass)}
+          <TextField
+            variant="plain"
+            containerClassName="flex-1"
             value={bccEmails}
             onChangeText={onUpdateBCC}
             placeholder={i18n.t('CONVERSATION.EMAILS_PLACEHOLDER')}
-            placeholderTextColor={tailwind.color('text-gray-300')}
+            placeholderTextColor={placeholderColor}
           />
         </Animated.View>
       )}

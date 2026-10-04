@@ -10,7 +10,6 @@ import {
   Agent,
   Team,
   TypingData,
-  DashboardApp,
   CustomAttribute,
   CannedResponse,
   Macro,
@@ -80,10 +79,6 @@ export const transformTeam = (team: any): Team => {
 
 export const transformTypingData = (typingData: any): TypingData => {
   return camelcaseKeys(typingData, { deep: true }) as unknown as TypingData;
-};
-
-export const transformDashboardApp = (dashboardApp: any): DashboardApp => {
-  return camelcaseKeys(dashboardApp, { deep: true }) as unknown as DashboardApp;
 };
 
 export const transformCustomAttribute = (customAttribute: any): CustomAttribute => {

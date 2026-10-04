@@ -1,9 +1,11 @@
 import React from 'react';
 import { Path, Svg } from 'react-native-svg';
 
+import { tailwind } from '@/theme';
+
 import { IconProps } from '../../types';
 
-export const AddIcon = ({ stroke = 'black' }: IconProps): JSX.Element => {
+export const AddIcon = ({ stroke = tailwind.color('black') }: IconProps): JSX.Element => {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
       <Path

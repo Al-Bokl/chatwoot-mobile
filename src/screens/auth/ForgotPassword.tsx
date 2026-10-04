@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Animated, StatusBar, TextInput, View } from 'react-native';
+import { Animated, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Icon } from '@/components-next';
+import { Button, Icon, TextField } from '@/components-next';
 import { EMAIL_REGEX } from '@/constants';
 import { KeyRoundIcon } from '@/svg-icons';
 import { tailwind, statusBarStyle } from '@/theme';
@@ -72,31 +72,17 @@ const ForgotPassword = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-8 mb-8 gap-2')}>
-                <Animated.Text style={tailwind.style('font-inter-420-20 text-gray-950')}>
-                  {i18n.t('LOGIN.EMAIL')}
-                </Animated.Text>
-                <TextInput
-                  style={[
-                    tailwind.style(
-                      'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-inputBg',
-                      'h-10',
-                    ),
-                  ]}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                  placeholderTextColor={tailwind.color('text-gray-900')}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-                {errors.email && (
-                  <Animated.Text style={tailwind.style('text-ruby-900')}>
-                    {errors.email.message}
-                  </Animated.Text>
-                )}
-              </View>
+              <TextField
+                containerClassName="pt-8 mb-8 gap-2"
+                label={i18n.t('LOGIN.EMAIL')}
+                error={errors.email?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                placeholderTextColor={tailwind.color('text-gray-900')}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
             )}
             name="email"
           />

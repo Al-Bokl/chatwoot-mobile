@@ -60,7 +60,10 @@ import {
   selectUserId,
   selectCurrentUserAccountId,
   selectIsSuperAdmin,
+  selectLoggedIn,
+  selectAuthHeaders,
 } from '@/store/auth/authSelectors';
+import { logout } from '@/store/auth/authSlice';
 import { selectReconnectCount, selectIsConnected } from '@/store/connection/connectionSlice';
 import { clearAllContacts } from '@/store/contact/contactSlice';
 import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentSlice';
@@ -138,6 +141,22 @@ const ConversationList = () => {
   const conversationError = useAppSelector(selectConversationError);
   const reconnectCount = useAppSelector(selectReconnectCount);
   const isConnected = useAppSelector(selectIsConnected);
+  // A load error is only a retryable failure for a session that can actually
+  // retry: a logged-out or credential-less session must route to Login instead.
+  const isLoggedIn = useAppSelector(selectLoggedIn);
+  const authHeaders = useAppSelector(selectAuthHeaders);
+
+  // A fetch that failed while the session is unusable (logged out, or a stale
+  // session whose credentials never made it back from secure storage) is an
+  // authentication failure, not a network problem: the 401 interceptor usually
+  // logs the session out already, but a request that dies before reaching the
+  // server (missing credentials, empty URL) lands here with no 401 to react to.
+  // Logout resets the store, which swaps the tree to AuthStack → Login.
+  useEffect(() => {
+    if (conversationError && (!isLoggedIn || !authHeaders)) {
+      dispatch(logout());
+    }
+  }, [conversationError, isLoggedIn, authHeaders, dispatch]);
 
   // Reset last active timestamp when the conversation screen is opened
   useEffect(() => {
@@ -295,7 +314,23 @@ const ConversationList = () => {
   // instead of masquerading as an empty account.
   const shouldShowEmptyLoader =
     allConversations.length === 0 && (isConversationsLoading || !hasInitialFetchCompleted);
-  const shouldShowError = conversationError !== null && !shouldShowEmptyLoader;
+  // The error state is reserved for authenticated sessions: an unauthenticated
+  // user is being routed to Login (effect above / 401 interceptor) and must
+  // never see the "couldn't load" retry screen.
+  const shouldShowError =
+    conversationError !== null && !shouldShowEmptyLoader && isLoggedIn && authHeaders !== null;
+
+  // An unusable session (logged out, or credentials missing) has no meaningful
+  // content here — the logout effect is swapping the tree to AuthStack → Login.
+  // Hold the neutral loader so no empty state or error flashes in the meantime.
+  if (!isLoggedIn || authHeaders === null) {
+    return (
+      <Animated.View
+        style={tailwind.style('flex-1 items-center justify-center', `pb-[${tabBarHeight}px]`)}>
+        <ActivityIndicator size="small" />
+      </Animated.View>
+    );
+  }
 
   if (shouldShowError) {
     return (

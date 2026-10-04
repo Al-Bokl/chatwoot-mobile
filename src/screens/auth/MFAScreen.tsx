@@ -256,7 +256,7 @@ const MFAScreen = () => {
                   <TextInput
                     ref={backupInputRef}
                     style={tailwind.style(
-                      'w-full p-4 border-2 rounded-lg text-left border-gray-300',
+                      'w-full p-4 border-2 rounded-lg text-left border-gray-300 text-black',
                     )}
                     value={backupCode}
                     onChangeText={text => {

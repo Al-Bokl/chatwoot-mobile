@@ -21,7 +21,6 @@ import { MessagesList } from './MessagesList';
 import { useScrollToMessage } from './useScrollToMessage';
 import { tailwind } from '@/theme';
 import i18n from '@/i18n';
-import { conversationParticipantActions } from '@/store/conversation-participant/conversationParticipantActions';
 import { MESSAGE_TYPES, SCREENS } from '@/constants';
 import { Message } from '@/types';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
@@ -254,7 +253,6 @@ export const MessagesListContainer = () => {
     } else {
       loadMessages({ loadingMessagesForFirstTime: true });
     }
-    dispatch(conversationParticipantActions.index({ conversationId }));
     return () => {
       active = false;
       inFlightSearchFetchesRef.current.forEach(request => request.abort());

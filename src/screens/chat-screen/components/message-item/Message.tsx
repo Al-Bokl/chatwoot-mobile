@@ -92,6 +92,10 @@ const variantTextMap = {
   [MESSAGE_VARIANTS.BOT]: 'text-gray-700',
   [MESSAGE_VARIANTS.TEMPLATE]: 'text-gray-700',
   [MESSAGE_VARIANTS.ERROR]: 'text-snow',
+  // Email and private-note rows had no entry, so their timestamps rendered
+  // with no colour at all — stock black in BOTH modes.
+  [MESSAGE_VARIANTS.EMAIL]: 'text-gray-700',
+  [MESSAGE_VARIANTS.PRIVATE]: 'text-gray-700',
 };
 
 const variantBaseMap = {

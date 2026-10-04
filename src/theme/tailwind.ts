@@ -36,6 +36,8 @@ const lightInstance = create(twConfig);
 const DARK_PALETTE: Record<string, Record<string, string>> = {};
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const SOURCE_DARK_COLORS = require('./colors/dark');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const SOURCE_BLACK_A = require('./colors/blackA').blackA;
 
 const RADIX_FAMILIES = [
   'gray',
@@ -92,6 +94,8 @@ DARK_PALETTE.black = SOURCE_DARK_COLORS.grayDark[950];
 // surface hierarchy while staying comfortably above #000.
 DARK_PALETTE.surface = SOURCE_DARK_COLORS.grayDark[50]; // alias of `white`
 DARK_PALETTE.ink = SOURCE_DARK_COLORS.grayDark[950]; // alias of `black`
+// Tab bar active fill: brand primary is unreadable (~1.6:1) on the dark bar.
+DARK_PALETTE.tabActive = SOURCE_DARK_COLORS.grayDark[950];
 DARK_PALETTE.borderSubtle = SOURCE_DARK_COLORS.grayDarkA[200]; // white-alpha hairline
 DARK_PALETTE.switchTrackOff = SOURCE_DARK_COLORS.grayDark[600];
 DARK_PALETTE.copilotSurface = SOURCE_DARK_COLORS.indigoDark[100];
@@ -100,6 +104,23 @@ DARK_PALETTE.copilotText = SOURCE_DARK_COLORS.indigoDark[900];
 // sits clearly above the grayDark-50 page background, where the light-mode
 // translucent-black field would render darker than the page and disappear.
 DARK_PALETTE.inputBg = SOURCE_DARK_COLORS.grayDark[200];
+// Muted meta text (`text-blackA-A11`: activity/system notes, date separators,
+// the typing indicator) is black-alpha and sinks into the dark background, so
+// its step flips to the white-alpha dark text tone. A12 (the near-black ink on
+// raised bubble surfaces — delivery-status ticks) flips the same way, and A3
+// (hairline dividers/borders) becomes a white-alpha hairline. The remaining
+// blackA steps stay mode-invariant — they are surface alphas.
+DARK_PALETTE.blackA = {
+  ...SOURCE_BLACK_A,
+  A3: SOURCE_DARK_COLORS.grayDarkA[100],
+  A11: SOURCE_DARK_COLORS.grayDarkA[900],
+  A12: SOURCE_DARK_COLORS.grayDarkA[950],
+};
+// Private-note surfaces (`bg-amber-100`: note bubbles, the private composer
+// input) resolve to amberDark-100, whose lightness (~11%) matches the page
+// background (~10.5%) and erases the bubble; raise the step to the
+// amberDark-200 raised-surface tone so the warm surface stays visible.
+DARK_PALETTE.amber = { ...SOURCE_DARK_COLORS.amberDark, 100: SOURCE_DARK_COLORS.amberDark[200] };
 
 const darkInstance = create({
   ...twConfig,

@@ -57,11 +57,18 @@ export const selectMessagesError = createSelector(
 
 export const getFilteredConversations = createDraftSafeSelector(
   [
-    selectAllConversations,
+    // The adapter's selectAll maps ids to a fresh array on every call, which
+    // defeats reference-equality memoization: this filter+sort then reran (and
+    // handed the list a fresh array) on every store dispatch — heartbeats,
+    // typing events, presence updates — not just on conversation changes.
+    // Ids + the entities map are stable across unrelated updates, so the
+    // computation only reruns when the conversation pool itself changes.
+    selectConversationIds,
+    (state: RootState) => selectConversationsState(state).entities,
     (_, filters: FilterState) => filters,
     (_, __, userId: number | undefined) => userId,
   ],
-  (conversations, filters, userId) => {
+  (ids, entities, filters, userId) => {
     const { assignee_type: assigneeType, sort_by: sortBy } = filters;
     let sortType = filters.sort_by; // Create mutable variable
 
@@ -92,11 +99,10 @@ export const getFilteredConversations = createDraftSafeSelector(
     }
 
     // Ids can outlive their record, so entries without one are dropped before
-    // sorting. The copy keeps the sort off the memoized input array.
-    const validConversations = conversations.filter(Boolean);
+    // sorting. The copy keeps the sort off the memoized ids array.
+    const sortedConversations = ids.map(id => entities[id]).filter(Boolean);
     const sortFn = comparator[sortType as keyof SortComparator];
-    validConversations.sort(sortFn);
-    const sortedConversations = validConversations;
+    sortedConversations.sort(sortFn);
 
     // Single pass: status/inbox/assignee checks share one iteration instead of a
     // sort pass plus one filter pass per assignee branch over the full pool.

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import Markdown, { MarkdownIt } from 'react-native-markdown-display';
 import { openURL } from '@/utils/urlUtils';
 
-import { tailwind } from '@/theme';
+import { tailwind, isDarkModeEnabled } from '@/theme';
 import { MESSAGE_VARIANTS } from '@/constants';
 
 // Shared parser instance; the options are static.
@@ -89,13 +89,17 @@ const buildStyles = (variant: string) => {
 const stylesByVariant = new Map<string, ReturnType<typeof buildStyles>>();
 
 const getStyles = (variant: string) => {
-  const cachedStyles = stylesByVariant.get(variant);
+  // The cache is keyed by colour mode as well: styles resolve through the
+  // active twrnc instance, and a light-built entry frozen across a mode switch
+  // kept dark bubbles in near-black note/message text.
+  const cacheKey = `${isDarkModeEnabled() ? 'dark' : 'light'}|${variant}`;
+  const cachedStyles = stylesByVariant.get(cacheKey);
   if (cachedStyles) {
     return cachedStyles;
   }
 
   const styles = buildStyles(variant);
-  stylesByVariant.set(variant, styles);
+  stylesByVariant.set(cacheKey, styles);
   return styles;
 };
 

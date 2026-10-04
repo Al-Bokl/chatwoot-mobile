@@ -67,6 +67,32 @@ describe('dark mode tokens', () => {
     expect(tailwind.color('inputBg')).toBe(darkColors.grayDark[200]);
   });
 
+  it('keeps muted meta text and private-note surfaces readable in dark', () => {
+    setDarkMode(true);
+    // System notes / date separators / typing indicator: the black-alpha A11
+    // text step flips to the white-alpha dark text tone, A12 (delivery-status
+    // tick ink on raised bubbles) with it, and A3 (hairline dividers — tab
+    // bar, email-head rows) becomes a white-alpha hairline.
+    expect(tailwind.style('text-blackA-A11')).toMatchObject({ color: darkColors.grayDarkA[900] });
+    expect(tailwind.style('text-blackA-A12')).toMatchObject({ color: darkColors.grayDarkA[950] });
+    expect(tailwind.style('bg-blackA-A3')).toMatchObject({
+      backgroundColor: darkColors.grayDarkA[100],
+    });
+    // Private-note bubbles and the private composer input rise above the page
+    // background (amberDark-100 matches the page lightness, so the surface
+    // would otherwise disappear).
+    expect(tailwind.style('bg-amber-100')).toMatchObject({
+      backgroundColor: darkColors.amberDark[200],
+    });
+    // Composer/action SVG strokes resolve `black` to near-white in dark.
+    expect(tailwind.color('black')).toBe(darkColors.grayDark[950]);
+    // The private-mode lock chip resolves `white` to the dark surface tone.
+    expect(tailwind.color('white')).toBe(darkColors.grayDark[50]);
+    // Tab bar active fill: near-white ink in dark (brand primary is ~1.6:1 on
+    // the dark bar).
+    expect(tailwind.color('tabActive')).toBe(darkColors.grayDark[950]);
+  });
+
   it('keeps brand colours and mode-invariant tokens identical to light', () => {
     setDarkMode(true);
     expect(tailwind.color('primary')).toBe('#00468B');
@@ -94,5 +120,17 @@ describe('dark mode tokens', () => {
     expect(tailwind.color('bg-white')).toBe('#fff');
     expect(tailwind.color('text-black')).toBe('#000');
     expect(tailwind.style('bg-white')).toMatchObject({ backgroundColor: '#fff' });
+    // Muted meta text and note surfaces keep their light values untouched.
+    expect(tailwind.style('text-blackA-A11')).toMatchObject({
+      color: 'hsla(0, 0%, 0%, 0.608)',
+    });
+    expect(tailwind.style('bg-blackA-A3')).toMatchObject({
+      backgroundColor: 'hsla(0, 0%, 0%, 0.055)',
+    });
+    expect(tailwind.style('bg-amber-100')).toMatchObject({
+      backgroundColor: 'hsl(45, 100%, 90.8%)',
+    });
+    // The tab-active token keeps the brand primary in light.
+    expect(tailwind.color('tabActive')).toBe('#00468B');
   });
 });

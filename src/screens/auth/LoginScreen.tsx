@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Animated, Image, Pressable, ScrollView, StatusBar, TextInput, View } from 'react-native';
+import { Animated, Image, Pressable, ScrollView, StatusBar, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -13,7 +13,14 @@ import { resetAuth } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 
-import { BottomSheetHeader, LanguageList, Button, Icon, AuthButton } from '@/components-next';
+import {
+  BottomSheetHeader,
+  LanguageList,
+  Button,
+  Icon,
+  AuthButton,
+  TextField,
+} from '@/components-next';
 import { Sheet } from '@/components-next/common/sheet/Sheet';
 import {
   selectInstallationUrl,
@@ -188,31 +195,17 @@ const LoginScreen = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-2 gap-2')}>
-                <Animated.Text style={tailwind.style('font-inter-420-20 text-gray-950')}>
-                  {i18n.t('LOGIN.EMAIL')}
-                </Animated.Text>
-                <TextInput
-                  style={[
-                    tailwind.style(
-                      'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                      'py-2 px-3 rounded-xl text-gray-950 bg-inputBg',
-                      'h-10',
-                    ),
-                  ]}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                  placeholderTextColor={tailwind.color('text-gray-900')}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-                {errors.email && (
-                  <Animated.Text style={tailwind.style('font-inter-normal-20 text-ruby-900')}>
-                    {errors.email.message}
-                  </Animated.Text>
-                )}
-              </View>
+              <TextField
+                containerClassName="pt-2 gap-2"
+                label={i18n.t('LOGIN.EMAIL')}
+                error={errors.email?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                placeholderTextColor={tailwind.color('text-gray-900')}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
             )}
             name="email"
           />
@@ -227,37 +220,21 @@ const LoginScreen = () => {
               },
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <View style={tailwind.style('pt-8 gap-2')}>
-                <Animated.Text style={tailwind.style('font-inter-420-20  text-gray-950')}>
-                  {i18n.t('LOGIN.PASSWORD')}
-                </Animated.Text>
-                <View style={tailwind.style('relative')}>
-                  <TextInput
-                    style={[
-                      tailwind.style(
-                        'text-base font-inter-normal-20 tracking-[0.24px] leading-[20px] android:leading-[18px]',
-                        'py-2 pl-3 pr-10 rounded-xl text-gray-950 bg-inputBg',
-                        'h-10',
-                      ),
-                    ]}
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                    placeholderTextColor={tailwind.color('text-gray-500')}
-                    secureTextEntry={!showPassword}
-                  />
-                  <Pressable
-                    style={tailwind.style('absolute right-4 top-2.5')}
-                    onPress={() => setShowPassword(!showPassword)}>
+              <TextField
+                containerClassName="pt-8 gap-2"
+                label={i18n.t('LOGIN.PASSWORD')}
+                error={errors.password?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                placeholderTextColor={tailwind.color('text-gray-500')}
+                secureTextEntry={!showPassword}
+                rightAccessory={
+                  <Pressable onPress={() => setShowPassword(!showPassword)}>
                     <Icon size={20} icon={showPassword ? <EyeIcon /> : <EyeSlash />} />
                   </Pressable>
-                </View>
-                {errors.password && (
-                  <Animated.Text style={tailwind.style('text-ruby-900')}>
-                    {errors.password.message}
-                  </Animated.Text>
-                )}
-              </View>
+                }
+              />
             )}
             name="password"
           />

@@ -13,9 +13,3 @@ export const clearAllDeliveredNotifications = async () => {
     await notifee.cancelAllNotifications();
   }
 };
-
-export const updateBadgeCount = async ({ count = 0 }) => {
-  if (Platform.OS === 'ios' && count >= 0 && notifee) {
-    await notifee.setBadgeCount(count);
-  }
-};

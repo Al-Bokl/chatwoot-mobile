@@ -52,10 +52,13 @@ export const EmailBubble = (props: EmailBubbleProps) => {
       `;
   // Outgoing emails render in a WebView with an explicit readable surface; in
   // dark mode the palette's background/high-contrast steps are interpolated so
-  // the email is not a white rectangle on a dark screen. Light keeps its exact
-  // previous CSS. Resolved per render — DirectionGate remounts on theme flips.
-  const outgoingReadableStyle = isDarkModeEnabled()
-    ? `
+  // the email is not a white rectangle on a dark screen. Incoming emails keep
+  // their bubble surface (the bg-gray-100 token, which the dark instance flips
+  // to the raised dark step) but need the same text flip — plain-text emails
+  // would otherwise render stock black on the dark bubble. Light keeps its
+  // exact previous CSS (outgoing: the explicit light surface; incoming: no
+  // injection at all). Resolved per render — DirectionGate remounts on flips.
+  const outgoingReadableStyle = `
         :root {
           color-scheme: dark;
         }
@@ -63,8 +66,17 @@ export const EmailBubble = (props: EmailBubbleProps) => {
           background: ${tailwind.color('bg-white')};
           color: ${tailwind.color('text-black')};
         }
-      `
-    : `
+      `;
+  const incomingReadableStyle = `
+        :root {
+          color-scheme: dark;
+        }
+        html, body {
+          background: ${tailwind.color('bg-gray-100')};
+          color: ${tailwind.color('text-black')};
+        }
+      `;
+  const lightOutgoingStyle = `
         :root {
           color-scheme: light;
         }
@@ -73,7 +85,9 @@ export const EmailBubble = (props: EmailBubbleProps) => {
           color: #111827;
         }
       `;
-  const emailCustomStyle = isOutgoing ? `${outgoingReadableStyle}${baseStyle}` : baseStyle;
+  const emailCustomStyle = isOutgoing
+    ? `${isDarkModeEnabled() ? outgoingReadableStyle : lightOutgoingStyle}${baseStyle}`
+    : `${isDarkModeEnabled() ? incomingReadableStyle : ''}${baseStyle}`;
 
   return (
     <React.Fragment>
