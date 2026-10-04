@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Animated, StatusBar, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Icon, TextField } from '@/components-next';
 import { EMAIL_REGEX } from '@/constants';
 import { KeyRoundIcon } from '@/svg-icons';
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
+import { ScreenStatusBar } from '@/components-next/common';
 import { authActions } from '@/store/auth/authActions';
 import { useAppDispatch } from '@/hooks';
 import { resetAuth } from '@/store/auth/authSlice';
@@ -40,11 +41,7 @@ const ForgotPassword = () => {
 
   return (
     <SafeAreaView style={tailwind.style('flex-1 bg-white')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
+      <ScreenStatusBar />
       <View style={tailwind.style('flex-1 bg-white')}>
         <Animated.ScrollView
           showsVerticalScrollIndicator={false}

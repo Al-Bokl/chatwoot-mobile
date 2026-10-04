@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -6,7 +6,6 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { useConversationListStateContext } from '@/context';
 import { tailwind } from '@/theme';
 import { useHaptic } from '@/utils';
 import { getFilteredConversations } from '@/store/conversation/conversationSelectors';
@@ -49,8 +48,6 @@ export const ConversationHeader = () => {
   const userId = useAppSelector(selectUserId);
   const navigation = useNavigation();
 
-  const { openedRowIndex } = useConversationListStateContext();
-
   const allConversations = useAppSelector(state =>
     getFilteredConversations(state, filters, userId),
   );
@@ -80,12 +77,6 @@ export const ConversationHeader = () => {
       ),
     };
   }, []);
-
-  useEffect(() => {
-    if (currentState !== 'none') {
-      openedRowIndex.value = -1;
-    }
-  }, [currentState, openedRowIndex]);
 
   const handleLeftIconPress = () => {
     if (currentState === 'Select') {

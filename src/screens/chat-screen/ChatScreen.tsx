@@ -27,6 +27,7 @@ import { clearLocalUnreadCount } from '@/store/conversation/conversationSlice';
 import { TAB_BAR_HEIGHT } from '@/constants';
 import { ErrorIcon } from '@/svg-icons';
 import { Button } from '@/components-next';
+import { ScreenStatusBar } from '@/components-next/common';
 import { ActivityIndicator, Pressable } from 'react-native';
 import i18n from '@/i18n';
 import { StackActions, useNavigation } from '@react-navigation/native';
@@ -135,6 +136,7 @@ const ChatScreen = (props: ChatScreenProps) => {
     const { messageId } = props.route.params;
     return (
       <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+        <ScreenStatusBar />
         {/* Remount the chat subtree when the conversation or account changes so its
             account-scoped data (agents, teams, participants, canned responses) refetches. */}
         <ChatWindowProvider
@@ -150,16 +152,20 @@ const ChatScreen = (props: ChatScreenProps) => {
 
   if (conversationFetching) {
     return (
-      <Animated.View
-        style={tailwind.style('flex-1 items-center justify-center', `pb-[${TAB_BAR_HEIGHT}px]`)}>
-        <ActivityIndicator />
-      </Animated.View>
+      <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+        <ScreenStatusBar />
+        <Animated.View
+          style={tailwind.style('flex-1 items-center justify-center', `pb-[${TAB_BAR_HEIGHT}px]`)}>
+          <ActivityIndicator />
+        </Animated.View>
+      </SafeAreaView>
     );
   }
 
   if (conversationError || !conversation) {
     return (
       <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+        <ScreenStatusBar />
         <Animated.View
           style={tailwind.style(
             'flex-1 items-center justify-center gap-8 px-4',

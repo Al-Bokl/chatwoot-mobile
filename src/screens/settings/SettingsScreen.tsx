@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StatusBar, Text, Platform, Pressable, ScrollView } from 'react-native';
+import { Text, Platform, Pressable, ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 // import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +17,8 @@ import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
 import { HELP_URL } from '@/constants/url';
 import { openURL } from '@/utils/urlUtils';
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
+import { ScreenStatusBar } from '@/components-next/common';
 
 import {
   BottomSheetHeader,
@@ -284,12 +285,8 @@ const SettingsScreen = () => {
   ];
 
   return (
-    <SafeAreaView style={tailwind.style('flex-1 bg-white font-inter-normal-20')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
+    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white font-inter-normal-20')}>
+      <ScreenStatusBar />
       <SettingsHeader />
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}

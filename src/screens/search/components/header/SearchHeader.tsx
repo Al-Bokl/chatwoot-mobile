@@ -1,10 +1,11 @@
 import React from 'react';
-import { StatusBar, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { SearchBar } from '@/components-next/common/search';
 import { DirectionalBackIcon } from '@/components-next/common/DirectionalIcons';
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
+import { ScreenStatusBar } from '@/components-next/common';
 import i18n from 'i18n';
 
 interface SearchHeaderProps {
@@ -24,11 +25,7 @@ export function SearchHeader({
 }: SearchHeaderProps) {
   return (
     <>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
+      <ScreenStatusBar />
       <Animated.View style={tailwind.style('pt-2 pb-[12px] border-b border-b-blackA-A3')}>
         <Animated.View
           style={[

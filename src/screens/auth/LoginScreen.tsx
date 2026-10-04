@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Animated, Image, Pressable, ScrollView, StatusBar, View } from 'react-native';
+import { Animated, Image, Pressable, ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { EMAIL_REGEX } from '@/constants';
 import { EyeIcon, EyeSlash, LockIcon } from '@/svg-icons';
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
+import { ScreenStatusBar } from '@/components-next/common';
 import i18n from '@/i18n';
 import { resetAuth } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
@@ -134,11 +135,7 @@ const LoginScreen = () => {
 
   return (
     <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
+      <ScreenStatusBar />
       <View style={tailwind.style('flex-1 bg-white')}>
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}

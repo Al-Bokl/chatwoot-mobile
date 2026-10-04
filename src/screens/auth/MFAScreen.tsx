@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, StatusBar, View, TextInput, Text, Pressable } from 'react-native';
+import { Keyboard, View, TextInput, Text, Pressable } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import { Button, VerificationCode } from '@/components-next';
-import { Icon } from '@/components-next/common';
+import { Icon, ScreenStatusBar } from '@/components-next/common';
 import { CheckedIcon, LockKeyholeIcon, UncheckedIcon } from '@/svg-icons';
 import { useAnimatedShake } from '@/components-next/verification-code/hooks/use-animated-shake';
 import type { StatusType } from '@/components-next/verification-code';
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { resetSettings } from '@/store/settings/settingsSlice';
 import { authActions } from '@/store/auth/authActions';
@@ -128,11 +128,7 @@ const MFAScreen = () => {
 
   return (
     <SafeAreaView style={tailwind.style('flex-1 bg-white')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
+      <ScreenStatusBar />
       <View style={tailwind.style('flex-1 bg-white')}>
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}

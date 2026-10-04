@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import camelCase from 'camelcase';
 
@@ -225,10 +225,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   const allDetails = [...userDetails, ...socialMediaDetails];
 
   return (
-    <View
-      style={tailwind.style(
-        `flex-1 bg-white pt-6 ${Platform.OS === 'android' ? 'pt-12' : 'pt-6'}`,
-      )}>
+    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
       <ContactDetailsScreenHeader
         name={name || contactName || ''}
         thumbnail={thumbnail || contactThumbnail || ''}
@@ -256,7 +253,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
           </Animated.View>
         ) : null}
       </Animated.ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

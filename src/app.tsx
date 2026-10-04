@@ -9,6 +9,7 @@ import {
   type ColorSchemeName,
 } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store';
@@ -223,9 +224,11 @@ const AlboklChat = () => {
           SplashScreen.hideAsync().catch(() => {});
         }}>
         <DirectionGate>
-          <AppErrorBoundary>
-            <AppNavigator />
-          </AppErrorBoundary>
+          <SafeAreaProvider>
+            <AppErrorBoundary>
+              <AppNavigator />
+            </AppErrorBoundary>
+          </SafeAreaProvider>
         </DirectionGate>
       </PersistGate>
     </Provider>

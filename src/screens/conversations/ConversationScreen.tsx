@@ -5,10 +5,9 @@ import {
   BackHandler,
   Pressable,
   RefreshControl,
-  StatusBar,
   Text,
 } from 'react-native';
-import Animated, { LinearTransition, SharedValue } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useIsFocused } from '@react-navigation/native';
@@ -27,13 +26,10 @@ import { Sheet } from '@/components-next/common/sheet/Sheet';
 
 import { EmptyStateIcon } from '@/svg-icons';
 import { SCREENS, LAST_ACTIVE_TIMESTAMP_KEY, LAST_ACTIVE_TIMESTAMP_THRESHOLD } from '@/constants';
-import {
-  ConversationListStateProvider,
-  useConversationListStateContext,
-  useRefsContext,
-} from '@/context';
+import { useRefsContext } from '@/context';
 
-import { tailwind, statusBarStyle } from '@/theme';
+import { tailwind } from '@/theme';
+import { ScreenStatusBar } from '@/components-next/common';
 import { Conversation } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import {
@@ -118,22 +114,13 @@ const ConversationList = () => {
   const userId = useAppSelector(selectUserId);
   const accountId = useAppSelector(selectCurrentUserAccountId);
 
-  // This is used to store the index of the item that is currently selected
-  const { openedRowIndex } = useConversationListStateContext();
-
   // This is used to check if the conversations are still loading
   const isConversationsLoading = useAppSelector(selectConversationsLoading);
   // This is used to check if all the conversations are fetched
   const isAllConversationsFetched = useAppSelector(selectIsAllConversationsFetched);
 
   const handleRender = useCallback(({ item, index }: FlashListRenderItemType) => {
-    return (
-      <ConversationItemContainer
-        index={index}
-        conversationItem={item}
-        openedRowIndex={openedRowIndex as SharedValue<number | null>}
-      />
-    );
+    return <ConversationItemContainer index={index} conversationItem={item} />;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -298,11 +285,10 @@ const ConversationList = () => {
   };
 
   const handleScrollBeginDrag = useCallback(() => {
-    openedRowIndex.value = -1;
     if (!isFlashListReady) {
       setFlashListReady(true);
     }
-  }, [isFlashListReady, openedRowIndex]);
+  }, [isFlashListReady]);
 
   const allConversations = useAppSelector(state =>
     getFilteredConversations(state, filters, userId),
@@ -481,37 +467,31 @@ const ConversationScreen = () => {
 
   return (
     <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
-      <StatusBar
-        translucent
-        backgroundColor={tailwind.color('bg-white')}
-        barStyle={statusBarStyle()}
-      />
-      <ConversationListStateProvider>
-        <ConversationHeader />
-        <Animated.View
-          style={tailwind.style('flex-1')}
-          layout={LinearTransition.springify().damping(22).stiffness(180)}>
-          <ConversationList />
-        </Animated.View>
-        <Sheet
-          ref={filtersModalSheetRef}
-          height={isInbox ? undefined : filterHeight}
-          detents={isInbox ? [0.7] : undefined}
-          scrollable={isInbox}
-          onDismiss={handleOnDismiss}>
-          {isInbox ? (
-            <InboxFilters />
-          ) : (
-            <>
-              {currentBottomSheet === 'status' ? <StatusFilters /> : null}
-              {currentBottomSheet === 'sort_by' ? <SortByFilters /> : null}
-              {currentBottomSheet === 'assignee_type' ? <AssigneeTypeFilters /> : null}
-            </>
-          )}
-        </Sheet>
-        <ActionBottomSheet />
-        <ActionTabs />
-      </ConversationListStateProvider>
+      <ScreenStatusBar />
+      <ConversationHeader />
+      <Animated.View
+        style={tailwind.style('flex-1')}
+        layout={LinearTransition.springify().damping(22).stiffness(180)}>
+        <ConversationList />
+      </Animated.View>
+      <Sheet
+        ref={filtersModalSheetRef}
+        height={isInbox ? undefined : filterHeight}
+        detents={isInbox ? [0.7] : undefined}
+        scrollable={isInbox}
+        onDismiss={handleOnDismiss}>
+        {isInbox ? (
+          <InboxFilters />
+        ) : (
+          <>
+            {currentBottomSheet === 'status' ? <StatusFilters /> : null}
+            {currentBottomSheet === 'sort_by' ? <SortByFilters /> : null}
+            {currentBottomSheet === 'assignee_type' ? <AssigneeTypeFilters /> : null}
+          </>
+        )}
+      </Sheet>
+      <ActionBottomSheet />
+      <ActionTabs />
     </SafeAreaView>
   );
 };

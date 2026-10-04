@@ -19,7 +19,6 @@ import { resolveAccountSwitch, switchAccount } from '@/utils/accountUtils';
 import { SSO_CALLBACK_URL } from '@/constants';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { RefsProvider } from '@/context';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SsoUtils } from '@/utils/ssoUtils';
 import { useAppDispatch } from '@/hooks';
 import Inter40020 from '@/assets/fonts/Inter-400-20.ttf';
@@ -232,9 +231,7 @@ export const AppNavigator = () => {
     <GestureHandlerRootView style={styles.navigationLayout}>
       <KeyboardProvider>
         <RefsProvider>
-          <SafeAreaProvider>
-            <AppNavigationContainer />
-          </SafeAreaProvider>
+          <AppNavigationContainer />
         </RefsProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>
