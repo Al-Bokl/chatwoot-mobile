@@ -39,7 +39,7 @@ describe('ConversationService', () => {
       status: 'open',
       assigneeType: 'all',
       page: 1,
-      sortBy: 'latest',
+      sortBy: 'last_activity_at_desc',
     });
     expect(apiService.get).toHaveBeenCalledWith('conversations', {
       params: {
@@ -47,7 +47,7 @@ describe('ConversationService', () => {
         assignee_type: 'all',
         status: 'open',
         page: 1,
-        sort_by: 'latest',
+        sort_by: 'last_activity_at_desc',
       },
     });
     expect(result).toEqual({
@@ -65,7 +65,7 @@ describe('ConversationService', () => {
       status: 'open',
       assigneeType: 'all',
       page: 2,
-      sortBy: 'latest',
+      sortBy: 'last_activity_at_desc',
       unread: true,
     });
 
@@ -75,7 +75,7 @@ describe('ConversationService', () => {
         assignee_type: 'all',
         status: 'open',
         page: 2,
-        sort_by: 'latest',
+        sort_by: 'last_activity_at_desc',
         unread: true,
       },
     });
@@ -92,39 +92,6 @@ describe('ConversationService', () => {
     });
 
     expect(apiService.get).toHaveBeenCalledWith('conversations/1');
-  });
-
-  it('should toggle conversation status', async () => {
-    (apiService.post as jest.Mock).mockResolvedValueOnce({
-      data: {
-        payload: {
-          conversation_id: 1,
-          current_status: 'resolved',
-          snoozed_until: null,
-        },
-      },
-    });
-
-    const result = await ConversationService.toggleConversationStatus({
-      conversationId: 1,
-      payload: { status: 'resolved', snoozed_until: null },
-    });
-    expect(apiService.post).toHaveBeenCalledWith('conversations/1/toggle_status', {
-      status: 'resolved',
-      snoozed_until: null,
-    });
-
-    expect(result).toEqual({
-      conversationId: 1,
-      currentStatus: 'resolved',
-      snoozedUntil: null,
-    });
-  });
-
-  it('should mute conversation', async () => {
-    await ConversationService.muteConversation({ conversationId: 1 });
-
-    expect(apiService.post).toHaveBeenCalledWith('conversations/1/mute');
   });
 
   it('should retry a message', async () => {

@@ -17,7 +17,6 @@ export * from './Grid';
 export * from './KeyRound';
 export * from './Loading';
 export * from './Lock';
-export * from './LockKeyhole';
 export * from './Mail';
 export * from './Overflow';
 export * from './Phone';

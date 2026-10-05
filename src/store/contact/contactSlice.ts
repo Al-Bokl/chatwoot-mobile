@@ -1,12 +1,31 @@
 // This slice is responsible for managing the contacts in the store. It is used to add, update, and remove contacts.
 // Whenever there is a new conversation/notification, the contacts are added to the store.
 // It also manages the availability status of the contacts
-import { createSlice, createEntityAdapter } from '@reduxjs/toolkit';
+import { createSlice, createEntityAdapter, createAsyncThunk } from '@reduxjs/toolkit';
 import { Contact } from '@/types/Contact';
+
+import { apiService } from '@/services/APIService';
+import { transformContact } from '@/utils/camelCaseKeys';
 
 export const contactAdapter = createEntityAdapter<Contact>();
 
 const initialState = contactAdapter.getInitialState({});
+
+/**
+ * Freshens one contact from the server (`GET contacts/:id`), the same refetch
+ * the web contact page does on open. Contacts otherwise enter the store only
+ * as `meta.sender` snapshots from conversation payloads, so a screen opened
+ * from the chat header would show stale phone/email/attributes until a
+ * `contact.updated` event happens to arrive. Failures are silent: the screen
+ * keeps rendering the snapshot it already has.
+ */
+export const fetchContactById = createAsyncThunk(
+  'contact/fetchContactById',
+  async (contactId: number) => {
+    const response = await apiService.get<{ payload: unknown }>(`contacts/${contactId}`);
+    return transformContact(response.data.payload);
+  },
+);
 
 const contactSlice = createSlice({
   name: 'contact',
@@ -43,6 +62,14 @@ const contactSlice = createSlice({
         }
       });
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(fetchContactById.fulfilled, (state, action) => {
+      const contact = action.payload as Contact;
+      if (contact?.id) {
+        contactAdapter.upsertOne(state, contact);
+      }
+    });
   },
 });
 

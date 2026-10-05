@@ -2,7 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
 import { contactAdapter } from './contactSlice';
 
-export const selectContactsState = (state: RootState) => state.contacts;
+const selectContactsState = (state: RootState) => state.contacts;
 
 export const { selectAll: selectAllContacts } =
   contactAdapter.getSelectors<RootState>(selectContactsState);

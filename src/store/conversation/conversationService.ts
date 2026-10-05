@@ -7,16 +7,10 @@ import type {
   SendMessageAPIResponse,
   ConversationListAPIResponse,
   ConversationAPIResponse,
-  ToggleConversationStatusPayload,
-  ToggleConversationStatusResponse,
-  BulkActionPayload,
-  AssigneePayload,
-  AssigneeAPIResponse,
   MarkMessagesUnreadPayload,
   MarkMessagesUnreadAPIResponse,
   MarkMessageReadPayload,
   MarkMessageReadAPIResponse,
-  MuteOrUnmuteConversationPayload,
   DeleteMessagePayload,
   DeleteMessageAPIResponse,
   TypingPayload,
@@ -24,7 +18,6 @@ import type {
   MessagesResponse,
   ConversationResponse,
   MarkMessageReadOrUnreadResponse,
-  ToggleConversationStatusAPIResponse,
   TranslateMessagePayload,
   TranslateMessageAPIResponse,
   RetryMessagePayload,
@@ -124,38 +117,6 @@ export class ConversationService {
     return response.data;
   }
 
-  static async toggleConversationStatus({
-    conversationId,
-    payload,
-  }: ToggleConversationStatusPayload): Promise<ToggleConversationStatusResponse> {
-    const response = await apiService.post<ToggleConversationStatusAPIResponse>(
-      `conversations/${conversationId}/toggle_status`,
-      payload,
-    );
-    const {
-      payload: { current_status: currentStatus, snoozed_until: snoozedUntil },
-    } = response.data;
-    return {
-      conversationId,
-      currentStatus,
-      snoozedUntil,
-    };
-  }
-  static async bulkAction(payload: BulkActionPayload): Promise<void> {
-    await apiService.post('bulk_actions', payload);
-  }
-  static async assignConversation(payload: AssigneePayload): Promise<AssigneeAPIResponse> {
-    const { conversationId, assigneeId } = payload;
-    const params = {
-      assignee_id: assigneeId,
-    };
-    const response = await apiService.post<AssigneeAPIResponse>(
-      `conversations/${conversationId}/assignments`,
-      params,
-    );
-    return response.data;
-  }
-
   static async markMessagesUnread(
     payload: MarkMessagesUnreadPayload,
   ): Promise<MarkMessageReadOrUnreadResponse> {
@@ -184,16 +145,6 @@ export class ConversationService {
       unreadCount,
       agentLastSeenAt,
     };
-  }
-
-  static async muteConversation(payload: MuteOrUnmuteConversationPayload): Promise<void> {
-    const { conversationId } = payload;
-    await apiService.post(`conversations/${conversationId}/mute`);
-  }
-
-  static async unmuteConversation(payload: MuteOrUnmuteConversationPayload): Promise<void> {
-    const { conversationId } = payload;
-    await apiService.post(`conversations/${conversationId}/unmute`);
   }
 
   static async deleteMessage(payload: DeleteMessagePayload): Promise<DeleteMessageAPIResponse> {

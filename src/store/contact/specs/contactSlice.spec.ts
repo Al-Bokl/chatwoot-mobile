@@ -4,8 +4,22 @@ import reducer, {
   addContact,
   clearAllContacts,
   updateContactsPresence,
+  fetchContactById,
 } from '../contactSlice';
 import { contact } from './contactMockData';
+
+jest.mock('@/services/APIService', () => ({
+  apiService: {
+    get: jest.fn(),
+  },
+}));
+
+jest.mock('@/utils/camelCaseKeys', () => ({
+  transformContact: (payload: unknown) => payload,
+}));
+
+// eslint-disable-next-line import/first
+import { apiService } from '@/services/APIService';
 
 describe('contact reducer', () => {
   it('should return the initial state', () => {
@@ -62,5 +76,38 @@ describe('contact reducer', () => {
     const action = updateContactsPresence({ contacts: { 1: 'online' } });
     const state = reducer(initialState, action);
     expect(state.entities[contact.id]?.availabilityStatus).toEqual('online');
+  });
+});
+
+describe('fetchContactById', () => {
+  const runThunk = async (contactId: number) => {
+    const dispatch = jest.fn();
+    const thunk = fetchContactById(contactId);
+    return thunk(dispatch, () => ({}), undefined);
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('fetches the full record and upserts it over the meta.sender snapshot', async () => {
+    const freshContact = { ...contact, phoneNumber: '+966500000001', email: 'fresh@example.com' };
+    (apiService.get as jest.Mock).mockResolvedValueOnce({ data: { payload: freshContact } });
+
+    const action = await runThunk(contact.id);
+
+    expect(apiService.get).toHaveBeenCalledWith(`contacts/${contact.id}`);
+    expect(action.type).toBe(fetchContactById.fulfilled.type);
+
+    const state = reducer({ ids: [contact.id], entities: { [contact.id]: contact } }, action);
+    expect(state.entities[contact.id]?.email).toBe('fresh@example.com');
+  });
+
+  it('rejects silently so the existing snapshot stays on screen', async () => {
+    (apiService.get as jest.Mock).mockRejectedValueOnce(new Error('network down'));
+
+    const action = await runThunk(contact.id);
+
+    expect(action.type).toBe(fetchContactById.rejected.type);
   });
 });

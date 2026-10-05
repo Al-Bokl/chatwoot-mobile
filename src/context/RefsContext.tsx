@@ -6,7 +6,6 @@ import type { SheetRef } from '@/components-next/common/sheet/Sheet';
 interface RefsContextType {
   userAvailabilityStatusSheetRef: React.RefObject<SheetRef | null>;
   filtersModalSheetRef: React.RefObject<SheetRef | null>;
-  actionsModalSheetRef: React.RefObject<SheetRef | null>;
   languagesModalSheetRef: React.RefObject<SheetRef | null>;
   themeModalSheetRef: React.RefObject<SheetRef | null>;
   notificationPreferencesSheetRef: React.RefObject<SheetRef | null>;
@@ -35,7 +34,6 @@ const useRefsContext = (): RefsContextType => {
 const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNode }>> = props => {
   const userAvailabilityStatusSheetRef = useRef<SheetRef>(null);
   const filtersModalSheetRef = useRef<SheetRef>(null);
-  const actionsModalSheetRef = useRef<SheetRef>(null);
   const languagesModalSheetRef = useRef<SheetRef>(null);
   const themeModalSheetRef = useRef<SheetRef>(null);
   const notificationPreferencesSheetRef = useRef<SheetRef>(null);
@@ -52,7 +50,6 @@ const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNo
   const contextRefValues = {
     userAvailabilityStatusSheetRef,
     filtersModalSheetRef,
-    actionsModalSheetRef,
     languagesModalSheetRef,
     themeModalSheetRef,
     notificationPreferencesSheetRef,
