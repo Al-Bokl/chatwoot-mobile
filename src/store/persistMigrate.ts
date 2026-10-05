@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appReducer } from '@/store/reducers';
 import { applyEnvBackendUrl, repairPersistedWebSocketUrl } from '@/store/settings/settingsUtils';
 import { defaultFilterState } from '@/store/conversation/conversationFilterSlice';
+import { MESSAGE_STATUS } from '@/constants';
 
 // Top-level keys the root reducer actually owns, plus redux-persist's meta key.
 // Everything else found in a stored payload is dropped before rehydration.
@@ -10,8 +11,71 @@ const OWNED_STATE_KEYS: ReadonlySet<string> = new Set([
   '_persist',
 ]);
 
+// Highest schema version this module knows how to walk a stored payload up to.
+// Must stay in lockstep with CURRENT_VERSION in store/index.ts (importing it
+// from here would create a circular import: store/index imports this module).
+const LAST_MIGRATION_VERSION = 5;
+
+type PersistedMessageShape = { status?: string };
+type PersistedConversationShape = { messages?: PersistedMessageShape[] };
+
+/**
+ * Rehydrate-only normalization for sends that were in flight when the process
+ * died: they were persisted with status 'progress', and after a cold boot
+ * nothing ever resolves that status (the owning thunk is gone), so the message
+ * would render as an eternal spinning bubble with no recovery affordance
+ * (canRetryMessage requires 'failed'). migrate runs exactly once per
+ * rehydration — never mid-session — so a send genuinely in flight on the LIVE
+ * process can never be touched by this sweep.
+ *
+ * Idempotent by construction: once rewritten to 'failed', no 'progress'
+ * message remains for the next pass to find.
+ */
+const sweepStaleInFlightMessages = (state: {
+  conversations?: { entities?: Record<string, PersistedConversationShape | undefined> };
+}) => {
+  const conversations = state.conversations;
+  const entities = conversations?.entities;
+  if (!entities) {
+    return state;
+  }
+  let didChange = false;
+  const nextEntities: Record<string, PersistedConversationShape | undefined> = {};
+  for (const [id, entity] of Object.entries(entities)) {
+    const messages = entity?.messages;
+    if (!Array.isArray(messages)) {
+      nextEntities[id] = entity;
+      continue;
+    }
+    const hasStaleProgress = messages.some(message => message?.status === MESSAGE_STATUS.PROGRESS);
+    if (!hasStaleProgress) {
+      nextEntities[id] = entity;
+      continue;
+    }
+    didChange = true;
+    nextEntities[id] = {
+      ...entity,
+      messages: messages.map(message =>
+        message?.status === MESSAGE_STATUS.PROGRESS
+          ? { ...message, status: MESSAGE_STATUS.FAILED }
+          : message,
+      ),
+    };
+  }
+  if (!didChange) {
+    return state;
+  }
+  return { ...state, conversations: { ...conversations, entities: nextEntities } };
+};
+
 /**
  * redux-persist migration for the root store. Exported for direct unit testing.
+ *
+ * redux-persist calls migrate ONCE with the STORED version — it never replays
+ * intermediate hops — so the steps below run CUMULATIVELY behind a local
+ * version cursor: a store at v2 upgrading straight to v5 passes through the
+ * v2→v3, v3→v4 and v4→v5 blocks in this single call. Every block is idempotent
+ * (guarded by the cursor, so each runs at most once per call).
  *
  * v2 → v3: the conversation filter defaults moved from Me/Open to All/All, so
  * persisted stores reset just the filters (login session kept).
@@ -40,31 +104,10 @@ export const migratePersistedState = async (state: any, currentVersion: number) 
     return { ...appReducer(undefined, { type: 'INIT' }) };
   }
 
-  if (state._persist.version === 2) {
-    state = applyEnvBackendUrl(
-      repairPersistedWebSocketUrl({
-        ...state,
-        conversationFilter: { filters: defaultFilterState },
-      }),
-    );
-  }
-
-  if (state._persist.version === 3) {
-    AsyncStorage.removeItem('persist:Root/auth').catch(() => {});
-  }
-
-  if (state._persist.version === 4) {
-    const {
-      notifications: _notifications,
-      notificationFilter: _notificationFilter,
-      ...rest
-    } = state;
-    state = rest;
-  }
-
   // A payload written by a NEWER build carries an unknown schema; rehydrating it
   // unchanged (previously the >currentVersion check fell through) would silently
-  // adopt fields this build can't interpret. Start fresh instead.
+  // adopt fields this build can't interpret. Start fresh instead. Checked BEFORE
+  // the loop so a future-version payload is never walked through the steps.
   if (state._persist.version > currentVersion) {
     return { ...appReducer(undefined, { type: 'INIT' }) };
   }
@@ -74,10 +117,55 @@ export const migratePersistedState = async (state: any, currentVersion: number) 
     return { ...appReducer(undefined, { type: 'INIT' }) };
   }
 
-  const unexpectedKeys = Object.keys(state).filter(key => !OWNED_STATE_KEYS.has(key));
-  if (unexpectedKeys.length > 0) {
-    state = Object.fromEntries(Object.entries(state).filter(([key]) => OWNED_STATE_KEYS.has(key)));
+  let version: number = state._persist.version;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let migratedState: any = state;
+
+  while (version < LAST_MIGRATION_VERSION) {
+    if (version === 2) {
+      // v2 → v3: reset only the conversation filters to the new defaults; the
+      // login session and every other slice ride along untouched.
+      migratedState = {
+        ...migratedState,
+        conversationFilter: { filters: defaultFilterState },
+      };
+      version = 3;
+    } else if (version === 3) {
+      // v3 → v4: the auth slice moved to secure storage; delete the legacy
+      // plaintext AsyncStorage copy so credentials do not linger there.
+      AsyncStorage.removeItem('persist:Root/auth').catch(() => {});
+      version = 4;
+    } else if (version === 4) {
+      // v4 → v5: strip the removed notifications slices from the payload.
+      const {
+        notifications: _notifications,
+        notificationFilter: _notificationFilter,
+        ...rest
+      } = migratedState;
+      migratedState = rest;
+      version = 5;
+    } else {
+      // Unknown intermediate version: stop walking forward rather than
+      // silently skipping a step. (Currently unreachable — the guards above
+      // bound the cursor to 2..currentVersion and currentVersion ≤ 5.)
+      break;
+    }
   }
 
-  return applyEnvBackendUrl(repairPersistedWebSocketUrl(state));
+  const unexpectedKeys = Object.keys(migratedState).filter(key => !OWNED_STATE_KEYS.has(key));
+  if (unexpectedKeys.length > 0) {
+    migratedState = Object.fromEntries(
+      Object.entries(migratedState).filter(([key]) => OWNED_STATE_KEYS.has(key)),
+    );
+  }
+
+  // Rewrite orphaned in-flight sends to 'failed' before the payload lands on
+  // the reducer (runs on every rehydration; see the helper's doc comment).
+  migratedState = sweepStaleInFlightMessages(migratedState);
+
+  // Environment URL pinning + WebSocket repair run exactly once, at the end,
+  // regardless of how many version steps were walked. (Historically the v2
+  // branch also applied them inline; both helpers are idempotent and a single
+  // terminal pass covers every starting version.)
+  return applyEnvBackendUrl(repairPersistedWebSocketUrl(migratedState));
 };

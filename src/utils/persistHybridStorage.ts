@@ -25,6 +25,16 @@ import * as SecureStore from 'expo-secure-store';
  * writes are flushed on app background (see app.tsx); a crash inside the window
  * can lose a few seconds of cache updates, never credentials (auth writes bypass
  * the throttle).
+ *
+ * redux-persist schedules a save of the whole `Root` key on EVERY dispatched
+ * action that changes any reducer — including ephemeral slices (auth header
+ * rotation, connection flips, typing) that the transform strips at serialize
+ * time. The resulting payload is then often byte-identical to the last write,
+ * yet the raw cost is a full re-serialize plus a throttled SQLite write. To
+ * absorb the leftover writes, the throttled path keeps a per-key memo of the
+ * last SUCCESSFULLY persisted string and skips AsyncStorage entirely when the
+ * pending payload matches it (see writeCacheNow). Reads never consult the memo,
+ * so getItem behavior is unchanged.
  */
 const SECURE_PREFIX = 'securePersist:';
 const ASYNC_PREFIX = 'persist:';
@@ -94,6 +104,15 @@ const pendingCacheWrites = new Map<
   { value: string; timer: ReturnType<typeof setTimeout> }
 >();
 const lastWriteAt = new Map<string, number>();
+// Per-key memo of the last string successfully persisted to AsyncStorage. Only
+// writeCacheNow ever writes entries here, and that function is reachable only
+// from the NON-auth throttle branch — auth keys ('Root/auth') can therefore
+// never carry a memo entry, which is why the auth branch's AsyncStorage
+// fallback write/remove needs no memo handling. Invariant: memo.get(key) === v
+// implies AsyncStorage holds exactly `persist:key = v` (the entry is advanced
+// only after setItem resolves), so a memo hit can skip the physical write
+// without ever making stored data stale.
+const lastWrittenValues = new Map<string, string>();
 
 const enqueueWrite = (key: string, operation: () => Promise<void>): Promise<void> => {
   const previous = writeChains.get(key) ?? Promise.resolve();
@@ -116,9 +135,25 @@ const cancelPendingCacheWrite = (key: string) => {
 const writeCacheNow = (key: string, value: string): Promise<void> =>
   enqueueWrite(key, async () => {
     cancelPendingCacheWrite(key);
+    // Identical-write skip. The comparison runs INSIDE the per-key write chain,
+    // not synchronously in setItem: the chain serializes it against every other
+    // queued operation on the key, so a synchronous-verdict reordering race (a
+    // later identical setItem overtaking an older queued write of a DIFFERENT
+    // value, or a removeItem, and being wrongly swallowed) cannot happen. A
+    // memo hit means the exact same bytes are already durable, so the write is
+    // skipped entirely — lastWriteAt is intentionally left alone so the
+    // throttle window stays anchored to the last real write.
+    if (lastWrittenValues.get(key) === value) {
+      return;
+    }
     try {
       await AsyncStorage.setItem(ASYNC_PREFIX + key, value);
+      // Both markers advance only AFTER the write is accepted: a failed write
+      // (thrown below) leaves the memo untouched, so the next setItem of the
+      // same string still retries, and lastWriteAt keeps the throttle anchored
+      // to writes that actually landed.
       lastWriteAt.set(key, Date.now());
+      lastWrittenValues.set(key, value);
     } catch (error) {
       // A silently dropped persist write means the offline cache quietly stops
       // surviving restarts — surface it to error tracking.
@@ -182,6 +217,15 @@ export const hybridStorage = {
 
   async removeItem(key: string): Promise<void> {
     cancelPendingCacheWrite(key);
+    // Kill the memo with the data. Every destructive path funnels here —
+    // redux-persist PURGE (purgeStoredState) and REHYDRATE-time key removals all
+    // call storage.removeItem — so after a logout or purge, re-persisting the
+    // SAME serialized payload (fresh session that serializes identically) must
+    // hit disk again instead of being swallowed by a stale "already persisted"
+    // verdict. Clearing synchronously (before the chained removal runs) is the
+    // safe direction: a setItem arriving in between sees no memo and writes —
+    // at worst one redundant write, never a lost one.
+    lastWrittenValues.delete(key);
     return enqueueWrite(key, async () => {
       if (isAuthKey(key)) {
         await deleteSecureChunked(key);
@@ -195,6 +239,11 @@ export const hybridStorage = {
  * Forces every pending throttled cache write to disk. Called when the app moves to
  * the background and before logout, so the throttle window never outlives the
  * process with unflushed state.
+ *
+ * A pending entry whose string equals lastWrittenValues (writeCacheNow's memo)
+ * is dropped as a genuine no-op: the memo only holds values already accepted by
+ * AsyncStorage, so there is nothing left to force. Flushes of genuinely new
+ * values bypass the throttle timer entirely.
  */
 export const flushPendingCacheWrites = (): Promise<void> => {
   const pending = [...pendingCacheWrites.entries()];

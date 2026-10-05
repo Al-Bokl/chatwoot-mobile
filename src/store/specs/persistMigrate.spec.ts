@@ -83,6 +83,105 @@ describe('persistMigrate', () => {
     expect(result.settings).toEqual(state.settings);
   });
 
+  it('v2 → v5 in one call: walks every step (filter reset + legacy auth key removal + notifications strip + stale-progress sweep)', async () => {
+    // redux-persist invokes migrate ONCE with the stored version, so a store at
+    // v2 upgrading straight to v5 must pass through all intermediate steps here.
+    const removeItemSpy = jest.spyOn(AsyncStorage, 'removeItem');
+    await AsyncStorage.setItem('persist:Root/auth', '{"accessToken":"legacy-plaintext"}');
+
+    const state = {
+      ...baseState(2),
+      conversationFilter: { filters: { sortBy: 'latest', status: 'open', assigneeType: 'me' } },
+      notifications: { notifications: { ids: [1], entities: { 1: { id: 1 } } }, meta: {} },
+      notificationFilter: { sortOrder: 'desc' },
+      _x: { garbage: true },
+      conversations: {
+        ids: [250],
+        entities: {
+          250: {
+            id: 250,
+            messages: [
+              { id: 1, status: 'progress', createdAt: 3 },
+              { id: 2, status: 'sent', createdAt: 4 },
+            ],
+          },
+        },
+      },
+    };
+
+    const result = await migratePersistedState(state, 5);
+    // removeItem is fire-and-forget inside the migration; let it settle.
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    // v2 → v3 step: filters reset to the new defaults.
+    expect(result.conversationFilter).toEqual({ filters: defaultFilterState });
+    // v3 → v4 step: the legacy plaintext auth copy is deleted from AsyncStorage.
+    expect(removeItemSpy).toHaveBeenCalledWith('persist:Root/auth');
+    expect(await AsyncStorage.getItem('persist:Root/auth')).toBeNull();
+    removeItemSpy.mockRestore();
+    // v4 → v5 step: the removed notifications slices are stripped.
+    expect(result.notifications).toBeUndefined();
+    expect(result.notificationFilter).toBeUndefined();
+    // The owned-keys filter still applies on the multi-hop path.
+    expect(result._x).toBeUndefined();
+    // Login session survives the whole walk.
+    expect(result.auth).toEqual(state.auth);
+    // Stale-progress sweep: the orphaned in-flight send is recoverable again,
+    // while the already-delivered message is untouched.
+    expect(result.conversations.entities[250].messages[0].status).toBe('failed');
+    expect(result.conversations.entities[250].messages[1].status).toBe('sent');
+    // redux-persist meta key survives.
+    expect(result._persist).toEqual(state._persist);
+  });
+
+  it('rehydration sweep: a message persisted mid-send (progress status) comes out failed', async () => {
+    const state = {
+      ...baseState(5),
+      conversations: {
+        ids: [7],
+        entities: {
+          7: {
+            id: 7,
+            messages: [
+              { id: 1, status: 'progress', createdAt: 10 },
+              { id: 2, status: 'sent', createdAt: 11 },
+              { id: 3, status: 'failed', createdAt: 12 },
+            ],
+          },
+        },
+      },
+    };
+
+    const result = await migratePersistedState(state, 5);
+
+    expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      result.conversations.entities[7].messages.map((message: any) => message.status),
+    ).toEqual(['failed', 'sent', 'failed']);
+  });
+
+  it('rehydration sweep is a no-op when nothing is stuck in progress (same references kept)', async () => {
+    const state = {
+      ...baseState(5),
+      conversations: {
+        ids: [7],
+        entities: {
+          7: { id: 7, messages: [{ id: 1, status: 'failed', createdAt: 10 }] },
+        },
+      },
+    };
+
+    const result = await migratePersistedState(state, 5);
+
+    expect(result.conversations).toBe(state.conversations);
+  });
+
+  it('rehydration sweep tolerates a payload without a conversations slice', async () => {
+    const result = await migratePersistedState(baseState(5), 5);
+
+    expect(result.conversations).toBeDefined();
+  });
+
   it('v5+: passes state through untouched (up to URL repair)', async () => {
     const state = baseState(5);
 

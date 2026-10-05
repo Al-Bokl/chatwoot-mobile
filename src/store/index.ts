@@ -45,6 +45,14 @@ const EPHEMERAL_SLICES: readonly string[] = [
   'sendMessage',
   'audioPlayer',
   'search',
+  // Transient list UI state: bulk-selection ids (whole Conversation objects!)
+  // and the header's sheet/search state. Persisting them only re-serialized
+  // churn until AppTabs' mount effect dispatches setCurrentState('none') +
+  // clearSelection(); both slices default to safe no-ops ('none', {}, null)
+  // when absent on rehydrate, and every consumer reads them via selectors that
+  // tolerate the defaults.
+  'conversationHeader',
+  'selectedConversation',
 ];
 
 const stripEphemeralSlices = createTransform(
