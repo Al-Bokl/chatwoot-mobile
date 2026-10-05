@@ -40,3 +40,34 @@ export function navigateToRoot(): void {
   navigationRef.current?.dispatch(StackActions.popToTop());
   navigationRef.current?.navigate('Conversations');
 }
+
+// Hardware-back decision for the whole app, logged in or out:
+// - a screen pushed above the base route (ChatScreen / ContactDetails over
+//   the tabs, ResetPassword over Login) unwinds exactly ONE level, so
+//   intermediate context (e.g. ContactDetails opened over ChatScreen)
+//   survives instead of being discarded by a teleport to the root;
+// - a non-initial tab (Settings) has nothing to pop on the single-route root
+//   stack, so it restores the documented "back returns to the root tab"
+//   behavior via navigateToRoot();
+// - at the very root (initial tab screen when logged in, Login when logged
+//   out) nothing can go back and the caller shows the exit dialog.
+// Returns true when the press was consumed; false tells the caller to fall
+// back to the exit dialog.
+export function popBackStack(): boolean {
+  const navigation = navigationRef.current;
+  if (!navigation?.isReady() || !navigation.canGoBack()) {
+    return false;
+  }
+  const rootState = navigation.getRootState();
+  if ((rootState?.routes.length ?? 0) > 1) {
+    navigation.dispatch(StackActions.pop());
+    return true;
+  }
+  if (isAtRootScreen()) {
+    return false;
+  }
+  // Single base route but not at the root screen: a non-initial tab is
+  // focused (or a defensive in-tab stack depth was hit) — re-focus the root.
+  navigateToRoot();
+  return true;
+}

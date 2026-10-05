@@ -33,6 +33,10 @@ export const AuthStack = () => {
           headerBackVisible: true,
           headerShadowVisible: false,
           title: '',
+          // Same themed header as ConfigureURL — without these the native
+          // header follows the OS appearance instead of the app palette.
+          headerStyle: { backgroundColor: tailwind.color('bg-white') as string },
+          headerTintColor: tailwind.color('text-gray-950') as string,
         }}
         name="ResetPassword"
         component={ForgotPassword}

@@ -12,6 +12,7 @@ import { AppTabs } from './tabs/AppTabs';
 import i18n from 'i18n';
 import { navigationRef } from '@/utils/navigationUtils';
 import { extractConversationIdFromUrl } from '@/utils/conversationUtils';
+import { parsePendingDeepLink, serializePendingDeepLink } from './deepLinkQueue';
 import { useAppSelector } from '@/hooks';
 import { selectInstallationUrl, selectLocale } from '@/store/settings/settingsSelectors';
 import { selectLoggedIn } from '@/store/auth/authSelectors';
@@ -68,23 +69,88 @@ export const AppNavigationContainer = () => {
   const isLoggedInRef = useRef(isLoggedIn);
   isLoggedInRef.current = isLoggedIn;
 
+  // Single path→state builder for conversation deep links, used by BOTH the
+  // linking override below and the post-login flush. Keeping one function
+  // means a queued link flushed after login resolves the account switch
+  // (resolveAccountSwitch/switchAccount) exactly like a link received live —
+  // previously the flush bypassed it, so a link meant for account B hit the
+  // active account A and 404ed.
+  const buildConversationLinkState = useCallback(
+    (path: string, config: Parameters<typeof getStateFromPath>[1] = LINKING_CONFIG) => {
+      const state = getStateFromPath(path, config);
+      const { routes } = state || {};
+
+      const conversationId = extractConversationIdFromUrl({
+        url: path,
+      });
+
+      if (!conversationId) {
+        return undefined;
+      }
+
+      // Logged out: the AuthStack has no ChatScreen route, so the navigate
+      // action would be silently dropped. Queue the link (timestamped — the
+      // flush drops stale entries, see deepLinkQueue); the post-login effect
+      // below routes to it once a session exists.
+      const loggedIn = isLoggedInRef.current;
+      if (!loggedIn) {
+        void AsyncStorage.setItem(PENDING_DEEP_LINK_KEY, serializePendingDeepLink(path)).catch(
+          () => {},
+        );
+        return undefined;
+      }
+
+      const { params } = routes?.[0] ?? {};
+      const primaryActorId = (params as { primaryActorId?: number } | undefined)?.primaryActorId;
+      const primaryActorType = (params as { primaryActorType?: string } | undefined)
+        ?.primaryActorType;
+      const accountId = (params as { accountId?: number } | undefined)?.accountId;
+
+      const targetAccountId = resolveAccountSwitch(accountId);
+      if (targetAccountId) {
+        switchAccount(dispatch, targetAccountId);
+      }
+
+      return {
+        routes: [
+          {
+            name: 'ChatScreen',
+            params: {
+              conversationId: conversationId,
+              primaryActorId,
+              primaryActorType,
+            },
+          },
+        ],
+      };
+    },
+    [dispatch],
+  );
+
   // Flush a conversation deep link that arrived while logged out (queued in
-  // getStateFromPath because the AuthStack has no ChatScreen route).
+  // buildConversationLinkState because the AuthStack has no ChatScreen route).
+  // The slot is consumed even when the entry is unusable (stale or legacy,
+  // see deepLinkQueue) so it can never replay into a much later session, and
+  // the state goes through the same builder as live links so a queued link
+  // for another account resolves the switch instead of 404ing.
   useEffect(() => {
     if (!isLoggedIn) return;
     AsyncStorage.getItem(PENDING_DEEP_LINK_KEY)
-      .then(pendingPath => {
-        if (!pendingPath) return undefined;
+      .then(pending => {
+        if (!pending) return undefined;
+        const pendingPath = parsePendingDeepLink(pending);
         return AsyncStorage.removeItem(PENDING_DEEP_LINK_KEY).then(() => {
-          const state = getStateFromPath(pendingPath, LINKING_CONFIG);
-          const route = state?.routes?.[state.routes.length - 1];
+          if (!pendingPath) return undefined;
+          const state = buildConversationLinkState(pendingPath);
+          const route = state?.routes?.[0];
           if (route && navigationRef.current?.isReady()) {
             navigationRef.current.navigate(route as never);
           }
+          return undefined;
         });
       })
       .catch(() => {});
-  }, [isLoggedIn]);
+  }, [isLoggedIn, buildConversationLinkState]);
 
   // Memoized: a fresh object identity every render made NavigationContainer
   // tear down and re-subscribe the Linking listener on each render.
@@ -94,56 +160,8 @@ export const AppNavigationContainer = () => {
       // host would otherwise fall out to the browser).
       prefixes: [installationUrl, 'chatwootapp://'],
       config: LINKING_CONFIG,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      getStateFromPath: (path: string, config: any) => {
-        let primaryActorId = null;
-        let primaryActorType = null;
-        let accountId = null;
-        const state = getStateFromPath(path, config);
-        const { routes } = state || {};
-
-        const conversationId = extractConversationIdFromUrl({
-          url: path,
-        });
-
-        if (!conversationId) {
-          return;
-        }
-
-        // Logged out: the AuthStack has no ChatScreen route, so the navigate
-        // action would be silently dropped. Queue the link; the post-login
-        // effect above routes to it once a session exists.
-        const loggedIn = isLoggedInRef.current;
-        if (!loggedIn) {
-          void AsyncStorage.setItem(PENDING_DEEP_LINK_KEY, path).catch(() => {});
-          return;
-        }
-
-        if (routes && routes[0]) {
-          const { params } = routes[0];
-          primaryActorId = (params as { primaryActorId?: number })?.primaryActorId;
-          primaryActorType = (params as { primaryActorType?: string })?.primaryActorType;
-          accountId = (params as { accountId?: number })?.accountId;
-        }
-
-        const targetAccountId = resolveAccountSwitch(accountId);
-        if (targetAccountId) {
-          switchAccount(dispatch, targetAccountId);
-        }
-
-        return {
-          routes: [
-            {
-              name: 'ChatScreen',
-              params: {
-                conversationId: conversationId,
-                primaryActorId,
-                primaryActorType,
-              },
-            },
-          ],
-        };
-      },
+      getStateFromPath: (path: string, config: Parameters<typeof getStateFromPath>[1]) =>
+        buildConversationLinkState(path, config),
       // getInitialURL: App starting up from a deep link
       async getInitialURL() {
         const url = await Linking.getInitialURL();
@@ -163,7 +181,7 @@ export const AppNavigationContainer = () => {
         };
       },
     };
-  }, [installationUrl]);
+  }, [installationUrl, buildConversationLinkState]);
 
   i18n.locale = locale;
 
