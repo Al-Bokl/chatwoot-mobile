@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, Animated } from 'react-native';
 import { tailwind } from '@/theme';
 import { SLAEvent } from '@/types/common/SLA';
-import { format, fromUnixTime } from 'date-fns';
+import { formatDateTime } from '@/utils/dateTimeUtils';
 
 interface SlaEventsProps {
   label: string;
@@ -10,9 +10,6 @@ interface SlaEventsProps {
 }
 
 export const SlaEvents = ({ label, items }: SlaEventsProps) => {
-  const formatDate = (timestamp: number) =>
-    format(fromUnixTime(timestamp), 'MMM dd, yyyy, hh:mm a');
-
   return (
     <Animated.View style={tailwind.style('flex flex-row justify-between')}>
       <Text
@@ -28,7 +25,7 @@ export const SlaEvents = ({ label, items }: SlaEventsProps) => {
             style={tailwind.style(
               'text-sm  text-gray-950 font-inter-420-20 leading-[21px] tracking-[0.16px]',
             )}>
-            {formatDate(item.createdAt)}
+            {formatDateTime(item.createdAt)}
           </Text>
         ))}
       </Animated.View>

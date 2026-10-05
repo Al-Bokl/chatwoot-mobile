@@ -7,7 +7,7 @@ import { selectConversationById } from '@/store/conversation/conversationSelecto
 import { ChatHeader } from './ChatHeader';
 import { ImageSourcePropType } from 'react-native';
 import { SLAStatus } from '@/types/common/SLA';
-import { evaluateSLAStatus } from '@chatwoot/utils';
+import { evaluateSLAStatus } from '@/utils/slaUtils';
 import { resetSentMessage } from '@/store/conversation/sendMessageSlice';
 
 type ChatScreenHeaderProps = {
@@ -32,24 +32,16 @@ export const ChatHeaderContainer = (props: ChatScreenHeaderProps) => {
 
   const updateSlaStatus = useCallback(() => {
     if (appliedSla) {
+      // Fork-local evaluation (same helper as the web header): consumes the
+      // backend-computed due-ats and the recorded sla_events.
       const status = evaluateSLAStatus({
-        appliedSla: {
-          id: appliedSla.id,
-          name: appliedSla.slaName,
-          description: appliedSla.slaDescription,
-          sla_first_response_time_threshold: appliedSla.slaFirstResponseTimeThreshold,
-          sla_next_response_time_threshold: appliedSla.slaNextResponseTimeThreshold,
-          sla_resolution_time_threshold: appliedSla.slaResolutionTimeThreshold,
-          only_during_business_hours: appliedSla.slaOnlyDuringBusinessHours,
-          created_at: appliedSla.createdAt,
-        },
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        appliedSla,
         chat: {
-          first_reply_created_at: conversation?.firstReplyCreatedAt,
-          waiting_since: conversation?.waitingSince,
-          status: conversation?.status,
+          firstReplyCreatedAt: conversation?.firstReplyCreatedAt,
+          waitingSince: conversation?.waitingSince,
+          status: conversation?.status ?? '',
         },
+        slaEvents: conversation?.slaEvents ?? [],
       });
       setSlaStatus(status);
     }

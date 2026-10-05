@@ -58,6 +58,36 @@ export const unixTimestampToReadableTime = (unixTimestamp: number) => {
   return format(new Date(unixTimestamp * 1000), 'h:mm a', { locale: getDateLocale() });
 };
 
+const ABSOLUTE_FORMATS = {
+  date: { latin: 'MMM dd, yyyy', arabic: 'MMMM dd, yyyy' },
+  'date-time': { latin: 'MMM dd, yyyy, hh:mm a', arabic: 'MMMM dd, yyyy, hh:mm a' },
+} as const;
+
+/**
+ * Absolute date/time in the active locale (wide Arabic months, ص/م markers).
+ * Accepts a Unix timestamp in seconds or anything the Date constructor parses
+ * (ISO strings from contact attributes). Unparseable input yields '' so
+ * callers never render "Invalid Date".
+ */
+export const formatDateTime = (
+  value: UnixTimestamp | string | Date,
+  variant: keyof typeof ABSOLUTE_FORMATS = 'date-time',
+) => {
+  const dateObj =
+    typeof value === 'number'
+      ? fromUnixTime(value)
+      : value instanceof Date
+        ? value
+        : new Date(value);
+  if (Number.isNaN(dateObj.getTime())) {
+    return '';
+  }
+  const formats = ABSOLUTE_FORMATS[variant];
+  return format(dateObj, isRTLLocale(i18n.locale) ? formats.arabic : formats.latin, {
+    locale: getDateLocale(),
+  });
+};
+
 export const getDayDifferenceFromNow = (now: Date, timestampInSeconds: UnixTimestamp) => {
   return differenceInDays(now, fromUnixTime(timestampInSeconds));
 };

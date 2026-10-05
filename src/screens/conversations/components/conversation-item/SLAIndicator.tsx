@@ -5,7 +5,8 @@ import { tailwind } from '@/theme';
 import { NativeView } from '@/components-next/native-components';
 import { SlaMissedIcon } from '@/svg-icons';
 import { SLA, SLAStatus } from '@/types/common/SLA';
-import { evaluateSLAStatus } from '@chatwoot/utils';
+import { evaluateSLAStatus } from '@/utils/slaUtils';
+import type { SLAEvent } from '@/types/common/SLA';
 import i18n from '@/i18n';
 
 const REFRESH_INTERVAL = 60000;
@@ -14,6 +15,7 @@ export const SLAIndicator = ({
   slaPolicyId,
   appliedSla,
   appliedSlaConversationDetails,
+  slaEvents = [],
   onSLAStatusChange,
 }: {
   slaPolicyId: number;
@@ -23,6 +25,7 @@ export const SLAIndicator = ({
     waitingSince: number;
     status: string;
   };
+  slaEvents?: SLAEvent[];
   onSLAStatusChange: (hasThreshold: boolean) => void;
 }) => {
   const [slaStatus, setSlaStatus] = useState<SLAStatus | null>(null);
@@ -30,28 +33,20 @@ export const SLAIndicator = ({
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const updateSlaStatus = useCallback(() => {
+    // Fork-local evaluation (same helper as the web header): consumes the
+    // backend-computed due-ats and the recorded sla_events.
     const status = evaluateSLAStatus({
-      appliedSla: {
-        id: appliedSla.id,
-        name: appliedSla.slaName,
-        description: appliedSla.slaDescription,
-        sla_first_response_time_threshold: appliedSla.slaFirstResponseTimeThreshold,
-        sla_next_response_time_threshold: appliedSla.slaNextResponseTimeThreshold,
-        sla_resolution_time_threshold: appliedSla.slaResolutionTimeThreshold,
-        only_during_business_hours: appliedSla.slaOnlyDuringBusinessHours,
-        created_at: appliedSla.createdAt,
-      },
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
+      appliedSla,
       chat: {
-        first_reply_created_at: appliedSlaConversationDetails.firstReplyCreatedAt,
-        waiting_since: appliedSlaConversationDetails.waitingSince,
+        firstReplyCreatedAt: appliedSlaConversationDetails.firstReplyCreatedAt,
+        waitingSince: appliedSlaConversationDetails.waitingSince,
         status: appliedSlaConversationDetails.status,
       },
+      slaEvents,
     });
     setSlaStatus(status);
     onSLAStatusChange(status?.threshold ? true : false);
-  }, [appliedSla, appliedSlaConversationDetails, onSLAStatusChange]);
+  }, [appliedSla, appliedSlaConversationDetails, slaEvents, onSLAStatusChange]);
 
   const createTimer = useCallback(() => {
     timerRef.current = setTimeout(() => {
