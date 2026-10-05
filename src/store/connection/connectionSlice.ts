@@ -10,11 +10,17 @@ export interface ConnectionState {
   // Bumped on every connected→ transition so consumers can detect reconnects
   // (false → true) without comparing previous state in a render body.
   reconnectCount: number;
+  // Real device reachability (NetInfo), independent of the websocket: a socket
+  // can die (or stay down) without the cable lib noticing, so true offline is
+  // only visible at the network level. Defaults to true (online) so nothing is
+  // flagged offline before the first NetInfo event lands.
+  isOnline: boolean;
 }
 
 const initialState: ConnectionState = {
   isConnected: false,
   reconnectCount: 0,
+  isOnline: true,
 };
 
 const connectionSlice = createSlice({
@@ -35,15 +41,22 @@ const connectionSlice = createSlice({
     cableDisconnected: state => {
       state.isConnected = false;
     },
+    // Dispatched from the NetInfo event listener (see AppTabs): payload is the
+    // reachability verdict (isConnected && isInternetReachable !== false).
+    setIsOnline: (state, action: { payload: boolean }) => {
+      state.isOnline = action.payload;
+    },
   },
 });
 
-export const { cableConnected, cableDisconnected } = connectionSlice.actions;
+export const { cableConnected, cableDisconnected, setIsOnline } = connectionSlice.actions;
 
 export const selectReconnectCount = (state: { connection: ConnectionState }) =>
   state.connection.reconnectCount;
 
 export const selectIsConnected = (state: { connection: ConnectionState }) =>
   state.connection.isConnected;
+
+export const selectIsOnline = (state: { connection: ConnectionState }) => state.connection.isOnline;
 
 export default connectionSlice.reducer;

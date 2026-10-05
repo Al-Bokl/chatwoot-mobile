@@ -16,6 +16,14 @@ class BaseActionCableConnector {
   protected events: { [key: string]: (data: unknown) => void };
   protected accountId: number;
   private consumer: ReturnType<typeof ActionCable.createConsumer>;
+  // The RoomChannel subscription (an EventEmitter3): kept so its handlers can
+  // be detached on teardown. ChannelHandler matches EventEmitter3's
+  // (...args: any[]) handler signature without triggering no-explicit-any.
+  private subscription: {
+    on: (event: string, handler: (...args: never[]) => void) => unknown;
+    removeListener: (event: string, handler: (...args: never[]) => void) => unknown;
+    unsubscribe: () => unknown;
+  } | null = null;
   private presenceInterval: ReturnType<typeof setInterval> | null;
   // Mirrors the last channel-level connection event. The consumer's
   // ConnectionMonitor is supposed to retry forever, but its loop can stall
@@ -24,7 +32,8 @@ class BaseActionCableConnector {
   // reconnectIfDisconnected whenever this flag says we are down.
   private connected = false;
   // Set by disconnect(): a deliberately torn-down consumer must never be
-  // re-armed by the heartbeat (a logged-out session stays logged out).
+  // re-armed by the heartbeat or revived by the lib's own timers (a logged-out
+  // session stays logged out).
   private tornDown = false;
 
   constructor(pubSubToken: string, webSocketUrl: string, accountId: number, userId: number) {
@@ -47,10 +56,14 @@ class BaseActionCableConnector {
         },
       ),
     );
+    this.subscription = channel;
 
     channel.on('received', this.onReceived);
     channel.on('connected', this.handleConnected);
-    channel.on('disconnect', this.handleDisconnected);
+    // The lib's Subscription emits 'disconnected' when the websocket closes
+    // (Connection notifies all subscriptions of 'disconnected'); the legacy
+    // 'disconnect' name never fires at the connection level.
+    channel.on('disconnected', this.handleDisconnected);
 
     this.events = {};
     this.accountId = accountId;
@@ -73,6 +86,11 @@ class BaseActionCableConnector {
   // Restores the heartbeat when the app returns to the foreground; the socket
   // itself reconnects through the consumer's own retry logic.
   resumePresence = (): void => {
+    if (this.tornDown) {
+      // Nothing to resume for a deliberately torn-down connector; the facade
+      // drops its reference on disconnect, this is just belt-and-braces.
+      return;
+    }
     this.pausePresence();
     this.presenceInterval = setInterval(() => {
       this.reconnectIfDisconnected();
@@ -80,12 +98,49 @@ class BaseActionCableConnector {
     }, PRESENCE_INTERVAL);
   };
 
+  // Detaches the channel event handlers so nothing fired by a dying or
+  // resurrected socket can reach this instance after teardown.
+  private detachChannelHandlers = (): void => {
+    if (!this.subscription) {
+      return;
+    }
+    this.subscription.removeListener?.('received', this.onReceived);
+    this.subscription.removeListener?.('connected', this.handleConnected);
+    this.subscription.removeListener?.('disconnected', this.handleDisconnected);
+  };
+
   disconnect = (): void => {
     this.pausePresence();
     this.tornDown = true;
     this.connected = false;
+
+    // The lib's ConnectionMonitor listens to AppState and, when the app turns
+    // active, schedules an UNTRACKED 200ms delayed connection.reopen(). A
+    // disconnect() racing that window used to leave the timer armed: it
+    // re-opened the socket after teardown, the revived consumer reconnected
+    // forever, and the channel's connected event reset tornDown and dispatched
+    // into the logged-out store. Make teardown deterministic:
+    // 1. Detach channel handlers first, so nothing dispatched during the close
+    //    sequence (or later) reaches this instance.
+    this.detachChannelHandlers();
+    // 2. Stop the monitor and remove its AppState listener so no further
+    //    visibility timers are scheduled.
+    const connection = this.consumer?.connection;
+    if (connection?.monitor) {
+      connection.monitor.appStateEventListener?.remove?.();
+      connection.monitor.stop?.();
+    }
+    // 3. Close the socket.
     if (this.consumer) {
       this.consumer.disconnect();
+    }
+    // 4. Neutralize any timer the lib already scheduled (the 200ms visibility
+    //    reopen, or the 500ms delayed open that connection.reopen() defers on
+    //    an untracked timeout): post-teardown both paths become no-ops, so no
+    //    code path can resurrect this consumer.
+    if (connection) {
+      connection.reopen = () => {};
+      connection.open = () => {};
     }
   };
 
@@ -112,6 +167,12 @@ class BaseActionCableConnector {
   };
 
   private onReceived = ({ event, data }: ActionCableEvent = { event: '', data: null }): void => {
+    // A torn-down connector (logout, re-init) must not dispatch stale events
+    // into the reset store, even if a timer resurrects the socket before the
+    // handlers are detached.
+    if (this.tornDown) {
+      return;
+    }
     if (this.isAValidEvent(data)) {
       if (this.events[event] && typeof this.events[event] === 'function') {
         this.events[event](data);
@@ -120,8 +181,13 @@ class BaseActionCableConnector {
   };
 
   protected handleConnected = (): void => {
+    // The lib's visibility timer can re-open the socket after disconnect();
+    // a connector torn down deliberately must never come back to life (this
+    // used to reset tornDown and dispatch into the logged-out store).
+    if (this.tornDown) {
+      return;
+    }
     this.connected = true;
-    this.tornDown = false;
     // Consumers reconcile state missed during an outage on the disconnected →
     // connected transition (see connectionSlice + ConversationScreen).
     store.dispatch(cableConnected());
@@ -132,6 +198,10 @@ class BaseActionCableConnector {
   };
 
   protected handleDisconnected = (): void => {
+    if (this.tornDown) {
+      // Deliberate teardown: the store has already been reset, don't dispatch.
+      return;
+    }
     this.connected = false;
     store.dispatch(cableDisconnected());
     if (__DEV__) {

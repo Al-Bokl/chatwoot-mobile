@@ -2,7 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
 import { isRTLLocale } from '@/utils/rtlUtils';
 
-export const selectSettings = (state: RootState) => state.settings;
+const selectSettings = (state: RootState) => state.settings;
 
 export const selectInstallationUrl = createSelector(
   selectSettings,

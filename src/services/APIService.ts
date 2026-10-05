@@ -43,6 +43,28 @@ const isUnauthenticatedRoute = (url?: string): boolean =>
 const CLIENT_NAME = 'Albokl Chat Mobile';
 const CLIENT_VERSION = Constants.expoConfig?.version ?? 'unknown';
 
+// H15: without a timeout a hung request stayed pending forever (spinning
+// ChatScreen, a send stuck in "progress"). 20s bounds every regular API call.
+const DEFAULT_REQUEST_TIMEOUT_MS = 20000;
+// Multipart uploads are exempt from the short default: a 40MB attachment on a
+// slow uplink (~3 Mbps) needs ~110s. timeout: 0 would disable the cap entirely
+// and reintroduce the indefinite hang for a silently-stalled upload, so a
+// bounded 120s is used instead — slow-but-progressing transfers survive and a
+// dead one fails into the normal retryable error path.
+const MULTIPART_UPLOAD_TIMEOUT_MS = 120000;
+
+// A multipart body can arrive as a FormData instance (RN FormData uploads) or
+// as an explicit multipart content-type header (the sendMessage Android path).
+const isMultipartRequest = (config: AxiosRequestConfig): boolean => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    return true;
+  }
+  const contentType = config.headers?.['Content-Type'] ?? config.headers?.['content-type'];
+  return Boolean(
+    typeof contentType === 'string' && contentType.toLowerCase().includes('multipart/form-data'),
+  );
+};
+
 let sessionExpiredNoticeAt = 0;
 
 function deviceHeaders(): Record<string, string> {
@@ -61,7 +83,10 @@ function deviceHeaders(): Record<string, string> {
 
 class APIService {
   private static instance: APIService;
-  private api = axios.create();
+  // Instance-level default: axios merges request config over this, so every
+  // request carries a timeout unless the caller passes their own (axios's own
+  // default is 0 = no timeout, which is exactly the hang being fixed).
+  private api = axios.create({ timeout: DEFAULT_REQUEST_TIMEOUT_MS });
 
   private constructor() {
     Object.assign(this.api.defaults.headers.common, deviceHeaders());
@@ -100,6 +125,15 @@ class APIService {
           config.url = `api/v1/accounts/${accountId}/${config.url}`;
         } else if (nonAccountRoutes.includes(config.url || '')) {
           config.url = `api/v1/${config.url}`;
+        }
+        // Multipart uploads get the extended cap. A caller-provided timeout is
+        // respected: the merged config carries DEFAULT_REQUEST_TIMEOUT_MS when
+        // the caller didn't set one, so only that sentinel value is overridden.
+        if (
+          isMultipartRequest(config) &&
+          (config.timeout == null || config.timeout === DEFAULT_REQUEST_TIMEOUT_MS)
+        ) {
+          config.timeout = MULTIPART_UPLOAD_TIMEOUT_MS;
         }
         return {
           ...config,

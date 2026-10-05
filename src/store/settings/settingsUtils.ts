@@ -109,7 +109,16 @@ export const repairPersistedWebSocketUrl = (state: any) => {
 
   return {
     ...state,
-    settings: { ...state.settings, webSocketUrl: buildWebSocketUrl(baseUrl) },
+    settings: {
+      ...state.settings,
+      // Scheme follows the installation URL: a plain-HTTP (local dev) backend
+      // needs ws://, an HTTPS install needs wss://.
+      webSocketUrl: buildWebSocketUrl(baseUrl, {
+        secure: state.settings.installationUrl
+          ? !isPlainHttpUrl(state.settings.installationUrl)
+          : true,
+      }),
+    },
   };
 };
 

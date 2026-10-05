@@ -20,7 +20,9 @@ import {
   transformTypingData,
   transformContact,
 } from './camelCaseKeys';
-import { setCurrentUserAvailability } from '@/store/auth/authSlice';
+import { logout, setCurrentUserAvailability } from '@/store/auth/authSlice';
+import { showToast } from '@/utils/toastUtils';
+import I18n from '@/i18n';
 
 interface ActionCableConfig {
   pubSubToken: string;
@@ -50,6 +52,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'contact.updated': this.onContactUpdate,
       'contact.deleted': this.onContactDelete,
       'presence.update': this.onPresenceUpdate,
+      'user:logout': this.onForcedLogout,
 
       // TODO: Handle all these events later
       // 'conversation.contact_changed': this.onConversationContactChange,
@@ -163,6 +166,14 @@ class ActionCableConnector extends BaseActionCableConnector {
       this.clearTimer(Number(conversationId));
     });
     this.CancelTyping = {};
+  };
+
+  // The server invalidated this session (e.g. it was revoked elsewhere). The
+  // web client logs out on the same event (actionCable.js onLogout); routing
+  // through auth/logout lets the logout middleware run the full teardown.
+  onForcedLogout = () => {
+    showToast({ message: I18n.t('ERRORS.SESSION_EXPIRED') });
+    store.dispatch(logout());
   };
 
   onPresenceUpdate = (data: PresenceUpdateData) => {
