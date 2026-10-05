@@ -60,6 +60,44 @@ describe('AuthService', () => {
 
       await expect(AuthService.login(credentials)).rejects.toThrow(error);
     });
+
+    it('raises SessionLimitError with the tracked sessions on a 409 session-limit body', async () => {
+      const credentials = { email: 'test@example.com', password: 'password' };
+      const sessions = [{ id: 41, browser_name: 'Chrome', created_at: '2026-10-01T09:00:00Z' }];
+      const conflictError = {
+        response: { status: 409, data: { sessions_limit_reached: true, sessions } },
+      };
+
+      (apiService.post as jest.Mock).mockRejectedValueOnce(conflictError);
+
+      await expect(AuthService.login(credentials)).rejects.toMatchObject({
+        name: 'SessionLimitError',
+        sessions,
+      });
+    });
+
+    it('rethrows other 409 bodies and non-409 failures unchanged', async () => {
+      const credentials = { email: 'test@example.com', password: 'password' };
+      const other409 = { response: { status: 409, data: { errors: ['nope'] } } };
+      const unauthorized = { response: { status: 401, data: { errors: ['bad'] } } };
+
+      (apiService.post as jest.Mock).mockRejectedValueOnce(other409);
+      await expect(AuthService.login(credentials)).rejects.toBe(other409);
+
+      (apiService.post as jest.Mock).mockRejectedValueOnce(unauthorized);
+      await expect(AuthService.login(credentials)).rejects.toBe(unauthorized);
+    });
+
+    it('sends the revoke params with the retry credentials', async () => {
+      const credentials = { email: 'test@example.com', password: 'password', revokeSessionId: 41 };
+      const mockResponse = { data: { data: mockUser }, headers: mockHeaders };
+
+      (apiService.post as jest.Mock).mockResolvedValueOnce(mockResponse);
+
+      await AuthService.login(credentials);
+
+      expect(apiService.post).toHaveBeenCalledWith('auth/sign_in', credentials);
+    });
   });
 
   describe('getProfile', () => {

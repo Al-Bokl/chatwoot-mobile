@@ -1,26 +1,25 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { authActions } from './authActions';
 import { User } from '@/types/User';
-import { AuthHeaders } from './authTypes';
+import { AuthHeaders, LimitedSession } from './authTypes';
 export interface AuthState {
   user: User | null;
-  accessToken: string | null;
   uiFlags: {
     isLoggingIn: boolean;
-    isResettingPassword: boolean;
   };
   headers: AuthHeaders | null;
   error: string | null;
+  /** Sessions offered for revocation when the backend answers login with 409. */
+  sessionLimitSessions: LimitedSession[] | null;
 }
 const initialState: AuthState = {
   user: null,
-  accessToken: null,
   uiFlags: {
     isLoggingIn: false,
-    isResettingPassword: false,
   },
   headers: null,
   error: null,
+  sessionLimitSessions: null,
 };
 export const authSlice = createSlice({
   name: 'auth',
@@ -31,16 +30,15 @@ export const authSlice = createSlice({
     },
     resetAuth: state => {
       state.user = null;
-      state.accessToken = null;
       state.headers = null;
       state.error = null;
+      state.sessionLimitSessions = null;
       state.uiFlags = {
         isLoggingIn: false,
-        isResettingPassword: false,
       };
     },
-    clearAuthError: state => {
-      state.error = null;
+    clearSessionLimit: state => {
+      state.sessionLimitSessions = null;
     },
     setCurrentUserAvailability(state, action) {
       const { users } = action.payload;
@@ -98,12 +96,14 @@ export const authSlice = createSlice({
       .addCase(authActions.login.pending, state => {
         state.uiFlags.isLoggingIn = true;
         state.error = null;
+        state.sessionLimitSessions = null;
       })
       .addCase(authActions.login.fulfilled, (state, action) => {
         state.user = action.payload.user;
         state.headers = action.payload.headers;
         state.uiFlags.isLoggingIn = false;
         state.error = null;
+        state.sessionLimitSessions = null;
       })
       .addCase(authActions.getProfile.fulfilled, (state, action) => {
         // Keep the locally selected account if a switch's profile refresh resolves with a
@@ -124,18 +124,15 @@ export const authSlice = createSlice({
       .addCase(authActions.login.rejected, (state, action) => {
         state.uiFlags.isLoggingIn = false;
         state.error = action.payload?.errors[0] ?? null;
+        state.sessionLimitSessions = action.payload?.sessionLimitSessions ?? null;
       })
       .addCase(authActions.resetPassword.pending, state => {
-        state.uiFlags.isResettingPassword = true;
         state.error = null;
       })
-      .addCase(authActions.resetPassword.fulfilled, (state, action) => {
-        state.uiFlags.isResettingPassword = false;
+      .addCase(authActions.resetPassword.fulfilled, state => {
         state.error = null;
       })
-      .addCase(authActions.resetPassword.rejected, (state, action) => {
-        state.uiFlags.isResettingPassword = false;
-      })
+      .addCase(authActions.resetPassword.rejected, () => {})
       .addCase(authActions.updateAvailability.fulfilled, (state, action) => {
         state.user = {
           ...state.user,
@@ -150,6 +147,6 @@ export const {
   setHeaders,
   resetAuth,
   setCurrentUserAvailability,
-  clearAuthError,
+  clearSessionLimit,
 } = authSlice.actions;
 export default authSlice.reducer;

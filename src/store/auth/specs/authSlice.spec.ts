@@ -1,4 +1,9 @@
-import authReducer, { logout, resetAuth, setAccount } from '@/store/auth/authSlice';
+import authReducer, {
+  logout,
+  resetAuth,
+  setAccount,
+  clearSessionLimit,
+} from '@/store/auth/authSlice';
 import { mockUser } from './authMockData';
 import { AuthState } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
@@ -28,14 +33,29 @@ jest.mock('@/services/APIService', () => ({
 describe('Auth Slice', () => {
   const initialState: AuthState = {
     user: null,
-    accessToken: null,
     uiFlags: {
       isLoggingIn: false,
-      isResettingPassword: false,
     },
     headers: null,
     error: null,
+    sessionLimitSessions: null,
   };
+
+  const limitedSessions = [
+    {
+      id: 41,
+      browser_name: 'Chrome',
+      browser_version: '126.0',
+      device_name: 'iPhone',
+      platform_name: 'iOS',
+      platform_version: '17.5',
+      ip_address: '1.2.3.4',
+      city: 'Riyadh',
+      country: 'SA',
+      last_activity_at: '2026-10-05T10:00:00Z',
+      created_at: '2026-10-01T09:00:00Z',
+    },
+  ];
 
   const loggedInState = {
     ...initialState,
@@ -52,7 +72,6 @@ describe('Auth Slice', () => {
       availability_status: 'online' as AvailabilityStatus,
       type: 'user',
     },
-    accessToken: 'token',
     headers: { 'access-token': 'token', uid: 'uid', client: 'client' },
   };
 
@@ -101,6 +120,54 @@ describe('Auth Slice', () => {
 
       expect(state.uiFlags.isLoggingIn).toBe(false);
       expect(state.error).toBe(error);
+      expect(state.sessionLimitSessions).toBeNull();
+    });
+  });
+
+  describe('session limit (409)', () => {
+    it('stores the offered sessions when login is rejected by the session limit', () => {
+      const action = {
+        type: authActions.login.rejected.type,
+        payload: { success: false, errors: [], sessionLimitSessions: limitedSessions },
+      };
+      const state = authReducer(initialState, action);
+
+      expect(state.error).toBeNull();
+      expect(state.uiFlags.isLoggingIn).toBe(false);
+      expect(state.sessionLimitSessions).toEqual(limitedSessions);
+    });
+
+    it('clears the offered sessions on a new login attempt', () => {
+      const limitedState = {
+        ...initialState,
+        sessionLimitSessions: limitedSessions,
+        uiFlags: { isLoggingIn: true },
+      };
+      const state = authReducer(limitedState, { type: authActions.login.pending.type });
+      expect(state.sessionLimitSessions).toBeNull();
+    });
+
+    it('clears the offered sessions on a fulfilled login', () => {
+      const limitedState = { ...initialState, sessionLimitSessions: limitedSessions };
+      const state = authReducer(limitedState, {
+        type: authActions.login.fulfilled.type,
+        payload: { user: loggedInState.user, headers: loggedInState.headers },
+      });
+      expect(state.sessionLimitSessions).toBeNull();
+      expect(state.user).toBeTruthy();
+    });
+
+    it('clears the offered sessions through clearSessionLimit (cancel)', () => {
+      const limitedState = { ...initialState, sessionLimitSessions: limitedSessions };
+      const state = authReducer(limitedState, clearSessionLimit());
+      expect(state.sessionLimitSessions).toBeNull();
+      expect(state.user).toBeNull();
+    });
+
+    it('clears the offered sessions through resetAuth', () => {
+      const limitedState = { ...initialState, sessionLimitSessions: limitedSessions };
+      const state = authReducer(limitedState, resetAuth());
+      expect(state.sessionLimitSessions).toBeNull();
     });
   });
 });

@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { AuthService } from './authService';
+import { AuthService, SessionLimitError } from './authService';
 import type {
   LoginPayload,
   LoginResponse,
@@ -30,10 +30,25 @@ const createAuthThunk = <TResponse, TPayload>(
   );
 };
 export const authActions = {
-  login: createAuthThunk<LoginResponse, LoginPayload>(
+  // A dedicated implementation instead of createAuthThunk: a 409 session-limit
+  // rejection carries the tracked sessions (rendered by the login screen's
+  // session-limit sheet) and must not raise the generic error toast.
+  login: createAsyncThunk<LoginResponse, LoginPayload, { rejectValue: ApiErrorResponse }>(
     'auth/login',
-    AuthService.login,
-    I18n.t('ERRORS.AUTH'),
+    async (payload, { rejectWithValue }) => {
+      try {
+        return await AuthService.login(payload);
+      } catch (error) {
+        if (error instanceof SessionLimitError) {
+          return rejectWithValue({
+            success: false,
+            errors: [],
+            sessionLimitSessions: error.sessions,
+          });
+        }
+        return rejectWithValue(handleApiError(error, I18n.t('ERRORS.AUTH')));
+      }
+    },
   ),
 
   getProfile: createAuthThunk<ProfileResponse, void>('auth/getProfile', () =>

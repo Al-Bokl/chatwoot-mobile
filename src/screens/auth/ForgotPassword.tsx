@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Animated, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +22,10 @@ type FormData = {
 
 const ForgotPassword = () => {
   const dispatch = useAppDispatch();
+  // Local pending/success state — the auth slice intentionally carries no
+  // reset-password status, so the screen tracks it around the thunk promise.
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     dispatch(resetAuth());
@@ -35,8 +39,18 @@ const ForgotPassword = () => {
 
   const onSubmit = async (data: FormData) => {
     const { email } = data;
-    dispatch(authActions.resetPassword({ email }));
+    setIsSubmitting(true);
+    setSuccessMessage('');
     AnalyticsHelper.track(ACCOUNT_EVENTS.FORGOT_PASSWORD);
+    try {
+      await dispatch(authActions.resetPassword({ email })).unwrap();
+      setSuccessMessage(i18n.t('FORGOT_PASSWORD.SUCCESS_MESSAGE'));
+    } catch {
+      // Rejections are already surfaced by the thunk's error handler
+      // (handleApiError toasts the server error or a generic message).
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -85,9 +99,15 @@ const ForgotPassword = () => {
           />
 
           <Button
-            text={i18n.t('FORGOT_PASSWORD.RESET_HERE')}
+            text={i18n.t(isSubmitting ? 'FORGOT_PASSWORD.RESETTING' : 'FORGOT_PASSWORD.RESET_HERE')}
             handlePress={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
           />
+          {successMessage ? (
+            <Animated.Text style={tailwind.style('pt-4 text-center text-sm text-green-800')}>
+              {successMessage}
+            </Animated.Text>
+          ) : null}
         </Animated.ScrollView>
       </View>
     </SafeAreaView>

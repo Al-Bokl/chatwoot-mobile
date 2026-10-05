@@ -3,13 +3,18 @@ import { RootState } from '@/store';
 import { Account } from '@/types/Account';
 import { isSuperAdmin } from '@/utils/permissionUtils';
 
-export const selectAuth = (state: RootState) => state.auth;
+const selectAuth = (state: RootState) => state.auth;
 
 export const selectAuthHeaders = createSelector(selectAuth, auth => auth.headers);
 
 export const selectUser = createSelector(selectAuth, auth => auth.user);
 
 export const selectIsLoggingIn = createSelector(selectAuth, auth => auth.uiFlags.isLoggingIn);
+
+export const selectSessionLimitSessions = createSelector(
+  selectAuth,
+  auth => auth.sessionLimitSessions,
+);
 
 export const selectLoggedIn = createSelector(selectAuth, auth => auth.user !== null);
 

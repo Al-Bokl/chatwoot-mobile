@@ -1,5 +1,4 @@
 import {
-  selectAuth,
   selectAuthHeaders,
   selectUser,
   selectIsLoggingIn,
@@ -20,10 +19,6 @@ describe('Auth Selectors', () => {
       error: null,
     },
   } as unknown as RootState; // Cast mockState to RootState
-
-  it('should select auth state', () => {
-    expect(selectAuth(mockState)).toEqual(mockState.auth);
-  });
 
   it('should select auth headers', () => {
     expect(selectAuthHeaders(mockState)).toEqual(mockHeaders);
