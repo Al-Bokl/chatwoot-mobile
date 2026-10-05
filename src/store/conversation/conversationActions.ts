@@ -7,18 +7,12 @@ import type {
   MessagesPayload,
   MessagesResponse,
   ConversationListResponse,
-  ToggleConversationStatusPayload,
-  BulkActionPayload,
-  AssigneePayload,
-  AssigneeAPIResponse,
   MarkMessagesUnreadPayload,
   MarkMessageReadPayload,
   MarkMessageReadOrUnreadResponse,
-  MuteOrUnmuteConversationPayload,
   DeleteMessagePayload,
   DeleteMessageAPIResponse,
   TypingPayload,
-  ToggleConversationStatusResponse,
   SendMessageAPIResponse,
   SendMessagePayload,
   TranslateMessagePayload,
@@ -37,6 +31,7 @@ import {
   hasMessageFailedWithExternalError,
 } from '@/utils/messageUtils';
 import { transformMessage } from '@/utils/camelCaseKeys';
+import type { RootState } from '@/store';
 import { Platform } from 'react-native';
 
 const getSendMessageContentType = (file?: SendMessagePayload['file']) => {
@@ -89,9 +84,14 @@ export const conversationActions = {
   ),
   sendMessage: createAsyncThunk<SendMessageAPIResponse, SendMessagePayload>(
     'conversations/sendMessage',
-    async (sendMessagePayload, { dispatch, rejectWithValue }) => {
+    async (sendMessagePayload, { dispatch, getState, rejectWithValue }) => {
       const { conversationId } = sendMessagePayload;
       const pendingMessage = createPendingMessage(sendMessagePayload);
+      // Mirrors the web's read-on-reply: only a public reply to a conversation
+      // that was actually unread persists read state (update_last_seen).
+      // Private notes never mark the conversation read.
+      const hadUnread =
+        ((getState() as RootState).conversations.entities[conversationId]?.unreadCount ?? 0) > 0;
 
       try {
         dispatch({
@@ -120,9 +120,9 @@ export const conversationActions = {
             status: MESSAGE_STATUS.SENT,
           },
         });
-        // A conversation only counts as read once this account actually sent a message
-        // here; opening it alone never clears the unread state (server: update_last_seen).
-        dispatch(conversationActions.markMessageRead({ conversationId }));
+        if (!sendMessagePayload.private && hadUnread) {
+          dispatch(conversationActions.markMessageRead({ conversationId }));
+        }
         return response;
       } catch (error) {
         const { response } = error as AxiosError<ApiErrorResponse>;
@@ -146,8 +146,12 @@ export const conversationActions = {
   ),
   retryMessage: createAsyncThunk<SendMessageAPIResponse, Message>(
     'conversations/retryMessage',
-    async (failedMessage, { dispatch, rejectWithValue }) => {
+    async (failedMessage, { dispatch, getState, rejectWithValue }) => {
       const { conversationId, id } = failedMessage;
+      // Same read-on-reply rule as sendMessage: a retried note never marks the
+      // conversation read, and a read conversation stays read.
+      const hadUnread =
+        ((getState() as RootState).conversations.entities[conversationId]?.unreadCount ?? 0) > 0;
 
       try {
         dispatch({
@@ -182,9 +186,9 @@ export const conversationActions = {
             status: MESSAGE_STATUS.SENT,
           },
         });
-        // A conversation only counts as read once this account actually sent a message
-        // here; opening it alone never clears the unread state (server: update_last_seen).
-        dispatch(conversationActions.markMessageRead({ conversationId }));
+        if (!failedMessage.private && hadUnread) {
+          dispatch(conversationActions.markMessageRead({ conversationId }));
+        }
         return response;
       } catch (error) {
         const { response } = error as AxiosError<ApiErrorResponse>;
@@ -199,40 +203,6 @@ export const conversationActions = {
             status: MESSAGE_STATUS.FAILED,
           },
         });
-        if (!response) {
-          throw error;
-        }
-        return rejectWithValue(response.data);
-      }
-    },
-  ),
-  toggleConversationStatus: createAsyncThunk<
-    ToggleConversationStatusResponse,
-    ToggleConversationStatusPayload
-  >('conversations/toggleConversationStatus', async (payload, { rejectWithValue }) => {
-    try {
-      return await ConversationService.toggleConversationStatus(payload);
-    } catch (error) {
-      const { response } = error as AxiosError<ApiErrorResponse>;
-      if (!response) {
-        throw error;
-      }
-      return rejectWithValue(response.data);
-    }
-  }),
-  bulkAction: createAsyncThunk<void, BulkActionPayload>(
-    'conversations/bulkAction',
-    async (payload, { rejectWithValue }) => {
-      await ConversationService.bulkAction(payload);
-    },
-  ),
-  assignConversation: createAsyncThunk<AssigneeAPIResponse, AssigneePayload>(
-    'conversations/assignConversation',
-    async (payload, { rejectWithValue }) => {
-      try {
-        return await ConversationService.assignConversation(payload);
-      } catch (error) {
-        const { response } = error as AxiosError<ApiErrorResponse>;
         if (!response) {
           throw error;
         }
@@ -269,24 +239,6 @@ export const conversationActions = {
       }
       return rejectWithValue(response.data);
     }
-  }),
-  muteConversation: createAsyncThunk<
-    {
-      conversationId: number;
-    },
-    MuteOrUnmuteConversationPayload
-  >('conversations/muteConversation', async (payload, { rejectWithValue }) => {
-    await ConversationService.muteConversation(payload);
-    return { conversationId: payload.conversationId };
-  }),
-  unmuteConversation: createAsyncThunk<
-    {
-      conversationId: number;
-    },
-    MuteOrUnmuteConversationPayload
-  >('conversations/unmuteConversation', async (payload, { rejectWithValue }) => {
-    await ConversationService.unmuteConversation(payload);
-    return { conversationId: payload.conversationId };
   }),
   deleteMessage: createAsyncThunk<DeleteMessageAPIResponse, DeleteMessagePayload>(
     'conversations/deleteMessage',

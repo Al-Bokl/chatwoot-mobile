@@ -3,6 +3,7 @@ import conversationFilterReducer, {
   resetFilters,
   selectFilters,
   defaultFilterState,
+  resetFilterStateToSafe,
 } from '../conversationFilterSlice';
 import { buildConversationListPayload } from '@/utils/conversationUtils';
 import { RootState } from '@/store';
@@ -19,7 +20,7 @@ describe('conversationFilter reducer', () => {
       expect(defaultFilterState).toEqual({
         assignee_type: 'all',
         status: 'unread',
-        sort_by: 'latest',
+        sort_by: 'last_activity_at_desc',
         inbox_id: '0',
       });
     });
@@ -29,7 +30,7 @@ describe('conversationFilter reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
         inboxId: 0,
         unread: true,
       });
@@ -79,6 +80,35 @@ describe('conversationFilter reducer', () => {
       } as RootState;
 
       expect(selectFilters(mockState)).toEqual(defaultFilterState);
+    });
+  });
+
+  describe('resetFilterStateToSafe (sort migration)', () => {
+    it('translates persisted legacy sort values to the current backend scheme', () => {
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'latest' }, [], true).sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'sort_on_created_at' }, [], true)
+          .sort_by,
+      ).toBe('created_at_asc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'sort_on_priority' }, [], true)
+          .sort_by,
+      ).toBe('priority_desc');
+    });
+
+    it('keeps current backend sort values untouched', () => {
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'created_at_desc' }, [], true)
+          .sort_by,
+      ).toBe('created_at_desc');
+    });
+
+    it('resets unknown sort values to the default instead of sending them to the API', () => {
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'nonsense' }, [], true).sort_by,
+      ).toBe(defaultFilterState.sort_by);
     });
   });
 });

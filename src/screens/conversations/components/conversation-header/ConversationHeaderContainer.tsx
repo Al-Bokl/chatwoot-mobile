@@ -26,6 +26,7 @@ import { ConversationFilterBar } from '../conversation-filters';
 import { ConversationHeaderPresenter } from './ConversationHeaderPresenter';
 
 import { useAppDispatch, useAppSelector } from '@/hooks';
+import { shallowEqual } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { StackActions } from '@react-navigation/native';
 
@@ -48,8 +49,13 @@ export const ConversationHeader = () => {
   const userId = useAppSelector(selectUserId);
   const navigation = useNavigation();
 
-  const allConversations = useAppSelector(state =>
-    getFilteredConversations(state, filters, userId),
+  const allConversations = useAppSelector(
+    state => getFilteredConversations(state, filters, userId),
+    // Every store dispatch that touches any conversation entity produces a fresh
+    // array here; the content-compare keeps unrelated updates (presence, typing,
+    // labels, an unchanged-order entity edit) from re-rendering the header and
+    // re-running the (sorted) selector. Same rationale as the list screen.
+    shallowEqual,
   );
 
   const selectedConversations = useAppSelector(selectSelectedConversations);

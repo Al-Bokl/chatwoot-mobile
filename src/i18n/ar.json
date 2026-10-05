@@ -34,7 +34,9 @@
   "FORGOT_PASSWORD": {
     "RESET_HERE": "إعادة تعيين كلمة المرور",
     "TITLE": "هل نسيت كلمة المرور؟",
-    "SUB_TITLE": "لا تقلق، سنهتم بذلك"
+    "SUB_TITLE": "لا تقلق، سنهتم بذلك",
+    "RESETTING": "جارٍ إرسال رابط إعادة التعيين…",
+    "SUCCESS_MESSAGE": "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا لك رابط إعادة تعيين كلمة المرور."
   },
   "CONVERSATION": {
     "HEADER": {
@@ -200,6 +202,7 @@
       "FORWARD": "إعادة توجيه",
       "TRANSLATE": "ترجمة"
     },
+    "DELETE_MESSAGE_CONFIRM": "حذف هذه الرسالة؟ لا يمكن التراجع عن هذا الإجراء.",
     "EMAIL_HEADER": {
       "FROM": "من",
       "TO": "إلى",
@@ -292,7 +295,11 @@
     "SET_THEME": "المظهر",
     "THEME_SYSTEM": "حسب النظام",
     "THEME_LIGHT": "فاتح",
-    "THEME_DARK": "داكن"
+    "THEME_DARK": "داكن",
+    "LOGOUT_CONFIRM_TITLE": "تسجيل الخروج",
+    "LOGOUT_CONFIRM_DESCRIPTION": "ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى محادثاتك.",
+    "LOGOUT_CONFIRM_CANCEL": "إلغاء",
+    "LOGOUT_CONFIRM_LOGOUT": "تسجيل الخروج"
   },
   "NOTIFICATION": {
     "HEADER_TITLE": "الإشعارات",
@@ -539,7 +546,26 @@
     "TABS_CONVERSATIONS": "قائمة المحادثات",
     "TABS_NOTIFICATIONS": "صندوق الإشعارات",
     "TABS_SETTINGS": "الإعدادات",
-    "BACK": "رجوع"
+    "BACK": "رجوع",
+    "SEARCH": "البحث في المحادثات",
+    "SELECT_ALL": "تحديد جميع المحادثات",
+    "CLEAR_FILTERS": "مسح عوامل التصفية",
+    "FILTERS": "عوامل التصفية",
+    "CLOSE": "إغلاق",
+    "CONVERSATION_ROW": "محادثة مع %{name}",
+    "RECORD_PAUSE": "إيقاف التسجيل مؤقتًا",
+    "RECORD_RESUME": "متابعة التسجيل",
+    "RECORD_CANCEL": "إلغاء التسجيل",
+    "RECORD_SEND": "إرسال التسجيل",
+    "PLAY_AUDIO": "تشغيل الرسالة الصوتية",
+    "PAUSE_AUDIO": "إيقاف الرسالة الصوتية مؤقتًا",
+    "PLAY_VIDEO": "تشغيل الفيديو",
+    "DELETE_ATTACHMENT": "حذف المرفق",
+    "ADD_OPTIONS": "خيارات إضافية",
+    "COPILOT": "المساعد الذكي",
+    "RECORD_VOICE_NOTE": "تسجيل رسالة صوتية",
+    "CLOSE_REPLY_PREVIEW": "إغلاق معاينة الرد",
+    "CLEAR_RECENT_SEARCHES": "مسح عمليات البحث الأخيرة"
   },
   "TIME": {
     "NOW": "الآن",
@@ -552,5 +578,20 @@
   },
   "CONNECTION": {
     "OFFLINE": "أنت غير متصل — جارٍ إعادة الاتصال…"
+  },
+  "SESSION_LIMIT": {
+    "TITLE": "تم الوصول إلى الحد الأقصى للجلسات",
+    "DESCRIPTION": "يحتوي حسابك على عدد كبير من الجلسات النشطة. أنهِ إحدى الجلسات لتسجيل الدخول من هنا.",
+    "UNKNOWN_DEVICE": "جهاز غير معروف",
+    "STARTED": "بدأت في",
+    "END_THIS_SESSION": "إنهاء وتسجيل الدخول",
+    "END_ALL_SESSIONS": "إنهاء جميع الجلسات وتسجيل الدخول",
+    "CANCEL": "إلغاء"
+  },
+  "ATTACHMENTS": {
+    "IMAGE_ATTACH_FAILED": "تعذّر إرفاق الصورة. حاول مرة أخرى.",
+    "FILE_ATTACH_FAILED": "تعذّر إرفاق الملف. حاول مرة أخرى.",
+    "CAMERA_PERMISSION_DENIED": "يلزم منح إذن الكاميرا لالتقاط الصور. فعِّله من الإعدادات.",
+    "CAMERA_UNAVAILABLE": "الكاميرا غير متاحة على هذا الجهاز."
   }
 }

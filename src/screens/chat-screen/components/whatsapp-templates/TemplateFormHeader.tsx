@@ -29,6 +29,8 @@ const TemplateFormHeader = ({ title, canSend, onBack, onSend }: TemplateFormHead
       <Pressable
         onPress={onBack}
         hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.BACK')}
         style={tailwind.style('items-center justify-center w-5 h-5')}>
         <DirectionalBackIcon size={16} />
       </Pressable>
@@ -43,6 +45,8 @@ const TemplateFormHeader = ({ title, canSend, onBack, onSend }: TemplateFormHead
         <Pressable
           onPress={handleSend}
           disabled={!canSend}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canSend }}
           {...handlers}
           style={tailwind.style(
             'px-3 py-[7px] rounded-lg flex-row items-center justify-center min-w-[60px] min-h-[32px]',

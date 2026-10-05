@@ -13,6 +13,7 @@ import { Icon } from '@/components-next/common';
 import { SparkleIcon, AnimatedSparkleIcon } from '@/svg-icons';
 import { useScaleAnimation } from '@/utils';
 import { tailwind } from '@/theme';
+import i18n from '@/i18n';
 
 type CopilotButtonProps = PressableProps & {
   isActive?: boolean;
@@ -55,6 +56,9 @@ export const CopilotButton = ({
       layout={LinearTransition.springify().mass(1).damping(15).stiffness(105)}
       style={animatedStyle}>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.COPILOT')}
+        accessibilityState={{ disabled: !!props.disabled }}
         {...props}
         style={({ pressed }) => [tailwind.style(pressed ? 'opacity-70' : '')]}
         {...(props.disabled ? {} : handlers)}>

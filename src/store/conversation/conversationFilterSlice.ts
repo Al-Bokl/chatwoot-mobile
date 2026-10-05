@@ -9,9 +9,33 @@ export type FilterState = Record<ConversationFilterOptions, string>;
 export const defaultFilterState: FilterState = {
   assignee_type: 'all',
   status: 'unread',
-  sort_by: 'latest',
+  sort_by: 'last_activity_at_desc',
   inbox_id: '0',
 };
+
+// Conversations::SortService removed the legacy aliases ('latest',
+// 'sort_on_created_at', 'sort_on_priority') in v3.5.0 and silently falls back
+// to latest-activity for unknown values. Translating persisted values here
+// keeps the stored filter's meaning instead of letting the sort silently
+// stop working; anything outside the current backend scheme falls back to the
+// default.
+const LEGACY_SORT_BY_MAP: Record<string, string> = {
+  latest: 'last_activity_at_desc',
+  sort_on_created_at: 'created_at_asc',
+  sort_on_priority: 'priority_desc',
+};
+const ALLOWED_SORT_BY = [
+  'last_activity_at_asc',
+  'last_activity_at_desc',
+  'created_at_asc',
+  'created_at_desc',
+  'priority_asc',
+  'priority_desc',
+  'waiting_since_asc',
+  'waiting_since_desc',
+  'priority_desc_created_at_asc',
+  'unread',
+];
 
 interface ConversationFilterState {
   filters: FilterState;
@@ -43,6 +67,11 @@ export const resetFilterStateToSafe = (
   if (!allowedStatuses.includes(safeFilters.status)) {
     safeFilters.status = defaultFilterState.status;
   }
+  safeFilters.sort_by =
+    LEGACY_SORT_BY_MAP[safeFilters.sort_by] ??
+    (ALLOWED_SORT_BY.includes(safeFilters.sort_by)
+      ? safeFilters.sort_by
+      : defaultFilterState.sort_by);
   return safeFilters;
 };
 

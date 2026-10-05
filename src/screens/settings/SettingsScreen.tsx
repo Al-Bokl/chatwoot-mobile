@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
-import { Text, Pressable, ScrollView } from 'react-native';
+import { Alert, Text, Pressable, ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 // import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -14,6 +13,7 @@ import { switchAccount } from '@/utils/accountUtils';
 import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
 import { tailwind } from '@/theme';
+import { useSafeTopInset } from '@/hooks/useSafeTopInset';
 import { ScreenStatusBar } from '@/components-next/common';
 
 import {
@@ -64,6 +64,10 @@ const appVersionDetails = buildNumber ? `${appVersion} (${buildNumber})` : appVe
 const SettingsScreen = () => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
+  // Clamped top padding instead of SafeAreaView edges=['top']: the native view's
+  // padding comes from a draw-gated measure that can cache a transient 0 on
+  // Android cold start and never self-corrects while the screen is idle.
+  const safeTopInset = useSafeTopInset();
   const tabBarHeight = useTabBarHeight();
   const availabilityStatus =
     (useSelector(selectCurrentUserAvailability) as AvailabilityStatus) || 'offline';
@@ -153,10 +157,25 @@ const SettingsScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLocale]);
 
+  // Logout is destructive (clears the session) — confirm before dispatching.
   const onClickLogout = useCallback(async () => {
-    await AsyncStorage.removeItem('cwCookie');
-    await RecentSearches.clearAll();
-    dispatch(logout());
+    Alert.alert(
+      i18n.t('SETTINGS.LOGOUT_CONFIRM_TITLE'),
+      i18n.t('SETTINGS.LOGOUT_CONFIRM_DESCRIPTION'),
+      [
+        { text: i18n.t('SETTINGS.LOGOUT_CONFIRM_CANCEL'), style: 'cancel' },
+        {
+          text: i18n.t('SETTINGS.LOGOUT_CONFIRM_LOGOUT'),
+          style: 'destructive',
+          onPress: async () => {
+            await AsyncStorage.removeItem('cwCookie');
+            await RecentSearches.clearAll();
+            dispatch(logout());
+          },
+        },
+      ],
+      { cancelable: true },
+    );
   }, [dispatch]);
 
   const availabilityEntry: GenericListType = {
@@ -221,7 +240,11 @@ const SettingsScreen = () => {
   ];
 
   return (
-    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white font-inter-normal-20')}>
+    <View
+      style={[
+        tailwind.style('flex-1 bg-white font-inter-normal-20'),
+        { paddingTop: safeTopInset },
+      ]}>
       <ScreenStatusBar />
       <SettingsHeader />
       <Animated.ScrollView
@@ -305,7 +328,7 @@ const SettingsScreen = () => {
           <DebugActions />
         </Sheet>
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 };
 

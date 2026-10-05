@@ -36,8 +36,6 @@ export interface Conversation {
   // Deprecated
   timestamp: UnixTimestamp;
   updatedAt?: UnixTimestamp;
-  localStatusUpdatedAt?: UnixTimestamp;
-  localStatusPreviousStatus?: ConversationStatus;
 
   slaPolicyId: number | null;
 
@@ -50,6 +48,8 @@ export interface ConversationListMeta {
   mineCount: number;
   unassignedCount: number;
   allCount: number;
+  /** Authoritative end-of-list signal from conversations#index; absent on older payloads. */
+  hasMore?: boolean;
 }
 
 export interface ConversationAdditionalAttributes {

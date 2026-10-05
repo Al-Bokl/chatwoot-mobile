@@ -5,6 +5,7 @@ import { useVideoPlayer, VideoView, type VideoPlayerStatus } from 'expo-video';
 import { Image } from 'expo-image';
 import { tailwind } from '@/theme';
 import { Spinner } from '@/components-next/spinner';
+import i18n from '@/i18n';
 
 type VideoBubbleProps = {
   videoSrc: string;
@@ -74,6 +75,8 @@ export const VideoBubblePlayer = (props: VideoPlayerProps) => {
           style={tailwind.style('absolute inset-0 flex items-center justify-center')}>
           <Pressable
             onPress={handlePlayPress}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('A11Y.PLAY_VIDEO')}
             style={tailwind.style('h-full w-full flex items-center justify-center')}>
             <Image
               source={require('../../../../assets/local/PlayIcon.png')} // eslint-disable-line @typescript-eslint/no-require-imports
@@ -133,6 +136,8 @@ export const VideoThumbnail = (props: VideoBubbleProps) => {
       ) : (
         <Pressable
           onPress={handlePlayPress}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('A11Y.PLAY_VIDEO')}
           style={tailwind.style('absolute inset-0 flex items-center justify-center')}>
           <Image
             source={require('../../../../assets/local/PlayIcon.png')} // eslint-disable-line @typescript-eslint/no-require-imports

@@ -102,7 +102,11 @@ const LeftSlot = ({
       <Animated.View
         style={[tailwind.style('absolute inset-0 flex-row items-center'), searchStyle]}
         pointerEvents={searchActive ? 'auto' : 'none'}>
-        <Pressable onPress={onLeftIconPress} hitSlop={16}>
+        <Pressable
+          onPress={onLeftIconPress}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('A11Y.SEARCH')}
+          hitSlop={16}>
           <Icon size={24} icon={<SearchIcon stroke={tailwind.color('text-gray-800')} />} />
         </Pressable>
       </Animated.View>
@@ -110,7 +114,12 @@ const LeftSlot = ({
       <Animated.View
         style={[tailwind.style('absolute inset-0 flex-row items-center'), selectStyle]}
         pointerEvents={selectActive ? 'auto' : 'none'}>
-        <Pressable onPress={onLeftIconPress} hitSlop={16}>
+        <Pressable
+          onPress={onLeftIconPress}
+          accessibilityRole="checkbox"
+          accessibilityLabel={i18n.t('A11Y.SELECT_ALL')}
+          accessibilityState={{ checked: isSelectedAll }}
+          hitSlop={16}>
           <Icon
             size={24}
             icon={
@@ -127,7 +136,13 @@ const LeftSlot = ({
       <Animated.View
         style={[tailwind.style('absolute inset-0 flex-row items-center'), clearStyle]}
         pointerEvents={clearActive ? 'auto' : 'none'}>
-        <Pressable onPress={onClearFilter} disabled={filtersAppliedCount === 0} {...handlers}>
+        <Pressable
+          onPress={onClearFilter}
+          disabled={filtersAppliedCount === 0}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('A11Y.CLEAR_FILTERS')}
+          accessibilityState={{ disabled: filtersAppliedCount === 0 }}
+          {...handlers}>
           <Animated.View style={animatedStyle}>
             <Text
               style={tailwind.style(
@@ -153,7 +168,15 @@ const RightSection = ({
 
   return (
     <Animated.View style={tailwind.style('flex-1 items-end')}>
-      <Pressable onPress={onRightIconPress} hitSlop={16}>
+      <Pressable
+        onPress={onRightIconPress}
+        accessibilityRole="button"
+        accessibilityLabel={
+          currentState === 'Filter' || currentState === 'Select'
+            ? i18n.t('A11Y.CLOSE')
+            : i18n.t('A11Y.FILTERS')
+        }
+        hitSlop={16}>
         {currentState === 'Filter' || currentState === 'Select' ? (
           <Animated.View exiting={exiting} entering={entering}>
             <Icon size={24} icon={<CloseIcon />} />

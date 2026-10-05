@@ -19,7 +19,8 @@ export const AVAILABILITY_STATUS_LIST = [
   { statusColor: 'bg-gray-800', status: 'offline' },
 ];
 
-export const MAXIMUM_FILE_UPLOAD_SIZE = 20;
+// Web dashboard parity (shared/helpers/FileHelper.js DEFAULT_MAXIMUM_FILE_UPLOAD_SIZE).
+export const MAXIMUM_FILE_UPLOAD_SIZE = 40;
 
 export const MESSAGE_TYPES = {
   INCOMING: 0,

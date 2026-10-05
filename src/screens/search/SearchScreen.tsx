@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo } from 'react';
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Tabs, type TabItem } from '@/components-next/common/tabs';
 
 import { tailwind } from '@/theme';
+import { useSafeTopInset } from '@/hooks/useSafeTopInset';
 import { useSearchScreen } from './hooks/useSearchScreen';
 import { SearchHeader } from './components/header/SearchHeader';
 import { SearchContent } from './components/views/SearchContent';
@@ -15,6 +15,10 @@ import { createRenderItem } from './utils/renderItem';
 import i18n from 'i18n';
 
 const SearchScreen = () => {
+  // Clamped top padding instead of SafeAreaView edges=['top']: the native view's
+  // padding comes from a draw-gated measure that can cache a transient 0 on
+  // Android cold start and never self-corrects while the screen is idle.
+  const safeTopInset = useSafeTopInset();
   const {
     searchText,
     recentSearches,
@@ -76,7 +80,7 @@ const SearchScreen = () => {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+    <View style={[tailwind.style('flex-1 bg-white'), { paddingTop: safeTopInset }]}>
       <SearchHeader
         searchText={searchText}
         isLoading={isLoading}
@@ -113,7 +117,7 @@ const SearchScreen = () => {
           renderItem={renderItem}
         />
       </FadeInView>
-    </SafeAreaView>
+    </View>
   );
 };
 

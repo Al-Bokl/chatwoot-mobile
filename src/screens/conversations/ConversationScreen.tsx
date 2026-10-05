@@ -10,7 +10,6 @@ import {
   View,
 } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useIsFocused } from '@react-navigation/native';
 
@@ -34,6 +33,7 @@ import { tailwind } from '@/theme';
 import { ScreenStatusBar } from '@/components-next/common';
 import { Conversation } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
+import { useSafeTopInset } from '@/hooks/useSafeTopInset';
 import {
   selectBottomSheetState,
   selectCurrentState,
@@ -41,8 +41,8 @@ import {
   setCurrentState,
 } from '@/store/conversation/conversationHeaderSlice';
 import { clearSelection } from '@/store/conversation/conversationSelectedSlice';
-import { resetActionState } from '@/store/conversation/conversationActionSlice';
 import { conversationActions } from '@/store/conversation/conversationActions';
+import { CONVERSATIONS_PER_PAGE } from '@/store/conversation/conversationSlice';
 import {
   selectConversationsLoading,
   selectIsAllConversationsFetched,
@@ -62,12 +62,15 @@ import {
   selectAuthHeaders,
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
-import { selectReconnectCount, selectIsConnected } from '@/store/connection/connectionSlice';
+import {
+  selectReconnectCount,
+  selectIsConnected,
+  selectIsOnline,
+} from '@/store/connection/connectionSlice';
 import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentSlice';
 import { buildConversationListPayload } from '@/utils/conversationUtils';
 
 import i18n from '@/i18n';
-import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
 import { useTabBarHeight } from '@/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -133,6 +136,8 @@ const ConversationList = () => {
   const conversationError = useAppSelector(selectConversationError);
   const reconnectCount = useAppSelector(selectReconnectCount);
   const isConnected = useAppSelector(selectIsConnected);
+  // True offline (NetInfo) — independent of the websocket state.
+  const isOnline = useAppSelector(selectIsOnline);
   // A load error is only a retryable failure for a session that can actually
   // retry: a logged-out or credential-less session must route to Login instead.
   const isLoggedIn = useAppSelector(selectLoggedIn);
@@ -216,6 +221,15 @@ const ConversationList = () => {
     });
   }, [clearAndFetchConversations, filters]);
 
+  const allConversations = useAppSelector(
+    state => getFilteredConversations(state, filters, userId),
+    // Every store dispatch that touches any conversation entity produces a fresh
+    // array here; the content-compare keeps unrelated updates (presence, typing,
+    // labels, an unchanged-order entity edit) from re-rendering the list. Rows
+    // are individually memoized and update through their own subscriptions.
+    shallowEqual,
+  );
+
   const checkAppStateAndFetchConversations = useCallback(async () => {
     const lastActiveTimestamp = await AsyncStorage.getItem(LAST_ACTIVE_TIMESTAMP_KEY);
     if (lastActiveTimestamp) {
@@ -272,7 +286,13 @@ const ConversationList = () => {
       return;
     }
     isLoadingPageRef.current = true;
-    const nextPageNumber = pageNumber + 1;
+    // The next page is derived from the boundary of the loaded pool (web's
+    // list does the same): realtime inserts/reorders shift rows between server
+    // pages, so a blind page+1 can skip a conversation entirely.
+    const nextPageNumber = Math.max(
+      pageNumber,
+      Math.floor(allConversations.length / CONVERSATIONS_PER_PAGE) + 1,
+    );
     setPageNumber(nextPageNumber);
     fetchConversations(filters, nextPageNumber).finally(() => {
       isLoadingPageRef.current = false;
@@ -292,15 +312,6 @@ const ConversationList = () => {
       setFlashListReady(true);
     }
   }, [isFlashListReady]);
-
-  const allConversations = useAppSelector(
-    state => getFilteredConversations(state, filters, userId),
-    // Every store dispatch that touches any conversation entity produces a fresh
-    // array here; the content-compare keeps unrelated updates (presence, typing,
-    // labels, an unchanged-order entity edit) from re-rendering the list. Rows
-    // are individually memoized and update through their own subscriptions.
-    shallowEqual,
-  );
 
   // Show a loader while the initial fetch is in flight (or pending start) so the empty
   // state never flashes before the first response arrives; after it completes, an empty
@@ -332,11 +343,14 @@ const ConversationList = () => {
   // a usable session, and loader/empty/error are overlays. Swapping top-level
   // branches used to unmount the whole list on every connection flip, refresh or
   // filter change, blanking it and resetting the scroll position.
-  const offlineBanner = !isConnected ? (
-    <View style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
-      <Text style={tailwind.style('text-xs text-gray-800')}>{i18n.t('CONNECTION.OFFLINE')}</Text>
-    </View>
-  ) : null;
+  // Banner shows on true offline (network-level, NetInfo) or when realtime is
+  // disconnected with the network up (existing behavior, preserved).
+  const offlineBanner =
+    !isOnline || !isConnected ? (
+      <View style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
+        <Text style={tailwind.style('text-xs text-gray-800')}>{i18n.t('CONNECTION.OFFLINE')}</Text>
+      </View>
+    ) : null;
 
   const showEmptyState = !shouldShowEmptyLoader && allConversations.length === 0;
   // The error state is reserved for authenticated sessions (guaranteed past the
@@ -407,6 +421,10 @@ const ConversationScreen = () => {
   const currentState = useAppSelector(selectCurrentState);
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
+  // Clamped top padding instead of SafeAreaView edges=['top']: the native view's
+  // padding comes from a draw-gated measure that can cache a transient 0 on
+  // Android cold start and never self-corrects while the screen is idle.
+  const safeTopInset = useSafeTopInset();
 
   const { filtersModalSheetRef } = useRefsContext();
 
@@ -416,7 +434,6 @@ const ConversationScreen = () => {
      * to avoid flickering of bottom sheet
      */
     dispatch(setBottomSheetState('none'));
-    dispatch(resetActionState());
   };
 
   // In selection mode the tab bar is hidden and becomes untappable, so a hardware back would
@@ -454,7 +471,7 @@ const ConversationScreen = () => {
   })();
 
   return (
-    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+    <View style={[tailwind.style('flex-1 bg-white'), { paddingTop: safeTopInset }]}>
       <ScreenStatusBar />
       <ConversationHeader />
       <Animated.View
@@ -478,9 +495,8 @@ const ConversationScreen = () => {
           </>
         )}
       </Sheet>
-      <ActionBottomSheet />
       <ActionTabs />
-    </SafeAreaView>
+    </View>
   );
 };
 

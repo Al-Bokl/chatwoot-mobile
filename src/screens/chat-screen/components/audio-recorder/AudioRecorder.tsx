@@ -229,6 +229,8 @@ export const AudioRecorder = ({
       )}>
       <Pressable
         onPress={deleteRecorder}
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.RECORD_CANCEL')}
         style={tailwind.style('h-10 w-10 flex items-center justify-center')}>
         <Icon icon={<Trash />} size={28} />
       </Pressable>
@@ -237,7 +239,13 @@ export const AudioRecorder = ({
           'bg-blue-800 px-3 py-[7px] rounded-2xl min-h-9 flex flex-row items-center justify-between mx-1.5',
           `w-[${recorderSegmentWidth}px]`,
         )}>
-        <Pressable onPress={toggleRecorder} hitSlop={12}>
+        <Pressable
+          onPress={toggleRecorder}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isAudioRecording ? i18n.t('A11Y.RECORD_PAUSE') : i18n.t('A11Y.RECORD_RESUME')
+          }
+          hitSlop={12}>
           {isAudioRecording ? (
             <Animated.View>
               <Icon icon={<PauseIcon fill={'white'} />} />
@@ -258,6 +266,9 @@ export const AudioRecorder = ({
       <Pressable
         disabled={isSending}
         onPress={sendRecordedMessage}
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.RECORD_SEND')}
+        accessibilityState={{ disabled: isSending }}
         style={tailwind.style('h-10 w-10 flex items-center justify-center')}>
         <Animated.View
           style={tailwind.style(

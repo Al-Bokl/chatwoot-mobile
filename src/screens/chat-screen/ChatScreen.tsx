@@ -21,7 +21,6 @@ import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 import { NotificationService, MarkAsReadPayload } from '@/store/notification/notificationService';
 import { PrimaryActorType } from '@/types/Notification';
 import { assignableAgentActions } from '@/store/assignable-agent/assignableAgentActions';
-import ActionBottomSheet from '@/navigation/tabs/ActionBottomSheet';
 import { conversationActions } from '@/store/conversation/conversationActions';
 import { clearLocalUnreadCount } from '@/store/conversation/conversationSlice';
 import { TAB_BAR_HEIGHT } from '@/constants';
@@ -137,7 +136,6 @@ const ChatScreen = (props: ChatScreenProps) => {
           messageId={messageId}>
           <ChatScreenWrapper {...props} />
         </ChatWindowProvider>
-        <ActionBottomSheet />
       </SafeAreaView>
     );
   }

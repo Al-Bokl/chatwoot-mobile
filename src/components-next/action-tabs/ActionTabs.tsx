@@ -28,56 +28,59 @@ type ActionTabBarBackgroundProps = BlurViewProps & PropsWithChildren;
 
 // Read-status toggle icons, matching the envelope frame of the status Unread icon so the
 // pair reads as one action that flips direction: check for "mark as read", dot for unread.
-const ActionMarkReadIcon = () => (
-  <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
-    <Path
-      d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
-      stroke="black"
-      strokeOpacity="0.91"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Path
-      d="m2.667 7.111 9.333 6.222 6.222-4.148"
-      stroke="black"
-      strokeOpacity="0.91"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Path
-      d="m16.7 17.8 1.8 1.8 3-3.1"
-      stroke="black"
-      strokeOpacity="0.91"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-);
+// Strokes use the `ink` token (resolved per render, not at module scope) so they flip
+// with the palette — the old literal black vanished against the dark bar background.
+const ActionMarkReadIcon = () => {
+  const ink = tailwind.color('ink');
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
+        stroke={ink}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m2.667 7.111 9.333 6.222 6.222-4.148"
+        stroke={ink}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m16.7 17.8 1.8 1.8 3-3.1"
+        stroke={ink}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+};
 
-const ActionMarkUnreadIcon = () => (
-  <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
-    <Path
-      d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
-      stroke="black"
-      strokeOpacity="0.91"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Path
-      d="m2.667 7.111 9.333 6.222 6.222-4.148"
-      stroke="black"
-      strokeOpacity="0.91"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Circle cx="19.111" cy="17.778" r="3.111" fill="black" fillOpacity="0.91" stroke="none" />
-  </Svg>
-);
+const ActionMarkUnreadIcon = () => {
+  const ink = tailwind.color('ink');
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20.444 9.778V7.111a1.778 1.778 0 0 0-1.777-1.778H4.444a1.778 1.778 0 0 0-1.777 1.778v9.778a1.778 1.778 0 0 0 1.777 1.778h8.889"
+        stroke={ink}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m2.667 7.111 9.333 6.222 6.222-4.148"
+        stroke={ink}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="19.111" cy="17.778" r="3.111" fill={ink} stroke="none" />
+    </Svg>
+  );
+};
 
 const ActionTabBarBackground = (props: ActionTabBarBackgroundProps) => {
   const { children, blurAmount, blurType, style } = props;
@@ -158,14 +161,19 @@ export const ActionTabs = () => {
   // The one bulk action every role shares. The selection picks the direction: any
   // unread row targets "mark as read"; an all-read selection flips to "mark as unread".
   const markSelectionAsRead = hasAnyUnreadConversation(selectedConversations);
-  const handleBulkToggleReadStatus = () => {
-    selectedConversations.forEach(({ id }) => {
-      dispatch(
-        markSelectionAsRead
-          ? conversationActions.markMessageRead({ conversationId: id })
-          : conversationActions.markMessagesUnread({ conversationId: id }),
-      );
-    });
+  const handleBulkToggleReadStatus = async () => {
+    // Wait for every conversation's thunk to settle, then close the bar. No
+    // spinner — per-request failures already surface through the global API
+    // error toast, so an extra summary here would just double-toast.
+    await Promise.allSettled(
+      selectedConversations.map(({ id }) =>
+        dispatch(
+          markSelectionAsRead
+            ? conversationActions.markMessageRead({ conversationId: id })
+            : conversationActions.markMessagesUnread({ conversationId: id }),
+        ).unwrap(),
+      ),
+    );
     dispatch(setCurrentState('none'));
   };
 

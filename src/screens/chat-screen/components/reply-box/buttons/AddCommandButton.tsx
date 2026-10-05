@@ -5,6 +5,7 @@ import { Icon } from '@/components-next/common';
 import { AddIcon } from '@/svg-icons';
 import { useScaleAnimation } from '@/utils';
 import { tailwind } from '@/theme';
+import i18n from '@/i18n';
 import { AddCommandButtonProps } from '../types';
 
 export const AddCommandButton = ({
@@ -28,6 +29,8 @@ export const AddCommandButton = ({
       layout={LinearTransition.springify().mass(1).damping(15).stiffness(105)}
       style={animatedStyle}>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.ADD_OPTIONS')}
         {...otherProps}
         style={({ pressed }) => [tailwind.style(pressed ? 'opacity-70' : '')]}
         {...handlers}>

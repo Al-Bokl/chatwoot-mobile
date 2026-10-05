@@ -25,6 +25,7 @@ import { selectTypingUsersByConversationId } from '@/store/conversation/conversa
 
 import { isContactTyping, getLastMessage, getTypingUsersText } from '@/utils';
 import { AnimatedNativeView } from '@/components-next/native-components';
+import i18n from '@/i18n';
 
 import { ConversationItem } from './ConversationItem';
 import { tailwind } from '@/theme';
@@ -171,7 +172,13 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
       fire for every scrolled-in or reordered row, dominate frame time and let
       stale (pre-recycling) content stay visible mid-animation. The tap
       feedback below is the preserved row animation. */}
-      <AnimatedNativeView style={[tailwind.style('flex-1'), tappedCellStyle]}>
+      <AnimatedNativeView
+        style={[tailwind.style('flex-1'), tappedCellStyle]}
+        accessibilityRole="checkbox"
+        accessibilityLabel={i18n.t('A11Y.CONVERSATION_ROW', {
+          name: contactName || senderName || '',
+        })}
+        accessibilityState={{ checked: isSelected }}>
         <ConversationItem {...viewProps} />
       </AnimatedNativeView>
     </GestureDetector>

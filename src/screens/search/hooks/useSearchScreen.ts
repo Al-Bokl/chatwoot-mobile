@@ -75,7 +75,7 @@ export function useSearchScreen() {
   useEffect(() => {
     debouncedSearchRef.current = debounce((searchQuery: string) => {
       const trimmedQuery = searchQuery.trim();
-      if (trimmedQuery.length >= 2) {
+      if (trimmedQuery.length >= 2 || /^[0-9]+$/.test(trimmedQuery)) {
         cancelInFlightSearches();
         dispatch(setQuery(trimmedQuery));
         dispatch(prepareNewSearch());
@@ -111,7 +111,7 @@ export function useSearchScreen() {
       setSearchText(text);
       const trimmed = text.trim();
 
-      if (trimmed.length < 2) {
+      if (trimmed.length < 2 && !/^[0-9]+$/.test(trimmed)) {
         if (debouncedSearchRef.current) {
           debouncedSearchRef.current.cancel();
         }

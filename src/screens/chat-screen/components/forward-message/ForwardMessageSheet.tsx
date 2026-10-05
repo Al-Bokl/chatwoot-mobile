@@ -110,7 +110,7 @@ export const ForwardMessageSheet = ({
           status: 'all',
           assigneeType: 'all',
           page: 1,
-          sortBy: 'latest',
+          sortBy: 'last_activity_at_desc',
           inboxId: 0,
         }),
       ).unwrap();

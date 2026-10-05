@@ -7,7 +7,7 @@ import { shouldApplyFilters } from '@/utils/conversationUtils';
 import type { Conversation } from '@/types';
 import { MESSAGE_TYPES } from '@/constants';
 
-export const selectConversationsState = (state: RootState) => state.conversations;
+const selectConversationsState = (state: RootState) => state.conversations;
 
 export const {
   selectAll: selectAllConversations,
@@ -73,15 +73,15 @@ export const getFilteredConversations = createDraftSafeSelector(
     let sortType = filters.sort_by; // Create mutable variable
 
     type SortComparator = {
-      latest: (a: Conversation, b: Conversation) => number;
-      sort_on_created_at: (a: Conversation, b: Conversation) => number;
-      sort_on_priority: (a: Conversation, b: Conversation) => number;
+      last_activity_at_desc: (a: Conversation, b: Conversation) => number;
+      created_at_asc: (a: Conversation, b: Conversation) => number;
+      priority_desc: (a: Conversation, b: Conversation) => number;
     };
 
     const comparator: SortComparator = {
-      latest: (a, b) => b.lastActivityAt - a.lastActivityAt,
-      sort_on_created_at: (a, b) => a.createdAt - b.createdAt,
-      sort_on_priority: (a, b) => {
+      last_activity_at_desc: (a, b) => b.lastActivityAt - a.lastActivityAt,
+      created_at_asc: (a, b) => a.createdAt - b.createdAt,
+      priority_desc: (a, b) => {
         const priorityA = a.priority || 'low';
         const priorityB = b.priority || 'low';
         return CONVERSATION_PRIORITY_ORDER[priorityA] - CONVERSATION_PRIORITY_ORDER[priorityB];
@@ -94,8 +94,8 @@ export const getFilteredConversations = createDraftSafeSelector(
     };
 
     if (!isValidSortBy(sortBy)) {
-      // Default to 'latest' if invalid sortBy
-      sortType = 'latest';
+      // Default to 'last_activity_at_desc' if invalid sortBy
+      sortType = 'last_activity_at_desc';
     }
 
     // Ids can outlive their record, so entries without one are dropped before

@@ -41,7 +41,7 @@ import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
 import { MenuOption, MessageMenu } from '../message-menu';
 import { ForwardMessageSheet } from '../forward-message/ForwardMessageSheet';
 import { tailwind } from '@/theme';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Alert, Text, View, useWindowDimensions } from 'react-native';
 import { Avatar, Icon } from '@/components-next';
 import { useTargetMessageAnimation } from './useTargetMessageAnimation';
 import { useMessageEntrance } from './useMessageEntrance';
@@ -436,11 +436,25 @@ const MessageComponentBase = (props: MessageComponentProps) => {
       });
     }
 
-    if (hasAttachments || hasText) {
+    // The web context menu excludes failed/processing messages from delete
+    // (a UI-only failure has no server record to delete) and confirms first.
+    if ((hasAttachments || hasText) && !isFailedOrProcessing) {
       menuOptions.push({
         title: i18n.t('CONVERSATION.LONG_PRESS_ACTIONS.DELETE_MESSAGE'),
         icon: <Trash />,
-        handleOnPressMenuOption: () => handleDeleteMessage(message.id),
+        handleOnPressMenuOption: () =>
+          Alert.alert(
+            i18n.t('CONVERSATION.LONG_PRESS_ACTIONS.DELETE_MESSAGE'),
+            i18n.t('CONVERSATION.DELETE_MESSAGE_CONFIRM'),
+            [
+              { text: i18n.t('EXIT.CANCEL'), style: 'cancel' },
+              {
+                text: i18n.t('CONVERSATION.LONG_PRESS_ACTIONS.DELETE_MESSAGE'),
+                style: 'destructive',
+                onPress: () => handleDeleteMessage(message.id),
+              },
+            ],
+          ),
         destructive: true,
       });
     }

@@ -15,6 +15,7 @@ import { AttachFileIcon } from '@/svg-icons';
 import { tailwind } from '@/theme';
 import { useScaleAnimation } from '@/utils';
 import { Icon } from '@/components-next/common';
+import i18n from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { selectAttachments, deleteAttachment } from '@/store/conversation/sendMessageSlice';
 
@@ -93,7 +94,12 @@ const AttachedImage = (props: AttachedImageProps) => {
             ),
             animatedStyle,
           ]}>
-          <Pressable onPress={handleOnDelete} hitSlop={8} {...handlers}>
+          <Pressable
+            onPress={handleOnDelete}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('A11Y.DELETE_ATTACHMENT')}
+            {...handlers}>
             <Icon icon={<DeleteIcon />} size={12} />
           </Pressable>
         </Animated.View>
@@ -151,7 +157,12 @@ const AttachedVideo = (props: AttachedVideoProps) => {
             ),
             animatedStyle,
           ]}>
-          <Pressable onPress={handleOnDelete} hitSlop={8} {...handlers}>
+          <Pressable
+            onPress={handleOnDelete}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('A11Y.DELETE_ATTACHMENT')}
+            {...handlers}>
             <Icon icon={<DeleteIcon />} size={12} />
           </Pressable>
         </Animated.View>
@@ -230,7 +241,12 @@ const AttachedFile = (props: AttachedFileProps) => {
             ),
             animatedStyle,
           ]}>
-          <Pressable onPress={handleOnDelete} hitSlop={8} {...handlers}>
+          <Pressable
+            onPress={handleOnDelete}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('A11Y.DELETE_ATTACHMENT')}
+            {...handlers}>
             <Icon icon={<DeleteIcon />} size={12} />
           </Pressable>
         </Animated.View>

@@ -24,7 +24,10 @@ export function RecentSearchesView({
           )}>
           {i18n.t('SEARCH.RECENT_SEARCHES')}
         </Text>
-        <Pressable onPress={onClear}>
+        <Pressable
+          onPress={onClear}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('A11Y.CLEAR_RECENT_SEARCHES')}>
           <Text
             style={tailwind.style(
               'text-xs font-inter-medium-24 leading-[17px] tracking-[0.16px] text-blue-800',

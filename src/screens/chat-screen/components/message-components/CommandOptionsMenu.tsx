@@ -27,9 +27,11 @@ import { selectConversationById } from '@/store/conversation/conversationSelecto
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
 
 export const handleOpenPhotosLibrary = async (dispatch: AppDispatch) => {
+  // Single-select: the composer payload carries one file, so letting the picker
+  // return more would silently drop every attachment after the first.
   const pickedAssets = await launchImageLibrary({
     quality: 1,
-    selectionLimit: 4,
+    selectionLimit: 1,
     mediaType: 'mixed',
     presentationStyle: 'formSheet',
   });
@@ -56,6 +58,9 @@ export const handleOpenPhotosLibrary = async (dispatch: AppDispatch) => {
   } else {
     if (pickedAssets.assets && pickedAssets.assets?.length > 0) {
       validateFileAndSetAttachments(dispatch, pickedAssets.assets[0]);
+    } else {
+      // Picker closed cleanly but handed back nothing usable.
+      showToast({ message: i18n.t('ATTACHMENTS.IMAGE_ATTACH_FAILED') });
     }
   }
 };
@@ -82,6 +87,11 @@ const handleLaunchCamera = async (dispatch: AppDispatch) => {
           ],
           { cancelable: false },
         );
+      } else if (RESULTS.DENIED === result) {
+        // Denied for this launch only — the user tapped "Don't Allow" on the prompt.
+        showToast({ message: i18n.t('ATTACHMENTS.CAMERA_PERMISSION_DENIED') });
+      } else if (RESULTS.UNAVAILABLE === result) {
+        showToast({ message: i18n.t('ATTACHMENTS.CAMERA_UNAVAILABLE') });
       }
       if (RESULTS.GRANTED === result) {
         const imageResult = await launchCamera({
@@ -90,9 +100,12 @@ const handleLaunchCamera = async (dispatch: AppDispatch) => {
         });
         if (imageResult.didCancel) {
         } else if (imageResult.errorCode) {
+          showToast({ message: i18n.t('ATTACHMENTS.IMAGE_ATTACH_FAILED') });
         } else {
           if (imageResult.assets && imageResult.assets?.length > 0) {
             validateFileAndSetAttachments(dispatch, imageResult.assets[0]);
+          } else {
+            showToast({ message: i18n.t('ATTACHMENTS.IMAGE_ATTACH_FAILED') });
           }
         }
       }
@@ -139,14 +152,18 @@ const handleAttachFile = async (dispatch: AppDispatch) => {
       ],
       presentationStyle: 'formSheet',
     });
-    // TODO: Support multiple files
+    // Single file: the composer payload carries one attachment at a time.
+    if (!result || result.length === 0) {
+      showToast({ message: i18n.t('ATTACHMENTS.FILE_ATTACH_FAILED') });
+      return;
+    }
     const file = mapObject(result[0])[0];
     validateFileAndSetAttachments(dispatch, file);
   } catch (err) {
     if (isErrorWithCode(err) && err.code === documentPickerErrorCodes.OPERATION_CANCELED) {
-      // User cancelled the picker
+      // User cancelled the picker — not an error, stay quiet.
     } else {
-      throw err;
+      showToast({ message: i18n.t('ATTACHMENTS.FILE_ATTACH_FAILED') });
     }
   }
 };

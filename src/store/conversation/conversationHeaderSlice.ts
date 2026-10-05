@@ -9,13 +9,11 @@ export type BottomSheetType = ConversationFilterOptions | 'none';
 
 interface ConversationHeaderState {
   currentState: CurrentState;
-  searchTerm: string;
   currentBottomSheet: BottomSheetType;
 }
 
 export const initialState: ConversationHeaderState = {
   currentState: 'none',
-  searchTerm: '',
   currentBottomSheet: 'none',
 };
 
@@ -26,9 +24,6 @@ const conversationHeaderSlice = createSlice({
     setCurrentState: (state, action: PayloadAction<CurrentState>) => {
       state.currentState = action.payload;
     },
-    setSearchTerm: (state, action: PayloadAction<string>) => {
-      state.searchTerm = action.payload;
-    },
     setBottomSheetState: (state, action: PayloadAction<BottomSheetType>) => {
       state.currentBottomSheet = action.payload;
     },
@@ -36,10 +31,8 @@ const conversationHeaderSlice = createSlice({
 });
 
 export const selectCurrentState = (state: RootState) => state.conversationHeader.currentState;
-export const selectSearchTerm = (state: RootState) => state.conversationHeader.searchTerm;
 export const selectBottomSheetState = (state: RootState) =>
   state.conversationHeader.currentBottomSheet;
 
-export const { setCurrentState, setSearchTerm, setBottomSheetState } =
-  conversationHeaderSlice.actions;
+export const { setCurrentState, setBottomSheetState } = conversationHeaderSlice.actions;
 export default conversationHeaderSlice.reducer;

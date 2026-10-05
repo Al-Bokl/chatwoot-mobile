@@ -33,9 +33,6 @@ const sendMessageSlice = createSlice({
     deleteAttachment: (state, action: PayloadAction<number>) => {
       state.attachments.splice(action.payload, 1);
     },
-    resetAttachments: state => {
-      state.attachments = [];
-    },
     setQuoteMessage: (state, action: PayloadAction<Message | null>) => {
       state.quoteMessage = action.payload;
     },
@@ -57,7 +54,6 @@ export const {
   togglePrivateMessage,
   updateAttachments,
   deleteAttachment,
-  resetAttachments,
   setQuoteMessage,
   resetSentMessage,
 } = sendMessageSlice.actions;

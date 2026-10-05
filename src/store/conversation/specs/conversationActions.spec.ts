@@ -19,10 +19,21 @@ jest.mock('../conversationService', () => ({
   },
 }));
 
-const runThunk = async (message: Message) => {
+const runThunk = async (message: Message, unreadCount?: number) => {
   const dispatch = jest.fn();
   const thunk = conversationActions.retryMessage(message);
-  await thunk(dispatch, () => ({}), undefined);
+  // The thunk reads the conversation pool for the read-on-reply gate; an
+  // unreadCount > 0 means the reply should also persist read state.
+  await thunk(
+    dispatch,
+    () => ({
+      conversations: {
+        ids: unreadCount === undefined ? [] : [message.conversationId],
+        entities: unreadCount === undefined ? {} : { [message.conversationId]: { unreadCount } },
+      },
+    }),
+    undefined,
+  );
   return dispatch;
 };
 
@@ -123,6 +134,36 @@ describe('conversationActions.retryMessage', () => {
       }),
     );
   });
+
+  describe('read-on-reply gate (mirrors the web: public reply + was unread)', () => {
+    const runGateCase = async (overrides: Partial<Message>, unreadCount?: number) => {
+      (ConversationService.sendMessage as jest.Mock).mockResolvedValueOnce({
+        id: 13,
+        conversation_id: 1,
+        content: 'Hello',
+        echo_id: 'abcd1234',
+      });
+      const markReadSpy = jest.spyOn(conversationActions, 'markMessageRead');
+      await runThunk(failedMessage(overrides), unreadCount);
+      return markReadSpy;
+    };
+
+    it('persists read state when a public reply is sent to an unread conversation', async () => {
+      const markReadSpy = await runGateCase({}, 3);
+      expect(markReadSpy).toHaveBeenCalledTimes(1);
+      expect(markReadSpy).toHaveBeenCalledWith({ conversationId: 1 });
+    });
+
+    it('does not persist read state when the conversation was already read', async () => {
+      const markReadSpy = await runGateCase({}, 0);
+      expect(markReadSpy).not.toHaveBeenCalled();
+    });
+
+    it('never persists read state for private notes, even on unread conversations', async () => {
+      const markReadSpy = await runGateCase({ private: true }, 5);
+      expect(markReadSpy).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe('conversationActions.forwardMessage', () => {
@@ -139,7 +180,7 @@ describe('conversationActions.forwardMessage', () => {
       includeAttachments: true,
       asPrivate: false,
     });
-    await thunk(dispatch, () => ({}), undefined);
+    await thunk(dispatch, () => ({ conversations: { ids: [], entities: {} } }), undefined);
     return dispatch;
   };
 

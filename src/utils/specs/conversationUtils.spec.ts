@@ -233,7 +233,7 @@ describe('buildConversationListPayload', () => {
       status: 'open',
       assigneeType: 'all',
       page: 2,
-      sortBy: 'latest',
+      sortBy: 'last_activity_at_desc',
       inboxId: 0,
       unread: true,
     });
@@ -248,7 +248,7 @@ describe('buildConversationListPayload', () => {
       status: 'open',
       assigneeType: 'all',
       page: 1,
-      sortBy: 'latest',
+      sortBy: 'last_activity_at_desc',
       inboxId: 0,
     });
   });

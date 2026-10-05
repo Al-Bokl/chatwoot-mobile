@@ -36,7 +36,9 @@ export function SearchHeader({
           <Pressable
             hitSlop={8}
             style={tailwind.style('h-6 w-6 flex justify-center items-start')}
-            onPress={onBackPress}>
+            onPress={onBackPress}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('A11Y.BACK')}>
             <DirectionalBackIcon size={24} />
           </Pressable>
           <Animated.View style={tailwind.style('flex-1')}>

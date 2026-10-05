@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { debounce } from 'lodash';
 
 import { tailwind } from '@/theme';
 import { selectAllCannedResponses } from '@/store/canned-response/cannedResponseSlice';
@@ -41,10 +42,34 @@ export const CannedResponses = (props: CannedResponsesProps) => {
   const dispatch = useAppDispatch();
   const cannedResponses = useAppSelector(selectAllCannedResponses);
 
+  const debouncedSearchRef = useRef<ReturnType<typeof debounce> | null>(null);
+
+  // "/" (empty search key) must show the default list immediately, so the
+  // initial empty search is fired once on mount; every later keystroke goes
+  // through the same 500ms debounce the search screen uses.
   useEffect(() => {
-    const searchKey = props.searchKey.slice(1);
-    dispatch(cannedResponseActions.index({ searchKey }));
+    debouncedSearchRef.current = debounce((searchKey: string) => {
+      dispatch(cannedResponseActions.index({ searchKey }));
+    }, 500);
+
+    dispatch(cannedResponseActions.index({ searchKey: props.searchKey.slice(1) }));
+
+    return () => {
+      if (debouncedSearchRef.current) {
+        debouncedSearchRef.current.cancel();
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const isFirstRunRef = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRunRef.current) {
+      isFirstRunRef.current = false;
+      return;
+    }
+    debouncedSearchRef.current?.(props.searchKey.slice(1));
   }, [props.searchKey]);
 
   if (!props.searchKey || cannedResponses.length === 0) {

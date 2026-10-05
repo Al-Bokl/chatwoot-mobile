@@ -199,6 +199,7 @@ export const AudioBubblePlayer = React.memo((props: AudioPlayerProps) => {
       <Pressable
         hitSlop={10}
         onPress={() => setRetryCount(count => count + 1)}
+        accessibilityRole="button"
         style={tailwind.style('w-full flex flex-row items-center gap-1 flex-1')}>
         <Icon icon={<FileErrorIcon fill={tailwind.color(failureColor)} />} size={16} />
         <Animated.Text style={tailwind.style(`text-cxs font-inter-420-20 ${failureColor}`)}>
@@ -210,7 +211,15 @@ export const AudioBubblePlayer = React.memo((props: AudioPlayerProps) => {
 
   return (
     <View style={tailwind.style('w-full flex flex-row items-center flex-1')}>
-      <Pressable disabled={isSoundLoading} hitSlop={10} onPress={togglePlayback}>
+      <Pressable
+        disabled={isSoundLoading}
+        hitSlop={10}
+        onPress={togglePlayback}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isCurrentAudioSrcPlaying ? i18n.t('A11Y.PAUSE_AUDIO') : i18n.t('A11Y.PLAY_AUDIO')
+        }
+        accessibilityState={{ disabled: isSoundLoading }}>
         {isSoundLoading ? (
           <Animated.View>
             <Spinner size={13} stroke={variant === MESSAGE_VARIANTS.USER ? 'white' : 'black'} />

@@ -8,12 +8,10 @@ interface SelectedConversationState {
   selectedConversations: {
     [key: number]: Conversation;
   };
-  selectedConversation: Conversation | null;
 }
 
 const initialState: SelectedConversationState = {
   selectedConversations: {},
-  selectedConversation: null,
 };
 
 const conversationSelectedSlice = createSlice({
@@ -33,7 +31,6 @@ const conversationSelectedSlice = createSlice({
     },
     clearSelection: state => {
       state.selectedConversations = {};
-      state.selectedConversation = null;
     },
     selectAll: (state, action: PayloadAction<Conversation[]>) => {
       state.selectedConversations = action.payload.reduce(
@@ -44,21 +41,10 @@ const conversationSelectedSlice = createSlice({
         {} as { [key: number]: Conversation },
       );
     },
-    selectSingleConversation: (state, action: PayloadAction<Conversation>) => {
-      state.selectedConversation = action.payload;
-    },
   },
 });
 
-export const selectSelected = (state: RootState) =>
-  state.selectedConversation.selectedConversations;
-
-export const selectSelectedConversation = (state: RootState) =>
-  state.selectedConversation.selectedConversation;
-
-export const selectSelectedIds = createSelector([selectSelected], selected =>
-  Object.keys(selected).map(Number),
-);
+const selectSelected = (state: RootState) => state.selectedConversation.selectedConversations;
 
 // Boolean projection per row: subscribing to the selection map itself re-rendered
 // every list row whenever any conversation was toggled in or out of the selection.
@@ -73,10 +59,5 @@ export const selectSelectedConversations = createSelector([selectSelected], sele
   Object.values(selected),
 );
 
-export const selectSelectedInboxes = createSelector([selectSelectedConversations], selected => [
-  ...new Set(selected.map(conversation => conversation.inboxId)),
-]);
-
-export const { toggleSelection, clearSelection, selectAll, selectSingleConversation } =
-  conversationSelectedSlice.actions;
+export const { toggleSelection, clearSelection, selectAll } = conversationSelectedSlice.actions;
 export default conversationSelectedSlice.reducer;

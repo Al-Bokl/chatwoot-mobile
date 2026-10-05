@@ -64,6 +64,7 @@ import {
   replaceMessageVariables,
   getAllUndefinedVariablesInMessage,
 } from '@/utils/messageVariableUtils';
+import { convertMentionDraftsToMentionLinks } from '@/utils/messageUtils';
 import { ReplyEmailHead } from './ReplyEmailHead';
 import { getLastEmailInSelectedChat } from '@/store/conversation/conversationSelectors';
 import { selectAssignableParticipantsByInboxId } from '@/store/assignable-agent/assignableAgentSelectors';
@@ -345,14 +346,10 @@ const BottomSheetContent = () => {
   };
 
   const getMessagePayload = (message: string, audioFile: File | null) => {
-    let updatedMessage = message;
-    if (isPrivate) {
-      const regex = /@\[([\w\s]+)\]\((\d+)\)/g;
-      updatedMessage = message.replace(
-        regex,
-        '[@$1](mention://user/$2/' + encodeURIComponent('$1') + ')',
-      );
-    }
+    // Mentions generate notifications on private notes only (the backend's
+    // Messages::MentionService skips public messages), so the draft-format
+    // mentions are converted to mention:// links for private notes only.
+    const updatedMessage = isPrivate ? convertMentionDraftsToMentionLinks(message) : message;
 
     let messagePayload = {
       conversationId,
@@ -370,6 +367,7 @@ const BottomSheetContent = () => {
 
     if (audioFile) {
       messagePayload.file = audioFile;
+      messagePayload.isVoiceMessage = true;
     }
 
     if (attachedFiles && attachedFiles.length) {
@@ -513,7 +511,8 @@ const BottomSheetContent = () => {
     setAddMenuOptionSheetState(false);
   };
 
-  const shouldShowCannedResponses = messageContent?.charAt(0) === '/';
+  // The web editor only offers canned responses for public replies, not notes.
+  const shouldShowCannedResponses = messageContent?.charAt(0) === '/' && !isPrivate;
 
   return (
     <AnimatedKeyboardStickyView style={[tailwind.style('bg-white'), animatedInputWrapperStyle]}>

@@ -7,7 +7,9 @@ module.exports = {
     400: 'hsl(0, 0%, 86.8%)',
     500: 'hsl(0, 0%, 83.0%)',
     600: 'hsl(0, 0%, 73.2%)',
-    700: 'hsl(0, 0%, 55.2%)',
+    // 45% lightness (~4.6:1 on white) so gray-700 text passes WCAG AA; the
+    // previous 55.2% value failed for normal-size text.
+    700: 'hsl(0, 0%, 45%)',
     800: 'hsl(0, 0%, 50.3%)',
     900: 'hsl(0, 0%, 39.3%)',
     950: 'hsl(0, 0%, 12.5%)',

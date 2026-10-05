@@ -173,7 +173,9 @@ export const QuoteReply = () => {
       </Animated.View>
       <Pressable
         style={tailwind.style('h-10 w-10 items-center justify-center -mr-[1px]')}
-        onPress={handleOnPressClose}>
+        onPress={handleOnPressClose}
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t('A11Y.CLOSE_REPLY_PREVIEW')}>
         <Icon icon={<CloseIcon />} size={24} />
       </Pressable>
     </Pressable>

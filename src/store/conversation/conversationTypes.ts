@@ -6,7 +6,6 @@ import type {
 } from '@/types/common/ConversationStatus';
 import type { Message } from '@/types/Message';
 import { MESSAGE_STATUS, MESSAGE_TYPES } from '@/constants';
-import { Agent } from '@/types';
 import type { TemplateSendParams } from '@/types/MessageTemplate';
 
 export interface ConversationListAPIResponse {
@@ -49,29 +48,6 @@ export interface ConversationPayload {
   replaceExisting?: boolean;
 }
 
-export interface ToggleConversationStatusPayload {
-  conversationId: number;
-  payload: {
-    status: ConversationStatus;
-    snoozed_until: number | null;
-  };
-}
-
-export interface ToggleConversationStatusResponse {
-  conversationId: number;
-  currentStatus: ConversationStatus;
-  snoozedUntil: number | null;
-}
-
-export interface ToggleConversationStatusAPIResponse {
-  payload: {
-    conversation_id: number;
-    current_status: ConversationStatus;
-    snoozed_until: number | null;
-    success: boolean;
-  };
-}
-
 export interface ApiErrorResponse {
   success: boolean;
   errors: string[];
@@ -109,6 +85,8 @@ export interface SendMessagePayload {
     thumbnail?: string;
   };
   file?: AttachmentFile;
+  /** Sent as is_voice_message so channels render the recording as a voice note (web parity). */
+  isVoiceMessage?: boolean;
   contentAttributes?: {
     inReplyTo: number;
   };
@@ -166,33 +144,7 @@ export interface SendMessageAPIResponse {
   };
 }
 
-export interface BulkActionPayload {
-  type: string;
-  ids: number[];
-  fields?: BulkActionFields;
-}
-
-export interface BulkActionFields {
-  status?: ConversationStatus;
-  assignee_id?: number;
-}
-
-export interface AssigneePayload {
-  conversationId: number;
-  assigneeId?: number;
-}
-
-export interface AssigneeAPIResponse {
-  data: {
-    payload: Agent;
-  };
-}
-
 export interface MarkMessagesUnreadPayload {
-  conversationId: number;
-}
-
-export interface MuteOrUnmuteConversationPayload {
   conversationId: number;
 }
 

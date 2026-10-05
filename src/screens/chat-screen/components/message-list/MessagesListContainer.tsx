@@ -25,6 +25,7 @@ import { MESSAGE_TYPES, SCREENS } from '@/constants';
 import { Message } from '@/types';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
 import { getCurrentRouteName } from '@/utils/navigationUtils';
+import { selectReconnectCount } from '@/store/connection/connectionSlice';
 
 type DateSeparator = { date: string; type: 'date' };
 type MessageOrDate = Message | DateSeparator;
@@ -91,6 +92,7 @@ export const MessagesListContainer = () => {
   const messagesError = useAppSelector(selectMessagesError);
   const messages = useAppSelector(state => getMessagesByConversationId(state, { conversationId }));
   const attachments = useAppSelector(selectAttachments);
+  const reconnectCount = useAppSelector(selectReconnectCount);
 
   const { setAddMenuOptionSheetState } = useChatWindowContext();
   const { messageListRef } = useRefsContext();
@@ -215,6 +217,30 @@ export const MessagesListContainer = () => {
       appStateListener?.remove();
     };
   }, [appState, conversationId, dispatch, isAllNewerMessagesFetched]);
+
+  // Realtime reconcile after a websocket outage: the foreground effect above only
+  // refreshes on background→active, so messages arriving while the app stayed in
+  // the foreground during an outage stayed missing until the next background cycle.
+  // On each reconnect (the first connect of a session is excluded, mirroring the
+  // ConversationScreen list) refetch the newest page for the open conversation.
+  // Guards match the foreground refresh: only with a loaded conversation and only
+  // when already at the newest edge (a search window would get a gap if the latest
+  // page were merged into it). The no-arg fetch is the existing fetch mechanism:
+  // the slice merges and de-duplicates by id, and a pending optimistic send is
+  // reconciled through its echo_id, so no duplicates can appear.
+  const prevReconnectCountRef = useRef(reconnectCount);
+  useEffect(() => {
+    if (
+      reconnectCount > prevReconnectCountRef.current &&
+      conversationId &&
+      conversation &&
+      isAllNewerMessagesFetched
+    ) {
+      dispatch(conversationActions.fetchPreviousMessages({ conversationId }));
+    }
+    prevReconnectCountRef.current = reconnectCount;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reconnectCount, conversationId, conversation, isAllNewerMessagesFetched]);
 
   // Inverted list: older history is at the end of the data, fetched when the
   // user scrolls to the bottom (visually the top).

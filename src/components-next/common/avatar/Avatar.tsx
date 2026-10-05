@@ -18,7 +18,7 @@ import { AvatarStatus } from './AvatarStatus';
 export type AvatarSizes = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
 export type AvatarStatusType = 'online' | 'away' | 'offline' | 'typing';
 
-export const removeEmoji = (text: string) => {
+const removeEmoji = (text: string) => {
   if (text) {
     return text
       .replace(

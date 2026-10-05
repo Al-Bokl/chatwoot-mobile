@@ -25,7 +25,7 @@ const TemplateVariableInput = ({
   <View style={tailwind.style('flex-row items-center mb-4')}>
     <Animated.Text
       style={tailwind.style(
-        'w-8 text-[15px] font-inter-medium-24 tracking-[0.225px] text-gray-500',
+        'w-8 text-[15px] font-inter-medium-24 tracking-[0.225px] text-gray-800',
       )}>
       {label}
     </Animated.Text>

@@ -3,7 +3,7 @@ import { Conversation } from '@/types/Conversation';
 import { conversationActions } from './conversationActions';
 import { findPendingMessageIndex } from '@/utils/conversationUtils';
 
-import { MESSAGE_TYPES } from '@/constants';
+import { MESSAGE_STATUS, MESSAGE_TYPES } from '@/constants';
 import { Message } from '@/types/Message';
 import { PendingMessage } from './conversationTypes';
 
@@ -22,7 +22,6 @@ export interface ConversationState {
   // a search jump, which loads a window that may sit before the latest messages.
   isAllNewerMessagesFetched: boolean;
   isConversationFetching: boolean;
-  isChangingConversationStatus: boolean;
   // Request-id fencing: only the most recent list fetch may apply its payload, so
   // a stale page from an abandoned filter can't corrupt pagination flags or meta.
   activeListRequestId: string | null;
@@ -53,7 +52,6 @@ const initialState = conversationAdapter.getInitialState<ConversationState>({
   isAllMessagesFetched: false,
   isAllNewerMessagesFetched: true,
   isConversationFetching: false,
-  isChangingConversationStatus: false,
   activeListRequestId: null,
   activeMessagesConversationId: null,
   messagesError: null,
@@ -73,65 +71,59 @@ const isOutdatedConversationUpdate = (
   );
 };
 
-const shouldKeepLocalStatusMarker = (
-  existingConversation: Conversation | undefined,
-  incomingConversation: Conversation,
-) => {
-  const localStatusUpdatedAt = existingConversation?.localStatusUpdatedAt;
-  const existingUpdatedAt = existingConversation?.updatedAt;
-  const incomingUpdatedAt = incomingConversation.updatedAt;
+// Hard ceiling on messages kept per conversation entity. All loaded messages
+// accumulate in the persisted blob, and AsyncStorage fails silently at its 64MB
+// cap, so an unbounded cache eventually freezes the app at startup. Bounded
+// here rather than via a per-slice persistence rewrite (accepted-for-now debt:
+// the whole root state is still written as one blob and rehydrate blocks
+// PersistGate).
+export const MAX_MESSAGES_PER_CONVERSATION = 300;
 
-  return (
-    typeof localStatusUpdatedAt === 'number' &&
-    typeof existingUpdatedAt === 'number' &&
-    typeof incomingUpdatedAt === 'number' &&
-    localStatusUpdatedAt === existingUpdatedAt &&
-    incomingUpdatedAt <= localStatusUpdatedAt
-  );
-};
+// Statuses that always survive trimming regardless of age: 'progress' is a send
+// of the current session still in flight and 'failed' carries the retry
+// affordance (canRetryMessage only fires for 'failed'). Note MESSAGE_STATUS has
+// no 'pending' literal — a send being composed is 'progress'.
+const isProtectedFromTrimming = (message: Message) =>
+  message.status === MESSAGE_STATUS.PROGRESS || message.status === MESSAGE_STATUS.FAILED;
 
-const shouldPreserveLocalStatus = (
-  existingConversation: Conversation | undefined,
-  incomingConversation: Conversation,
-) => {
-  return (
-    shouldKeepLocalStatusMarker(existingConversation, incomingConversation) &&
-    existingConversation?.status !== incomingConversation.status &&
-    existingConversation?.localStatusPreviousStatus === incomingConversation.status
-  );
-};
-
-const preserveLocalStatus = (
-  existingConversation: Conversation | undefined,
-  incomingConversation: Conversation,
-) => {
-  if (!existingConversation) {
-    return { ...incomingConversation };
+/**
+ * Bounds a conversation's messages array at MAX_MESSAGES_PER_CONVERSATION,
+ * evicting the OLDEST unprotected messages first. The stored array's order is
+ * not authoritative (loads merge newest-first, sends push to the end, and
+ * getMessagesByConversationId re-sorts by createdAt at read time), so the trim
+ * compares createdAt directly and keeps survivors in their original relative
+ * order. `keepIds` marks the batch a fetch just merged: the freshly fetched
+ * older page is the oldest by createdAt and would otherwise be evicted
+ * immediately, pinning beforeId and re-requesting the same page on every
+ * scroll-up — with it, the window slides down instead.
+ */
+const trimConversationMessages = (
+  messages: Message[],
+  keepIds?: ReadonlySet<number | string>,
+): Message[] => {
+  if (!Array.isArray(messages) || messages.length <= MAX_MESSAGES_PER_CONVERSATION) {
+    return messages;
   }
-
-  if (!shouldKeepLocalStatusMarker(existingConversation, incomingConversation)) {
-    return {
-      ...incomingConversation,
-      localStatusUpdatedAt: undefined,
-      localStatusPreviousStatus: undefined,
-    };
+  const protectedIndexes = new Set<number>();
+  messages.forEach((message, index) => {
+    if (isProtectedFromTrimming(message) || keepIds?.has(message.id)) {
+      protectedIndexes.add(index);
+    }
+  });
+  // Protected messages may push the stored total above the cap; the cap is
+  // enforced on the unprotected remainder only.
+  const removableBudget = Math.max(MAX_MESSAGES_PER_CONVERSATION - protectedIndexes.size, 0);
+  const candidates = messages
+    .map((message, index) => ({ message, index }))
+    .filter(({ index }) => !protectedIndexes.has(index))
+    // Oldest first: eviction victims are the oldest unprotected messages.
+    .sort((a, b) => a.message.createdAt - b.message.createdAt);
+  const evictCount = candidates.length - removableBudget;
+  if (evictCount <= 0) {
+    return messages;
   }
-
-  if (!shouldPreserveLocalStatus(existingConversation, incomingConversation)) {
-    return {
-      ...incomingConversation,
-      localStatusUpdatedAt: existingConversation?.localStatusUpdatedAt,
-      localStatusPreviousStatus: existingConversation?.localStatusPreviousStatus,
-    };
-  }
-
-  return {
-    ...incomingConversation,
-    status: existingConversation.status,
-    snoozedUntil: existingConversation.snoozedUntil,
-    localStatusUpdatedAt: existingConversation.localStatusUpdatedAt,
-    localStatusPreviousStatus: existingConversation.localStatusPreviousStatus,
-  };
+  const evicted = new Set(candidates.slice(0, evictCount).map(({ index }) => index));
+  return messages.filter((_, index) => !evicted.has(index));
 };
 
 const conversationSlice = createSlice({
@@ -152,10 +144,7 @@ const conversationSlice = createSlice({
           return;
         }
 
-        const { messages, ...conversationAttributes } = preserveLocalStatus(
-          existingConversation,
-          conversation,
-        );
+        const { messages, ...conversationAttributes } = conversation;
         conversationAdapter.updateOne(state, {
           id: conversation.id,
           changes: conversationAttributes,
@@ -198,6 +187,9 @@ const conversationSlice = createSlice({
       if (incomingUnreadCount != null) {
         conversation.unreadCount = incomingUnreadCount;
       }
+      // In-flight ('progress') and failed sends of the current session sit at
+      // the newest edge, so the just-added/updated message always survives.
+      conversation.messages = trimConversationMessages(conversation.messages);
     },
     updateConversationLastActivity: (state, action) => {
       const { conversationId, lastActivityAt } = action.payload;
@@ -240,14 +232,13 @@ const conversationSlice = createSlice({
           conversation =>
             !isOutdatedConversationUpdate(state.entities[conversation.id], conversation),
         );
-        conversationAdapter.upsertMany(
-          state,
-          conversationsToUpsert.map(conversation =>
-            preserveLocalStatus(state.entities[conversation.id], conversation),
-          ),
-        );
+        conversationAdapter.upsertMany(state, conversationsToUpsert);
         state.isLoadingConversations = false;
-        state.isAllConversationsFetched = conversations.length < CONVERSATIONS_PER_PAGE || false;
+        // meta.has_more is the backend's authoritative end-of-list signal; the
+        // short-page heuristic stays as a fallback for payloads without it.
+        state.isAllConversationsFetched =
+          responseMeta.hasMore === false ||
+          (responseMeta.hasMore === undefined && conversations.length < CONVERSATIONS_PER_PAGE);
         state.meta = responseMeta;
         state.error = null;
       })
@@ -275,10 +266,13 @@ const conversationSlice = createSlice({
           return;
         }
 
-        conversationAdapter.upsertOne(
-          state,
-          preserveLocalStatus(state.entities[conversation.id], conversation),
-        );
+        conversationAdapter.upsertOne(state, conversation);
+        // The upsert replaces the entity wholesale (messages included); bound
+        // the persisted window here too.
+        const upserted = state.entities[conversation.id];
+        if (upserted) {
+          upserted.messages = trimConversationMessages(upserted.messages);
+        }
         state.isConversationFetching = false;
         state.isAllMessagesFetched = false;
       })
@@ -343,6 +337,14 @@ const conversationSlice = createSlice({
           }
         }
 
+        // Bound the cache: evict oldest-beyond-cap, but keep the batch this
+        // response just merged (see trimConversationMessages — protects
+        // scroll-up pagination from re-evicting the page it just fetched).
+        conversation.messages = trimConversationMessages(
+          conversation.messages,
+          new Set(messages.map(message => message.id)),
+        );
+
         conversation.meta = {
           ...conversation.meta,
           ...responseMeta,
@@ -358,40 +360,6 @@ const conversationSlice = createSlice({
             state.messagesError = 'Unable to load messages';
           }
         }
-      })
-      .addCase(conversationActions.toggleConversationStatus.pending, (state, action) => {
-        state.isChangingConversationStatus = true;
-      })
-      .addCase(conversationActions.toggleConversationStatus.fulfilled, (state, { payload }) => {
-        const { conversationId, currentStatus, snoozedUntil } = payload;
-        const conversation = state.entities[conversationId];
-        if (!conversation) {
-          return;
-        }
-        conversation.localStatusPreviousStatus = conversation.status;
-        conversation.status = currentStatus;
-        conversation.snoozedUntil = snoozedUntil;
-        conversation.localStatusUpdatedAt = conversation.updatedAt;
-        state.isChangingConversationStatus = false;
-      })
-      .addCase(conversationActions.toggleConversationStatus.rejected, state => {
-        state.isChangingConversationStatus = false;
-      })
-      .addCase(conversationActions.muteConversation.fulfilled, (state, action) => {
-        const { conversationId } = action.payload;
-        const conversation = state.entities[conversationId];
-        if (!conversation) {
-          return;
-        }
-        conversation.muted = true;
-      })
-      .addCase(conversationActions.unmuteConversation.fulfilled, (state, action) => {
-        const { conversationId } = action.payload;
-        const conversation = state.entities[conversationId];
-        if (!conversation) {
-          return;
-        }
-        conversation.muted = false;
       })
       .addCase(conversationActions.markMessagesUnread.fulfilled, (state, action) => {
         const { conversationId, unreadCount, agentLastSeenAt } = action.payload;

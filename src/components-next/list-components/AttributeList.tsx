@@ -10,6 +10,7 @@ import { Icon } from '@/components-next/common';
 import { DirectionalRowCaret } from '@/components-next/common/DirectionalIcons';
 import { showToast } from '@/utils/toastUtils';
 import { formatAttributeValue } from '@/utils/attributeUtils';
+import { formatDateTime } from '@/utils/dateTimeUtils';
 
 import i18n from '@/i18n';
 
@@ -34,7 +35,7 @@ const AttributeItem = (props: AttributeItemProps) => {
   };
 
   const formattedDate = useMemo(() => {
-    return listItem.subtitle ? new Date(listItem.subtitle).toLocaleDateString() : '';
+    return listItem.subtitle ? formatDateTime(listItem.subtitle, 'date') : '';
   }, [listItem.subtitle]);
 
   const formattedValue = useMemo(() => {

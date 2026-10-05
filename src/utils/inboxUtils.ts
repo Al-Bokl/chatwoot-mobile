@@ -3,7 +3,7 @@ import { Inbox } from '@/types/Inbox';
 
 // This is a single source of truth for inbox features
 // This is used to check if a feature is available for a particular inbox or not
-export const INBOX_FEATURE_MAP = {
+const INBOX_FEATURE_MAP = {
   [INBOX_FEATURES.REPLY_TO]: [
     INBOX_TYPES.FB,
     INBOX_TYPES.WEB,
@@ -23,7 +23,7 @@ export const INBOX_FEATURE_MAP = {
   ],
 };
 
-export const inboxHasFeature = (feature: string, inboxType?: string) => {
+const inboxHasFeature = (feature: string, inboxType?: string) => {
   if (!inboxType) {
     return false;
   }
@@ -84,7 +84,7 @@ export const isASmsInbox = (inbox: Inbox | undefined) => {
   return inbox?.channelType === INBOX_TYPES.SMS || isATwilioSMSChannel(inbox);
 };
 
-export const whatsAppAPIProvider = (inbox: Inbox | undefined) => {
+const whatsAppAPIProvider = (inbox: Inbox | undefined) => {
   return inbox?.provider || '';
 };
 

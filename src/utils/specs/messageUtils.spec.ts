@@ -1,5 +1,6 @@
 import {
   canRetryMessage,
+  convertMentionDraftsToMentionLinks,
   createPendingMessage,
   hasMessageFailedWithExternalError,
 } from '@/utils/messageUtils';
@@ -113,5 +114,41 @@ describe('canRetryMessage', () => {
     expect(canRetryMessage(buildMessage({ status: MESSAGE_STATUS.SENT } as Partial<Message>))).toBe(
       false,
     );
+  });
+});
+
+describe('convertMentionDraftsToMentionLinks', () => {
+  it('converts the draft format to the mention:// wire format the backend detects', () => {
+    expect(convertMentionDraftsToMentionLinks('ping @[John Doe](7) please')).toBe(
+      'ping [@John Doe](mention://user/7/John%20Doe) please',
+    );
+  });
+
+  it('supports names with spaces, hyphens, apostrophes, dots and non-Latin letters', () => {
+    expect(convertMentionDraftsToMentionLinks('@[Ahmed Al-Bokl](3)')).toBe(
+      '[@Ahmed Al-Bokl](mention://user/3/Ahmed%20Al-Bokl)',
+    );
+    expect(convertMentionDraftsToMentionLinks("@[O'Conner J.](12)")).toBe(
+      "[@O'Conner J.](mention://user/12/O'Conner%20J.)",
+    );
+    expect(convertMentionDraftsToMentionLinks('@[محمد أحمد](42)')).toBe(
+      '[@محمد أحمد](mention://user/42/%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF)',
+    );
+  });
+
+  it('converts every mention in the message', () => {
+    expect(convertMentionDraftsToMentionLinks('@[A B](1) and @[C D](2)')).toBe(
+      '[@A B](mention://user/1/A%20B) and [@C D](mention://user/2/C%20D)',
+    );
+  });
+
+  it('leaves messages without draft mentions untouched', () => {
+    const plain = 'Regular text with an email a@b.com and no mentions';
+    expect(convertMentionDraftsToMentionLinks(plain)).toBe(plain);
+  });
+
+  it('does not rewrite already-converted mention links', () => {
+    const converted = '[@John Doe](mention://user/7/John%20Doe)';
+    expect(convertMentionDraftsToMentionLinks(converted)).toBe(converted);
   });
 });

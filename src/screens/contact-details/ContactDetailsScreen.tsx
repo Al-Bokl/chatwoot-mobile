@@ -1,5 +1,5 @@
-import React from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import camelCase from 'camelcase';
 
@@ -17,6 +17,7 @@ import {
   LinkedinIcon,
 } from '@/svg-icons';
 import { tailwind } from '@/theme';
+import { useSafeTopInset } from '@/hooks/useSafeTopInset';
 import { AttributeListType, CustomAttribute, GenericListType } from '@/types';
 
 import {
@@ -31,6 +32,8 @@ import { selectConversationById } from '@/store/conversation/conversationSelecto
 import { useAppSelector } from '@/hooks';
 import { getContactCustomAttributes } from '@/store/custom-attribute/customAttributeSlice';
 import { selectContactById } from '@/store/contact/contactSelectors';
+import { fetchContactById } from '@/store/contact/contactSlice';
+import { useAppDispatch } from '@/hooks';
 import i18n from '@/i18n';
 
 type ContactDetailsScreenProps = NativeStackScreenProps<
@@ -114,6 +117,10 @@ const processContactAttributes = (
 };
 
 const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
+  // Clamped top padding instead of SafeAreaView edges=['top']: the native view's
+  // padding comes from a draw-gated measure that can cache a transient 0 on
+  // Android cold start and never self-corrects while the screen is idle.
+  const safeTopInset = useSafeTopInset();
   const { conversationId, contactId: routeContactId } = props.route.params;
 
   const conversation = useAppSelector(state =>
@@ -128,6 +135,17 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   const thumbnailFromConversation = conversation?.meta?.sender?.thumbnail;
 
   const contact = useAppSelector(state => (contactId ? selectContactById(state, contactId) : null));
+
+  // The conversation payload only carries a meta.sender snapshot of the
+  // contact; refetch the full record on open (the web contact page does the
+  // same) so phone/email/custom attributes are not stale. Silent on failure:
+  // the snapshot already on screen stays authoritative until an update event.
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (contactId) {
+      dispatch(fetchContactById(contactId)).catch(() => {});
+    }
+  }, [contactId, dispatch]);
 
   const {
     name: contactName,
@@ -207,7 +225,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   const allDetails = [...userDetails, ...socialMediaDetails];
 
   return (
-    <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white')}>
+    <View style={[tailwind.style('flex-1 bg-white'), { paddingTop: safeTopInset }]}>
       <ContactDetailsScreenHeader
         name={name || contactName || ''}
         thumbnail={thumbnail || contactThumbnail || ''}
@@ -230,7 +248,7 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
           </Animated.View>
         )}
       </Animated.ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

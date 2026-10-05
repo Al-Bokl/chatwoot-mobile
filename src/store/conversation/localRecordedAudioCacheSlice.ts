@@ -5,7 +5,7 @@ interface LocalRecordedAudioCacheState {
   localRecordedAudioCacheFilePaths: string[];
 }
 
-export const initialState: LocalRecordedAudioCacheState = {
+const initialState: LocalRecordedAudioCacheState = {
   localRecordedAudioCacheFilePaths: [],
 };
 

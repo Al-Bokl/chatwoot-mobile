@@ -68,11 +68,28 @@ export const canRetryMessage = (message: Message, canSendPublicReply = true): bo
   return !!content || !!attachments?.length;
 };
 
+/**
+ * The mention input drafts a mention as `@[Name](id)`. The backend's
+ * Messages::MentionService only detects mentions in the wire format the web
+ * editor emits: `[@Name](mention://user/<id>/<url-encoded-name>)`. The draft
+ * name is matched up to the closing bracket, so it can carry spaces, hyphens,
+ * apostrophes, dots and non-Latin letters, and is URL-encoded exactly like the
+ * web prosemirror serializer.
+ */
+const MENTION_DRAFT_REGEX = /@\[([^\]]+)\]\((\d+)\)/g;
+
+export const convertMentionDraftsToMentionLinks = (message: string): string =>
+  message.replace(
+    MENTION_DRAFT_REGEX,
+    (_, name: string, id: string) => `[@${name}](mention://user/${id}/${encodeURIComponent(name)})`,
+  );
+
 export const buildCreatePayload = (data: PendingMessage): MessageBuilderPayload => {
   let payload;
   const {
     message,
     file,
+    isVoiceMessage,
     private: isPrivate,
     echoId,
     ccEmails,
@@ -95,6 +112,9 @@ export const buildCreatePayload = (data: PendingMessage): MessageBuilderPayload 
     });
     payload.append('private', isPrivate.toString());
     payload.append('echo_id', echoId);
+    if (isVoiceMessage) {
+      payload.append('is_voice_message', 'true');
+    }
     payload.append('cc_emails', ccEmails || '');
     payload.append('bcc_emails', bccEmails || '');
 
@@ -114,6 +134,7 @@ export const buildCreatePayload = (data: PendingMessage): MessageBuilderPayload 
       content: message,
       private: isPrivate,
       echo_id: echoId,
+      ...(isVoiceMessage ? { is_voice_message: true } : {}),
       content_attributes: {
         ...restAttributes,
         ...(inReplyTo ? { in_reply_to: inReplyTo } : {}),

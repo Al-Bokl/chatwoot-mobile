@@ -34,7 +34,9 @@
   "FORGOT_PASSWORD": {
     "RESET_HERE": "Reset password",
     "TITLE": "Forgot Password?",
-    "SUB_TITLE": "Don't worry! We got your back"
+    "SUB_TITLE": "Don't worry! We got your back",
+    "RESETTING": "Sending reset link…",
+    "SUCCESS_MESSAGE": "If an account exists for this email, a password reset link has been sent."
   },
   "CONVERSATION": {
     "HEADER": {
@@ -201,6 +203,7 @@
       "DELETE_MESSAGE": "Delete message",
       "TRANSLATE": "Translate"
     },
+    "DELETE_MESSAGE_CONFIRM": "Delete this message? This cannot be undone.",
     "FORWARDED_MESSAGE": "Forwarded",
     "FORWARD_MESSAGE": {
       "TITLE": "Forward message",
@@ -292,7 +295,11 @@
     "SET_THEME": "Appearance",
     "THEME_SYSTEM": "System default",
     "THEME_LIGHT": "Light",
-    "THEME_DARK": "Dark"
+    "THEME_DARK": "Dark",
+    "LOGOUT_CONFIRM_TITLE": "Logout",
+    "LOGOUT_CONFIRM_DESCRIPTION": "You will need to sign in again to access your conversations.",
+    "LOGOUT_CONFIRM_CANCEL": "Cancel",
+    "LOGOUT_CONFIRM_LOGOUT": "Logout"
   },
   "NOTIFICATION": {
     "HEADER_TITLE": "Notifications",
@@ -539,7 +546,26 @@
     "TABS_CONVERSATIONS": "Conversations list",
     "TABS_NOTIFICATIONS": "Notifications inbox",
     "TABS_SETTINGS": "Settings",
-    "BACK": "Back"
+    "BACK": "Back",
+    "SEARCH": "Search conversations",
+    "SELECT_ALL": "Select all conversations",
+    "CLEAR_FILTERS": "Clear filters",
+    "FILTERS": "Filters",
+    "CLOSE": "Close",
+    "CONVERSATION_ROW": "Conversation with %{name}",
+    "RECORD_PAUSE": "Pause recording",
+    "RECORD_RESUME": "Resume recording",
+    "RECORD_CANCEL": "Cancel recording",
+    "RECORD_SEND": "Send recording",
+    "PLAY_AUDIO": "Play audio message",
+    "PAUSE_AUDIO": "Pause audio message",
+    "PLAY_VIDEO": "Play video",
+    "DELETE_ATTACHMENT": "Delete attachment",
+    "ADD_OPTIONS": "More options",
+    "COPILOT": "AI assistant",
+    "RECORD_VOICE_NOTE": "Record voice note",
+    "CLOSE_REPLY_PREVIEW": "Close reply preview",
+    "CLEAR_RECENT_SEARCHES": "Clear recent searches"
   },
   "TIME": {
     "NOW": "now",
@@ -552,5 +578,20 @@
   },
   "CONNECTION": {
     "OFFLINE": "You're offline — reconnecting…"
+  },
+  "SESSION_LIMIT": {
+    "TITLE": "Session limit reached",
+    "DESCRIPTION": "Your account has too many active sessions. End one to sign in here.",
+    "UNKNOWN_DEVICE": "Unknown device",
+    "STARTED": "Started",
+    "END_THIS_SESSION": "End & sign in",
+    "END_ALL_SESSIONS": "End all sessions & sign in",
+    "CANCEL": "Cancel"
+  },
+  "ATTACHMENTS": {
+    "IMAGE_ATTACH_FAILED": "Couldn't attach the image. Please try again.",
+    "FILE_ATTACH_FAILED": "Couldn't attach the file. Please try again.",
+    "CAMERA_PERMISSION_DENIED": "Camera permission is needed to take photos. Enable it in Settings.",
+    "CAMERA_UNAVAILABLE": "Camera is not available on this device."
   }
 }

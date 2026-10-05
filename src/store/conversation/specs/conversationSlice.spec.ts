@@ -1,12 +1,20 @@
 import conversationReducer, {
   addConversation,
   updateConversation,
+  addOrUpdateMessage,
   CONVERSATIONS_PER_PAGE,
+  MAX_MESSAGES_PER_CONVERSATION,
 } from '../conversationSlice';
 import { conversation } from './conversationMockData';
 import { conversationActions } from '../conversationActions';
+import { MESSAGE_STATUS } from '@/constants';
+import type { Message } from '@/types/Message';
+import type { MessagesResponse } from '../conversationTypes';
 
-const fetchFulfilledWith = (conversations: (typeof conversation)[]) =>
+const fetchFulfilledWith = (
+  conversations: (typeof conversation)[],
+  metaExtras: Record<string, unknown> = {},
+) =>
   conversationActions.fetchConversations.fulfilled(
     {
       conversations,
@@ -14,6 +22,7 @@ const fetchFulfilledWith = (conversations: (typeof conversation)[]) =>
         mineCount: 0,
         unassignedCount: 0,
         allCount: 0,
+        ...metaExtras,
       },
     },
     'request-id',
@@ -21,7 +30,7 @@ const fetchFulfilledWith = (conversations: (typeof conversation)[]) =>
       status: 'open',
       assigneeType: 'all',
       page: 1,
-      sortBy: 'latest',
+      sortBy: 'last_activity_at_desc',
     },
   );
 
@@ -44,191 +53,6 @@ describe('conversation reducer', () => {
 
     expect(state.entities[conversation.id]?.status).toBe('resolved');
     expect(state.entities[conversation.id]?.updatedAt).toBe(200);
-  });
-
-  it('keeps resolved status while merging same-second updates after status toggle', () => {
-    const initialConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-    };
-
-    const staleConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-      priority: 'high' as const,
-    };
-
-    let state = conversationReducer(undefined, addConversation(initialConversation));
-    state = conversationReducer(
-      state,
-      conversationActions.toggleConversationStatus.fulfilled(
-        {
-          conversationId: conversation.id,
-          currentStatus: 'resolved',
-          snoozedUntil: null,
-        },
-        'request-id',
-        {
-          conversationId: conversation.id,
-          payload: { status: 'resolved', snoozed_until: null },
-        },
-      ),
-    );
-    state = conversationReducer(state, updateConversation(staleConversation));
-
-    expect(state.entities[conversation.id]?.status).toBe('resolved');
-    expect(state.entities[conversation.id]?.updatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.priority).toBe('high');
-  });
-
-  it('keeps the status guard after same-second server confirmation', () => {
-    const initialConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-    };
-
-    const serverConfirmation = {
-      ...conversation,
-      status: 'resolved' as const,
-      updatedAt: 100,
-    };
-
-    const staleConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-    };
-
-    let state = conversationReducer(undefined, addConversation(initialConversation));
-    state = conversationReducer(
-      state,
-      conversationActions.toggleConversationStatus.fulfilled(
-        {
-          conversationId: conversation.id,
-          currentStatus: 'resolved',
-          snoozedUntil: null,
-        },
-        'request-id',
-        {
-          conversationId: conversation.id,
-          payload: { status: 'resolved', snoozed_until: null },
-        },
-      ),
-    );
-
-    state = conversationReducer(state, updateConversation(serverConfirmation));
-
-    expect(state.entities[conversation.id]?.status).toBe('resolved');
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBe('open');
-
-    state = conversationReducer(state, updateConversation(staleConversation));
-
-    expect(state.entities[conversation.id]?.status).toBe('resolved');
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBe('open');
-  });
-
-  it('accepts equal-timestamp status updates that are not stale pre-toggle echoes', () => {
-    const initialConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-    };
-
-    const serverConversation = {
-      ...conversation,
-      status: 'pending' as const,
-      updatedAt: 100,
-    };
-
-    let state = conversationReducer(undefined, addConversation(initialConversation));
-    state = conversationReducer(
-      state,
-      conversationActions.toggleConversationStatus.fulfilled(
-        {
-          conversationId: conversation.id,
-          currentStatus: 'resolved',
-          snoozedUntil: null,
-        },
-        'request-id',
-        {
-          conversationId: conversation.id,
-          payload: { status: 'resolved', snoozed_until: null },
-        },
-      ),
-    );
-
-    state = conversationReducer(state, updateConversation(serverConversation));
-
-    expect(state.entities[conversation.id]?.status).toBe('pending');
-    expect(state.entities[conversation.id]?.updatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBe('open');
-  });
-
-  it('accepts newer server status updates after a local status toggle', () => {
-    const initialConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 100,
-    };
-
-    const newerConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 201,
-    };
-
-    let state = conversationReducer(undefined, addConversation(initialConversation));
-    state = conversationReducer(
-      state,
-      conversationActions.toggleConversationStatus.fulfilled(
-        {
-          conversationId: conversation.id,
-          currentStatus: 'resolved',
-          snoozedUntil: null,
-        },
-        'request-id',
-        {
-          conversationId: conversation.id,
-          payload: { status: 'resolved', snoozed_until: null },
-        },
-      ),
-    );
-    state = conversationReducer(state, updateConversation(newerConversation));
-
-    expect(state.entities[conversation.id]?.status).toBe('open');
-    expect(state.entities[conversation.id]?.updatedAt).toBe(201);
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBeUndefined();
-    expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBeUndefined();
-  });
-
-  it('does not let client-clock local markers block server status updates', () => {
-    const initialConversation = {
-      ...conversation,
-      status: 'resolved' as const,
-      updatedAt: 100,
-      localStatusUpdatedAt: Date.now(),
-    };
-
-    const serverConversation = {
-      ...conversation,
-      status: 'open' as const,
-      updatedAt: 101,
-    };
-
-    let state = conversationReducer(undefined, addConversation(initialConversation));
-    state = conversationReducer(state, updateConversation(serverConversation));
-
-    expect(state.entities[conversation.id]?.status).toBe('open');
-    expect(state.entities[conversation.id]?.updatedAt).toBe(101);
-    expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBeUndefined();
-    expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBeUndefined();
   });
 
   it('ignores outdated conversations from list fetches', () => {
@@ -261,7 +85,7 @@ describe('conversation reducer', () => {
           status: 'open',
           assigneeType: 'all',
           page: 1,
-          sortBy: 'latest',
+          sortBy: 'last_activity_at_desc',
         },
       ),
     );
@@ -284,7 +108,7 @@ describe('conversation reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
       }),
     );
     state = conversationReducer(state, fetchFulfilledWith(fullPage));
@@ -304,10 +128,50 @@ describe('conversation reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
       }),
     );
     state = conversationReducer(state, fetchFulfilledWith(partialPage));
+
+    expect(state.isAllConversationsFetched).toBe(true);
+  });
+
+  it('keeps paginating when meta.has_more is true even on a full page', () => {
+    const fullPage = Array.from({ length: CONVERSATIONS_PER_PAGE }, (_, index) => ({
+      ...conversation,
+      id: index + 1,
+    }));
+
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'last_activity_at_desc',
+      }),
+    );
+    state = conversationReducer(state, fetchFulfilledWith(fullPage, { hasMore: true }));
+
+    expect(state.isAllConversationsFetched).toBe(false);
+  });
+
+  it('stops paginating on meta.has_more=false even when the page is full', () => {
+    const fullPage = Array.from({ length: CONVERSATIONS_PER_PAGE }, (_, index) => ({
+      ...conversation,
+      id: index + 1,
+    }));
+
+    let state = conversationReducer(
+      undefined,
+      conversationActions.fetchConversations.pending('request-id', {
+        status: 'open',
+        assigneeType: 'all',
+        page: 1,
+        sortBy: 'last_activity_at_desc',
+      }),
+    );
+    state = conversationReducer(state, fetchFulfilledWith(fullPage, { hasMore: false }));
 
     expect(state.isAllConversationsFetched).toBe(true);
   });
@@ -326,7 +190,7 @@ describe('conversation reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
       }),
     );
     state = conversationReducer(state, fetchFulfilledWith(partialPage));
@@ -343,7 +207,7 @@ describe('conversation reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
       }),
     );
     state = conversationReducer(
@@ -352,11 +216,122 @@ describe('conversation reducer', () => {
         status: 'open',
         assigneeType: 'all',
         page: 1,
-        sortBy: 'latest',
+        sortBy: 'last_activity_at_desc',
       }),
     );
 
     expect(state.isLoadingConversations).toBe(false);
     expect(state.error).not.toBeNull();
+  });
+});
+
+describe('per-conversation message cache cap', () => {
+  const buildMessage = (id: number, createdAt: number, status = MESSAGE_STATUS.SENT) =>
+    ({
+      id,
+      createdAt,
+      status,
+      conversationId: conversation.id,
+      messageType: 1,
+      echoId: `echo-${id}`,
+      content: `message ${id}`,
+      attachments: [],
+      senderId: 1,
+      private: false,
+    }) as unknown as Message;
+
+  it('evicts the oldest messages once a conversation exceeds MAX_MESSAGES_PER_CONVERSATION', () => {
+    let state = conversationReducer(undefined, addConversation({ ...conversation, messages: [] }));
+    const total = MAX_MESSAGES_PER_CONVERSATION + 10;
+    for (let index = 1; index <= total; index += 1) {
+      state = conversationReducer(state, addOrUpdateMessage(buildMessage(index, index)));
+    }
+
+    const stored = state.entities[conversation.id]?.messages ?? [];
+    expect(stored).toHaveLength(MAX_MESSAGES_PER_CONVERSATION);
+    const ids = new Set(stored.map(message => message.id));
+    // The oldest beyond the cap are gone; the newest are all kept.
+    expect(ids.has(1)).toBe(false);
+    expect(ids.has(10)).toBe(false);
+    expect(ids.has(11)).toBe(true);
+    expect(ids.has(total)).toBe(true);
+  });
+
+  it('never evicts failed or in-flight (progress) messages regardless of age', () => {
+    const preseeded: Message[] = [
+      buildMessage(1, 1, MESSAGE_STATUS.FAILED),
+      buildMessage(2, 2, MESSAGE_STATUS.PROGRESS),
+      ...Array.from({ length: MAX_MESSAGES_PER_CONVERSATION }, (_, index) =>
+        buildMessage(index + 3, index + 3),
+      ),
+    ];
+    let state = conversationReducer(
+      undefined,
+      addConversation({ ...conversation, messages: preseeded }),
+    );
+    state = conversationReducer(
+      state,
+      addOrUpdateMessage(
+        buildMessage(MAX_MESSAGES_PER_CONVERSATION + 3, MAX_MESSAGES_PER_CONVERSATION + 3),
+      ),
+    );
+
+    const stored = state.entities[conversation.id]?.messages ?? [];
+    // 2 protected (kept despite their age, even above the cap budget) + the 298
+    // newest unprotected = the cap.
+    expect(stored).toHaveLength(MAX_MESSAGES_PER_CONVERSATION);
+    const ids = new Set(stored.map(message => message.id));
+    expect(ids.has(1)).toBe(true);
+    expect(ids.has(2)).toBe(true);
+    // The oldest unprotected 'sent' messages are the eviction victims.
+    expect(ids.has(3)).toBe(false);
+    expect(ids.has(4)).toBe(false);
+    expect(ids.has(5)).toBe(false);
+    expect(ids.has(MAX_MESSAGES_PER_CONVERSATION + 3)).toBe(true);
+  });
+
+  it('keeps the just-fetched older page when trimming so scroll-up history still slides', () => {
+    const base: Message[] = Array.from({ length: MAX_MESSAGES_PER_CONVERSATION }, (_, index) =>
+      buildMessage(index + 1, index + 1),
+    );
+    let state = conversationReducer(
+      undefined,
+      addConversation({ ...conversation, messages: base }),
+    );
+    state = conversationReducer(
+      state,
+      conversationActions.fetchPreviousMessages.pending('req-older', {
+        conversationId: conversation.id,
+        beforeId: 1,
+      }),
+    );
+    const olderPage: Message[] = Array.from({ length: 20 }, (_, index) =>
+      buildMessage(10000 + index, -(index + 1)),
+    );
+    state = conversationReducer(
+      state,
+      conversationActions.fetchPreviousMessages.fulfilled(
+        {
+          messages: olderPage,
+          conversationId: conversation.id,
+          meta: { mineCount: 0, unassignedCount: 0, allCount: 0 },
+        } as unknown as MessagesResponse,
+        'req-older',
+        { conversationId: conversation.id, beforeId: 1 },
+      ),
+    );
+
+    const stored = state.entities[conversation.id]?.messages ?? [];
+    expect(stored).toHaveLength(MAX_MESSAGES_PER_CONVERSATION);
+    const ids = new Set(stored.map(message => message.id));
+    // The fresh page survives (protected for this action) — evicting it would
+    // pin beforeId and re-request the same page on every scroll-up.
+    expect(ids.has(10000)).toBe(true);
+    expect(ids.has(10019)).toBe(true);
+    // The cap is honored by evicting the oldest previously-held messages.
+    expect(ids.has(1)).toBe(false);
+    expect(ids.has(20)).toBe(false);
+    expect(ids.has(21)).toBe(true);
+    expect(ids.has(MAX_MESSAGES_PER_CONVERSATION)).toBe(true);
   });
 });
