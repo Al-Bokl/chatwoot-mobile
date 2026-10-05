@@ -1,17 +1,9 @@
 module.exports = function (api) {
-  // why-did-you-render wraps every JSX element; production builds must ship
-  // the stock jsx runtime.
-  const isProduction =
-    api.env('production') || process.env.BABEL_ENV === 'production' || process.env.NODE_ENV === 'production';
-  api.cache.using(() => isProduction);
+  // why-did-you-render was removed from the dependency set (wdyr.js and its
+  // package.json entry are gone): the stock jsx-runtime ships in every
+  // environment, dev included.
+  api.cache(true);
   return {
-    presets: [
-      [
-        'babel-preset-expo',
-        {
-          ...(isProduction ? {} : { jsxImportSource: '@welldone-software/why-did-you-render' }),
-        },
-      ],
-    ],
+    presets: ['babel-preset-expo'],
   };
 };

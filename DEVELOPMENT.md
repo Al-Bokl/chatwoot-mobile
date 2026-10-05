@@ -145,6 +145,23 @@ SWE-Abdullah  →  beta  →  main
 `upstream` = `chatwoot/chatwoot-mobile-app` (kept for future merges).
 There is no staging step — STG was decommissioned.
 
+## Releasing
+
+The full release runbook lives in [`docs/RELEASE.md`](docs/RELEASE.md):
+version bumps, Sentry, signing, EAS vs local builds, env modes, UnifiedPush
+prerequisites, deployment order (backend first), and the post-build
+verification battery.
+
+```bash
+pnpm build:android:local   # local release .aab — dotenv -c sources .env; needs
+                           # SENTRY_AUTH_TOKEN exported and signing/ present
+pnpm submit:android        # upload the .aab (internal track)
+```
+
+Versioning is single-sourced in `app.config.ts` (`version`,
+`android.versionCode`, `ios.buildNumber` — bump `versionCode`/`buildNumber` on
+**every** release; prebuild propagates them into the generated natives).
+
 ## Legacy / plain commands
 
 ```bash

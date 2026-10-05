@@ -1,6 +1,5 @@
 const { createRunOncePlugin, withAppBuildGradle, withGradleProperties } = require('@expo/config-plugins');
 
-const fs = require('fs');
 const path = require('path');
 
 // Release signing must survive `expo prebuild`, which regenerates android/ —
@@ -8,9 +7,11 @@ const path = require('path');
 // lost. This plugin injects a release signingConfig that reads
 // `<repo>/signing/keystore.properties` (outside android/, gitignored), so the
 // signing identity persists across every regeneration. When the properties
-// file is absent (fresh clones, CI), the template's debug-keystore fallback
-// still applies. Passwords live only in the gitignored properties file and in
-// the generated (gitignored) build.gradle — never in source control.
+// file is absent (fresh clones, CI), release builds fail loudly at Gradle
+// configuration time instead of silently falling back to the debug keystore;
+// debug builds keep assembling without it. Passwords live only in the
+// gitignored properties file and in the generated (gitignored) build.gradle —
+// never in source control.
 const MARKER = 'with-android-signing';
 
 const PROPS_RELATIVE = path.join('signing', 'keystore.properties');
@@ -21,18 +22,26 @@ const withAndroidSigning = config =>
       throw new Error(`${MARKER}: cannot patch non-groovy app build.gradle`);
     }
 
-    const propsFile = path.join(cfg.modRequest.projectRoot, PROPS_RELATIVE);
-    if (!fs.existsSync(propsFile)) {
-      // No credentials on this machine: leave the debug fallback untouched so
-      // fresh clones still assemble.
-      return cfg;
-    }
+    // The existence check deliberately stays OUT of the plugin and lives in the
+    // injected Groovy below: prebuild must produce the same build.gradle on
+    // machines with and without credentials, and only Gradle knows (at
+    // configuration time) whether a release build was actually requested.
 
     const propsBlock = `// >>> ${MARKER}: release signing from ${PROPS_RELATIVE} (prebuild-safe, gitignored)
 def keystorePropsFile = new File(rootProject.projectDir.parentFile, "${PROPS_RELATIVE}")
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+// Release builds must never silently fall back to the debug keystore: fail
+// loudly when the credentials file is missing. Debug builds are unaffected.
+if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') } && !keystorePropsFile.exists()) {
+    throw new GradleException(
+        "${MARKER}: a release build was requested, but ${PROPS_RELATIVE} is missing. " +
+            "Release builds must be signed with the release keystore configured in ${PROPS_RELATIVE} " +
+            "(storeFile, storePassword, keyAlias, keyPassword; keystore lives alongside it in signing/). " +
+            "Provide that file and retry. Debug builds do not require it."
+    )
 }
 // <<< ${MARKER}`;
 

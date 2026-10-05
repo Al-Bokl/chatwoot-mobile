@@ -7,7 +7,6 @@ import { isUnreportableError } from './src/utils/sentryUtils';
 // Ref: https://github.com/gorhom/react-native-bottom-sheet/issues/1983
 // https://github.com/dohooo/react-native-reanimated-carousel/issues/706
 import './reanimatedConfig';
-// import './wdyr';
 
 if (!__DEV__) {
   Sentry.init({

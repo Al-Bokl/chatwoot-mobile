@@ -14,19 +14,24 @@ jobs:
             ls -la
             pwd
       - restore_cache:
-          name: Restore pnpm Package Cache
+          name: Restore pnpm Store Cache
           keys:
-            - pnpm-packages-v1-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-packages-v1-
+            - pnpm-store-v1-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-store-v1-
       - run:
           name: Install Dependencies
-          command: npx pnpm@10.11.0 install --frozen-lockfile
+          command: npx pnpm@10.11.0 install --frozen-lockfile --store-dir .pnpm-store
       - save_cache:
-          name: Save pnpm Package Cache
-          key: pnpm-packages-v1-{{ checksum "pnpm-lock.yaml" }}
+          name: Save pnpm Store Cache
+          key: pnpm-store-v1-{{ checksum "pnpm-lock.yaml" }}
           paths:
             - .pnpm-store
-            - node_modules
+      - run:
+          name: Typecheck
+          command: npx tsc --noEmit
+      - run:
+          name: Lint
+          command: npx pnpm@10.11.0 run lint
       - run:
           command: npx pnpm@10.11.0 exec jest --maxWorkers=2
           name: Run pnpm tests
