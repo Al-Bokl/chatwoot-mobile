@@ -3,7 +3,6 @@ import {
   selectAuthHeaders,
   selectUser,
   selectIsLoggingIn,
-  selectAuthError,
   selectLoggedIn,
   selectUserId,
 } from '@/store/auth/authSelectors';
@@ -36,10 +35,6 @@ describe('Auth Selectors', () => {
 
   it('should select isLoggingIn flag', () => {
     expect(selectIsLoggingIn(mockState)).toBe(false);
-  });
-
-  it('should select auth error', () => {
-    expect(selectAuthError(mockState)).toBeNull();
   });
 
   it('should select logged in status', () => {

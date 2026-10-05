@@ -1,19 +1,17 @@
 /* eslint-disable react/display-name */
 import React, { memo, useState } from 'react';
 import { Dimensions, ImageURISource, Text } from 'react-native';
-import { LinearTransition } from 'react-native-reanimated';
 
 import { Avatar } from '@/components-next/common';
-import { AnimatedNativeView, NativeView } from '@/components-next/native-components';
+import { NativeView } from '@/components-next/native-components';
 import { tailwind } from '@/theme';
-import { Agent, Conversation, ConversationAdditionalAttributes, Label, Message } from '@/types';
+import { Agent, Conversation, ConversationAdditionalAttributes, Message } from '@/types';
 
 import { ConversationId } from './ConversationId';
 import { ConversationLastMessage } from './ConversationLastMessage';
 import { PriorityIndicator, ChannelIndicator } from '@/components-next/list-components';
 import { UnreadIndicator } from './UnreadIndicator';
 import { SLAIndicator } from './SLAIndicator';
-import { LabelIndicator } from './LabelIndicator';
 import { LastActivityTime } from './LastActivityTime';
 import { SLA } from '@/types/common/SLA';
 import { Inbox } from '@/types/Inbox';
@@ -23,7 +21,7 @@ const { width } = Dimensions.get('screen');
 
 type ConversationDetailSubCellProps = Pick<
   Conversation,
-  'id' | 'priority' | 'labels' | 'unreadCount' | 'inboxId' | 'slaPolicyId'
+  'id' | 'priority' | 'unreadCount' | 'inboxId' | 'slaPolicyId'
 > & {
   senderName: string | null;
   assignee: Agent | null;
@@ -39,7 +37,6 @@ type ConversationDetailSubCellProps = Pick<
       }
     | Record<string, never>;
   additionalAttributes?: ConversationAdditionalAttributes;
-  allLabels: Label[];
   typingText?: string;
 };
 
@@ -61,7 +58,6 @@ const checkIfPropsAreSame = (
     prev.slaPolicyId !== next.slaPolicyId ||
     prev.appliedSla !== next.appliedSla ||
     prev.additionalAttributes !== next.additionalAttributes ||
-    prev.allLabels !== next.allLabels ||
     prev.typingText !== next.typingText
   ) {
     return false;
@@ -74,28 +70,12 @@ const checkIfPropsAreSame = (
   const nextSla = next.appliedSlaConversationDetails as
     | { firstReplyCreatedAt?: number; waitingSince?: number; status?: string }
     | undefined;
-  if (
+  return !(
     prevSla !== nextSla &&
     (prevSla?.firstReplyCreatedAt !== nextSla?.firstReplyCreatedAt ||
       prevSla?.waitingSince !== nextSla?.waitingSince ||
       prevSla?.status !== nextSla?.status)
-  ) {
-    return false;
-  }
-  // labels: entity rows get a fresh array on every conversation payload, so a
-  // reference compare always fails — but the previous deep isEqual over the whole
-  // props object (including the account-wide allLabels) ran on every render of
-  // every row. Compare by shape instead.
-  const prevLabels = prev.labels;
-  const nextLabels = next.labels;
-  if (prevLabels === nextLabels) {
-    return true;
-  }
-  if (prevLabels.length !== nextLabels.length) {
-    return false;
-  }
-  // Conversation['labels'] is a list of label titles (strings).
-  return prevLabels.every((label, index) => label === nextLabels[index]);
+  );
 };
 
 export const ConversationItemDetail = memo((props: ConversationDetailSubCellProps) => {
@@ -103,7 +83,6 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
     id: conversationId,
     priority,
     unreadCount,
-    labels,
     assignee,
     senderName,
     timestamp,
@@ -113,15 +92,12 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
     appliedSla,
     appliedSlaConversationDetails,
     additionalAttributes,
-    allLabels,
     typingText,
   } = props;
 
   const [shouldShowSLA, setShouldShowSLA] = useState(true);
 
   const hasPriority = priority !== null;
-
-  const hasLabels = labels.length > 0;
 
   // A conversation can carry a policy id without the applied SLA record being
   // serialised, so the record itself gates the indicator.
@@ -132,12 +108,9 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
   }
 
   return (
-    <AnimatedNativeView
-      layout={LinearTransition.springify().mass(1).damping(21).stiffness(115)}
-      style={tailwind.style('flex-1 gap-1 py-3 border-b-[1px] border-b-blackA-A3')}>
-      <AnimatedNativeView
-        style={tailwind.style('flex flex-row justify-between items-center h-[24px]')}>
-        <AnimatedNativeView style={tailwind.style('flex flex-row items-center h-[24px] gap-[5px]')}>
+    <NativeView style={tailwind.style('flex-1 gap-1 py-3 border-b-[1px] border-b-blackA-A3')}>
+      <NativeView style={tailwind.style('flex flex-row justify-between items-center h-[24px]')}>
+        <NativeView style={tailwind.style('flex flex-row items-center h-[24px] gap-[5px]')}>
           <Text
             numberOfLines={1}
             style={tailwind.style(
@@ -149,16 +122,16 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
             {senderName}
           </Text>
           <ConversationId id={conversationId} />
-        </AnimatedNativeView>
-        <AnimatedNativeView style={tailwind.style('flex flex-row items-center gap-2')}>
+        </NativeView>
+        <NativeView style={tailwind.style('flex flex-row items-center gap-2')}>
           {hasPriority ? <PriorityIndicator {...{ priority }} /> : null}
           {inbox && <ChannelIndicator inbox={inbox} additionalAttributes={additionalAttributes} />}
           <LastActivityTime timestamp={timestamp} />
-        </AnimatedNativeView>
-      </AnimatedNativeView>
-      {hasLabels || hasSLA ? (
-        <AnimatedNativeView style={tailwind.style('flex flex-col items-center gap-1')}>
-          <AnimatedNativeView
+        </NativeView>
+      </NativeView>
+      {hasSLA ? (
+        <NativeView style={tailwind.style('flex flex-col items-center gap-1')}>
+          <NativeView
             style={tailwind.style('flex flex-row w-full justify-between items-center gap-2')}>
             {typingText ? (
               <TypingMessage typingText={typingText} />
@@ -171,10 +144,10 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
                 <UnreadIndicator count={unreadCount} />
               </NativeView>
             )}
-          </AnimatedNativeView>
-          <AnimatedNativeView
+          </NativeView>
+          <NativeView
             style={tailwind.style('flex flex-row h-6 justify-between items-center gap-2')}>
-            <AnimatedNativeView style={tailwind.style('flex flex-row flex-1 gap-2 items-center')}>
+            <NativeView style={tailwind.style('flex flex-row flex-1 gap-2 items-center')}>
               {hasSLA && appliedSla && (
                 <SLAIndicator
                   slaPolicyId={slaPolicyId}
@@ -189,46 +162,44 @@ export const ConversationItemDetail = memo((props: ConversationDetailSubCellProp
                   onSLAStatusChange={setShouldShowSLA}
                 />
               )}
-              {hasLabels && hasSLA && (
-                <NativeView style={tailwind.style('w-[1px] h-3 bg-slate-500')} />
-              )}
-              {hasLabels && <LabelIndicator labels={labels} allLabels={allLabels} />}
-            </AnimatedNativeView>
+            </NativeView>
 
             {assignee ? (
-              <AnimatedNativeView>
+              <NativeView>
                 <Avatar
                   size="sm"
                   name={assignee.name as string}
                   src={{ uri: assignee.thumbnail } as ImageURISource}
+                  recyclingKey={assignee.thumbnail ?? `agent:${assignee.id}`}
                 />
-              </AnimatedNativeView>
+              </NativeView>
             ) : null}
-          </AnimatedNativeView>
-        </AnimatedNativeView>
+          </NativeView>
+        </NativeView>
       ) : (
-        <AnimatedNativeView style={tailwind.style('flex flex-row items-end gap-2')}>
+        <NativeView style={tailwind.style('flex flex-row items-end gap-2')}>
           {typingText ? (
             <TypingMessage typingText={typingText} />
           ) : (
             <ConversationLastMessage numberOfLines={2} lastMessage={lastMessage as Message} />
           )}
 
-          <AnimatedNativeView style={tailwind.style('flex flex-row items-end gap-1')}>
+          <NativeView style={tailwind.style('flex flex-row items-end gap-1')}>
             {assignee ? (
               <NativeView style={unreadCount >= 1 ? { paddingEnd: 4 } : undefined}>
                 <Avatar
                   size="sm"
                   name={assignee.name as string}
                   src={{ uri: assignee.thumbnail } as ImageURISource}
+                  recyclingKey={assignee.thumbnail ?? `agent:${assignee.id}`}
                 />
               </NativeView>
             ) : null}
 
             {unreadCount >= 1 && <UnreadIndicator count={unreadCount} />}
-          </AnimatedNativeView>
-        </AnimatedNativeView>
+          </NativeView>
+        </NativeView>
       )}
-    </AnimatedNativeView>
+    </NativeView>
   );
 }, checkIfPropsAreSame);

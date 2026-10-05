@@ -9,7 +9,6 @@ import {
   AvailabilityStatus,
   ConversationAdditionalAttributes,
   ConversationPriority,
-  Label,
   Message,
 } from '@/types';
 import { Inbox } from '@/types/Inbox';
@@ -30,7 +29,6 @@ export type ConversationItemProps = {
   availabilityStatus: AvailabilityStatus;
 
   priority?: ConversationPriority | null;
-  labels: string[];
   timestamp: number;
   inbox: Inbox | null;
   lastMessage?: Message | null;
@@ -54,8 +52,6 @@ export type ConversationItemProps = {
   // Conversation header state
   currentState: string;
 
-  allLabels: Label[];
-
   typingText?: string;
 };
 
@@ -70,7 +66,6 @@ export const ConversationItem = memo(
     isTyping,
     availabilityStatus,
     priority = null,
-    labels,
     timestamp,
     inbox,
     lastMessage,
@@ -80,7 +75,6 @@ export const ConversationItem = memo(
     appliedSla = null,
     appliedSlaConversationDetails = {},
     additionalAttributes,
-    allLabels,
     typingText,
   }: ConversationItemProps) => {
     return (
@@ -91,6 +85,11 @@ export const ConversationItem = memo(
             src={{ uri: senderThumbnail } as ImageURISource}
             name={senderName || ''}
             status={isTyping ? 'typing' : availabilityStatus || 'offline'}
+            // Recycled rows must never carry the previous conversation's photo:
+            // a changed key makes expo-image reset the view before the next
+            // image loads. Contacts without a thumbnail key on the name so the
+            // stale view is cleared on contact switches too.
+            recyclingKey={senderThumbnail ?? `initials:${senderName ?? ''}`}
           />
         </NativeView>
 
@@ -99,7 +98,6 @@ export const ConversationItem = memo(
             id,
             priority: priority,
             unreadCount,
-            labels,
             assignee,
             senderName,
             timestamp,
@@ -111,7 +109,6 @@ export const ConversationItem = memo(
             additionalAttributes,
             slaPolicyId,
             currentState,
-            allLabels,
             typingText,
           }}
         />

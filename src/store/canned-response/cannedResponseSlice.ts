@@ -14,7 +14,7 @@ const initialState = cannedResponseAdapter.getInitialState<CannedResponseState>(
 });
 
 const cannedResponseSlice = createSlice({
-  name: 'dashboardApps',
+  name: 'cannedResponses',
   initialState,
   reducers: {},
   extraReducers: builder => {

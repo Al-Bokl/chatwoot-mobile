@@ -1,6 +1,5 @@
 import { ContactService } from '../contactService';
 import { apiService } from '@/services/APIService';
-import { mockContactLabelsResponse } from './contactMockData';
 
 jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
@@ -24,11 +23,13 @@ jest.mock('@/services/APIService', () => ({
 }));
 
 describe('ContactService', () => {
-  it('should get contact labels', async () => {
-    (apiService.get as jest.Mock).mockResolvedValueOnce(mockContactLabelsResponse);
+  it('should get contact conversations', async () => {
+    (apiService.get as jest.Mock).mockResolvedValueOnce({
+      data: { payload: [] },
+    });
 
-    const result = await ContactService.getContactLabels({ contactId: 1 });
-    expect(apiService.get).toHaveBeenCalledWith('contacts/1/labels');
-    expect(result).toEqual(mockContactLabelsResponse.data);
+    const result = await ContactService.getContactConversations({ contactId: 1 });
+    expect(apiService.get).toHaveBeenCalledWith('contacts/1/conversations');
+    expect(result).toEqual({ payload: [] });
   });
 });

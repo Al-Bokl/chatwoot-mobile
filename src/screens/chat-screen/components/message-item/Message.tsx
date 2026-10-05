@@ -41,7 +41,7 @@ import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
 import { MenuOption, MessageMenu } from '../message-menu';
 import { ForwardMessageSheet } from '../forward-message/ForwardMessageSheet';
 import { tailwind } from '@/theme';
-import { Dimensions, View, Text } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 import { Avatar, Icon } from '@/components-next';
 import { useTargetMessageAnimation } from './useTargetMessageAnimation';
 import { useMessageEntrance } from './useMessageEntrance';
@@ -163,7 +163,7 @@ const MessageWrapper = ({
     return map[orientation];
   };
 
-  const windowWidth = Dimensions.get('window').width;
+  const { width: windowWidth } = useWindowDimensions();
   // 52 is the sum of the left and right padding (12 + 12) and avatar width (24) and gap between avatar and message (4)
   const EMAIL_WIDTH = windowWidth - 52;
 

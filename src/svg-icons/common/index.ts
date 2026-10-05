@@ -1,5 +1,4 @@
 export * from './Add';
-export * from './AddParticipant';
 export * from './AttachFile';
 export * from './Attachment';
 export * from './Camera';
@@ -16,7 +15,6 @@ export * from './File';
 export * from './Filter';
 export * from './Grid';
 export * from './KeyRound';
-export * from './LabelTag';
 export * from './Loading';
 export * from './Lock';
 export * from './LockKeyhole';

@@ -18,11 +18,6 @@ export const selectIsLocaleSet = createSelector(
   settings => settings.uiFlags.isLocaleSet,
 );
 
-export const selectIsSettingUrl = createSelector(
-  selectSettings,
-  settings => settings.uiFlags.isSettingUrl,
-);
-
 export const selectBaseUrl = createSelector(selectSettings, settings => settings.baseUrl);
 
 export const selectNotificationSettings = createSelector(
@@ -33,9 +28,5 @@ export const selectNotificationSettings = createSelector(
 export const selectWebSocketUrl = createSelector(selectSettings, settings => settings.webSocketUrl);
 
 export const selectTheme = createSelector(selectSettings, settings => settings.theme);
-
-export const selectIsChatwootCloud = createSelector(selectSettings, settings =>
-  settings.installationUrl.includes('app.chatwoot.com'),
-);
 
 export const selectChatwootVersion = createSelector(selectSettings, settings => settings.version);

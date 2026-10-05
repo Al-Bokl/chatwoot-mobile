@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import camelCase from 'camelcase';
@@ -23,20 +23,14 @@ import {
   ContactDetailsScreenHeader,
   ContactBasicActions,
   ContactMetaInformation,
-  ContactLabelActions,
 } from './components';
 import { AttributeList } from '@/components-next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabBarExcludedScreenParamList } from '@/navigation/tabs/AppTabs';
 import { selectConversationById } from '@/store/conversation/conversationSelectors';
-import { useAppDispatch, useAppSelector } from '@/hooks';
-import { contactLabelActions } from '@/store/contact/contactLabelActions';
+import { useAppSelector } from '@/hooks';
 import { getContactCustomAttributes } from '@/store/custom-attribute/customAttributeSlice';
 import { selectContactById } from '@/store/contact/contactSelectors';
-import {
-  EMPTY_CONTACT_LABELS,
-  selectContactLabelsByContactId,
-} from '@/store/contact/contactLabelSlice';
 import i18n from '@/i18n';
 
 type ContactDetailsScreenProps = NativeStackScreenProps<
@@ -121,7 +115,6 @@ const processContactAttributes = (
 
 const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   const { conversationId, contactId: routeContactId } = props.route.params;
-  const dispatch = useAppDispatch();
 
   const conversation = useAppSelector(state =>
     conversationId ? selectConversationById(state, conversationId) : null,
@@ -173,17 +166,6 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
   };
 
   const hasContactCustomAttributes = usedContactCustomAttributes.length > 0;
-
-  const contactLabels = useAppSelector(state =>
-    contactId ? selectContactLabelsByContactId(contactId)(state) : EMPTY_CONTACT_LABELS,
-  );
-
-  useEffect(() => {
-    if (contactId) {
-      dispatch(contactLabelActions.getContactLabels({ contactId }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const socialMediaDetails = allSocialMediaProfiles
     .filter(profile => socialMediaProfiles?.[profile.key as keyof typeof socialMediaProfiles])
@@ -247,11 +229,6 @@ const ContactDetailsScreen = (props: ContactDetailsScreenProps) => {
             <ContactMetaInformation attributes={usedContactCustomAttributes} />
           </Animated.View>
         )}
-        {contactId ? (
-          <Animated.View style={tailwind.style('pt-10')}>
-            <ContactLabelActions labels={contactLabels} contactId={contactId} />
-          </Animated.View>
-        ) : null}
       </Animated.ScrollView>
     </SafeAreaView>
   );

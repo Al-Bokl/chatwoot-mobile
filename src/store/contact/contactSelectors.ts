@@ -11,7 +11,3 @@ export const selectContactById = createSelector(
   [selectContactsState, (_state: RootState, contactId: number) => contactId],
   (contactsState, contactId) => contactsState.entities[contactId],
 );
-
-export const selectContacts = createSelector(selectContactsState, contactsState =>
-  Object.values(contactsState.entities),
-);

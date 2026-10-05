@@ -32,10 +32,9 @@ const isForPreviousAccount = (url?: string): boolean => {
   return Boolean(requestedAccountId && Number(requestedAccountId) !== Number(activeAccountId));
 };
 
-// Routes that can legitimately answer 401 during authentication (wrong password /
-// wrong MFA code). A 401 from these must NOT trigger the global session-expiry
-// logout: that reset wipes the pending mfaToken, making the MFA retry a silent
-// no-op, and it clears the offline cache on a simple wrong password.
+// Routes that can legitimately answer 401 during authentication (wrong
+// password). A 401 from these must NOT trigger the global session-expiry
+// logout: that reset clears the offline cache on a simple wrong password.
 const UNAUTHENTICATED_ROUTES = ['auth/sign_in'];
 
 const isUnauthenticatedRoute = (url?: string): boolean =>

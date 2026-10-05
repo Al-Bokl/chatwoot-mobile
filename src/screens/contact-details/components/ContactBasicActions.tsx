@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions, Pressable } from 'react-native';
+import { Pressable, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Icon, IconButton } from '@/components-next';
@@ -21,11 +21,11 @@ type ContactOptionProps = {
   handleOptionPress?: () => void;
 };
 
-const SCREEN_WIDTH = Dimensions.get('screen').width;
-const OPTION_WIDTH = (SCREEN_WIDTH - 32 - 12 * 3) / 2;
-
 const ContactOptionComponent = (props: ContactOptionProps) => {
   const { option, handleOptionPress } = props;
+
+  // Reactive width: a module-level Dimensions read kept the portrait option width in landscape.
+  const optionWidth = (useWindowDimensions().width - 32 - 12 * 3) / 2;
 
   const { handlers, animatedStyle } = useScaleAnimation();
   const hapticSelection = useHaptic();
@@ -41,7 +41,7 @@ const ContactOptionComponent = (props: ContactOptionProps) => {
         style={({ pressed }) => [
           tailwind.style(
             'flex items-center justify-center flex-1 rounded-xl bg-gray-50 py-3',
-            `w-[${OPTION_WIDTH}px]`,
+            `w-[${optionWidth}px]`,
             pressed ? 'bg-gray-100' : '',
           ),
         ]}

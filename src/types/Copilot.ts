@@ -9,15 +9,6 @@ export type CopilotActionKey =
   | 'reply_suggestion'
   | 'summarize';
 
-export type CopilotState = {
-  isGenerating: boolean;
-  generatedContent: string;
-  showEditor: boolean;
-  followUpContext: Record<string, unknown> | null;
-  originalContent: string;
-  error: string | null;
-};
-
 export type CopilotRewritePayload = {
   content: string;
   operation: string;

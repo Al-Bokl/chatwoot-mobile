@@ -2,21 +2,6 @@ import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
 import { type SearchItem, type SearchSectionType, SEARCH_SECTION_IDS } from './searchTypes';
 
-export const selectSearchSection = (state: RootState, sectionId: SearchSectionType) =>
-  state.search?.sections?.[sectionId];
-
-export const selectSearchSectionItems = (state: RootState, sectionId: SearchSectionType) =>
-  state.search?.sections?.[sectionId]?.items || [];
-
-export const selectSearchSectionIsLoading = (state: RootState, sectionId: SearchSectionType) =>
-  state.search?.sections?.[sectionId]?.isLoading || false;
-
-export const selectSearchSectionCurrentPage = (state: RootState, sectionId: SearchSectionType) =>
-  state.search?.sections?.[sectionId]?.currentPage || 1;
-
-export const selectSearchSectionHasMore = (state: RootState, sectionId: SearchSectionType) =>
-  state.search?.sections?.[sectionId]?.hasMore || false;
-
 type SectionData = {
   items: SearchItem[];
   isLoading: boolean;

@@ -3,7 +3,6 @@ import { Channel, ConversationPriority, ConversationStatus, UnixTimestamp } from
 import { SLA, SLAEvent } from './common/SLA';
 import { Contact } from './Contact';
 import { Message } from './Message';
-import { Team } from './Team';
 
 export interface Conversation {
   accountId: number;
@@ -17,7 +16,6 @@ export interface Conversation {
   firstReplyCreatedAt: UnixTimestamp;
   id: number;
   inboxId: number;
-  labels: string[];
   lastActivityAt: UnixTimestamp;
   muted: boolean;
   priority: ConversationPriority;
@@ -72,7 +70,6 @@ export interface ConversationAdditionalAttributes {
 export interface ConversationMeta {
   sender: Contact;
   assignee: Agent;
-  team: Team | null;
   hmacVerified: boolean | null;
   channel: Channel;
 }

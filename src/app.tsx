@@ -9,14 +9,21 @@ import {
   type ColorSchemeName,
 } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+// initialWindowMetrics is read synchronously from the native module, so the
+// provider starts with the real window insets instead of zeros. Without it the
+// first frame after every cold start — and after DirectionGate's keyed remount
+// on a theme flip, which remounts this provider too — renders screens with
+// zero insets that visibly jump once the async native measure lands.
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store';
 import { useAppSelector } from '@/hooks';
 import { AppNavigator } from '@/navigation';
+import { isAtRootScreen, navigateToRoot, navigationRef } from '@/utils/navigationUtils';
 import { AppErrorBoundary } from '@/components-next/error-boundary';
 import { selectIsLocaleSet, selectIsRTL } from '@/store/settings/settingsSelectors';
+import { selectLoggedIn } from '@/store/auth/authSelectors';
 import { setLocale } from '@/store/settings/settingsSlice';
 import { getDeviceLocale, isRTLLocale, syncNativeDirection } from '@/utils/rtlUtils';
 import { setArabicFontMode, setDarkMode } from '@/theme/tailwind';
@@ -72,9 +79,10 @@ const resyncSystemColorScheme = () => {
   syncSystemColorSchemeOnce();
 };
 
-// Hold the native splash until rehydration finishes: previously the splash hid
-// at the empty first commit while fonts + the full store rehydrate still gated
-// the navigator, producing a white window on cold start.
+// Hold the native splash until the navigator can paint real content: the
+// splash is hidden by the navigator's root onLayout once fonts resolve. Hiding
+// at rehydrate-complete instead blanked the window while expo-font was still
+// loading — the same white-flash bug this guard originally fixed.
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Development mode indicator — printed by Metro and visible via `adb logcat` so
@@ -192,7 +200,19 @@ const AlboklChat = () => {
     return () => subscription.remove();
   }, []);
 
+  // Hardware back has exactly two behaviors: anywhere outside the root screen
+  // it goes straight back to the root (Conversations), and on the root it shows
+  // the exit dialog. This handler is registered after every child (screens,
+  // react-navigation) and RN fires back subscriptions in reverse registration
+  // order, so it owns every press; handlers mounted later that consume the
+  // event first (the bulk-selection handler, native sheets) still win.
+  // Logged out there is no Conversations root, so the AuthStack keeps the
+  // exit-dialog behavior.
   const handleBackButtonClick = useCallback(() => {
+    if (selectLoggedIn(store.getState()) && navigationRef.current?.isReady() && !isAtRootScreen()) {
+      navigateToRoot();
+      return true;
+    }
     Alert.alert(
       i18n.t('EXIT.TITLE'),
       i18n.t('EXIT.SUBTITLE'),
@@ -216,15 +236,9 @@ const AlboklChat = () => {
 
   return (
     <Provider store={store}>
-      <PersistGate
-        loading={null}
-        persistor={persistor}
-        onBeforeLift={() => {
-          detectInitialLocale();
-          SplashScreen.hideAsync().catch(() => {});
-        }}>
+      <PersistGate loading={null} persistor={persistor} onBeforeLift={detectInitialLocale}>
         <DirectionGate>
-          <SafeAreaProvider>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
             <AppErrorBoundary>
               <AppNavigator />
             </AppErrorBoundary>

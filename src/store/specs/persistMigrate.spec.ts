@@ -17,6 +17,25 @@ describe('persistMigrate', () => {
     expect(result).toEqual(appReducer(undefined, { type: 'INIT' }));
   });
 
+  it('a fresh install with no saved theme preference resolves to the light default', async () => {
+    const result = await migratePersistedState(undefined, 5);
+
+    expect(result.settings.theme).toBe('light');
+  });
+
+  it('preserves previously saved non-default theme preferences', async () => {
+    const darkState = { ...baseState(5), settings: { ...baseState(5).settings, theme: 'dark' } };
+    const darkResult = await migratePersistedState(darkState, 5);
+    expect(darkResult.settings.theme).toBe('dark');
+
+    const systemState = {
+      ...baseState(5),
+      settings: { ...baseState(5).settings, theme: 'system' },
+    };
+    const systemResult = await migratePersistedState(systemState, 5);
+    expect(systemResult.settings.theme).toBe('system');
+  });
+
   it('v2 → v3: resets only the conversation filters', async () => {
     const state = {
       ...baseState(2),

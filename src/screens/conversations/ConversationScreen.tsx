@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { shallowEqual } from 'react-redux';
 import {
   ActivityIndicator,
   AppState,
@@ -6,6 +7,7 @@ import {
   Pressable,
   RefreshControl,
   Text,
+  View,
 } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,7 +63,6 @@ import {
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
 import { selectReconnectCount, selectIsConnected } from '@/store/connection/connectionSlice';
-import { clearAllContacts } from '@/store/contact/contactSlice';
 import { clearAssignableAgents } from '@/store/assignable-agent/assignableAgentSlice';
 import { buildConversationListPayload } from '@/utils/conversationUtils';
 
@@ -73,8 +74,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // The screen list thats need to be checked for refreshing the conversations list
 const REFRESH_SCREEN_LIST = [SCREENS.CONVERSATION, SCREENS.SETTINGS];
-
-const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
 
 type FlashListRenderItemType = {
   item: Conversation;
@@ -96,6 +95,8 @@ const ConversationsListFooter = memo(({ visible, tabBarHeight }: ListFooterProps
     </Animated.View>
   );
 });
+
+ConversationsListFooter.displayName = 'ConversationsListFooter';
 
 const ConversationList = () => {
   const dispatch = useAppDispatch();
@@ -119,10 +120,14 @@ const ConversationList = () => {
   // This is used to check if all the conversations are fetched
   const isAllConversationsFetched = useAppSelector(selectIsAllConversationsFetched);
 
-  const handleRender = useCallback(({ item, index }: FlashListRenderItemType) => {
-    return <ConversationItemContainer index={index} conversationItem={item} />;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const handleRender = useCallback(({ item }: FlashListRenderItemType) => {
+    return <ConversationItemContainer conversationItem={item} />;
   }, []);
+
+  // Stable per-conversation keys are what keep a recycled row's component
+  // identity tied to its conversation; FlashList otherwise falls back to the
+  // row's position, which swaps row contents on every reorder.
+  const handleKeyExtractor = useCallback((item: Conversation) => item.id.toString(), []);
 
   const filters = useAppSelector(selectFilters);
   const conversationError = useAppSelector(selectConversationError);
@@ -165,11 +170,9 @@ const ConversationList = () => {
       setPageNumber(1);
       // The conversations list itself is NOT cleared upfront: page 1 carries
       // replaceExisting and the slice swaps the list only when the fetch
-      // succeeds. Clearing first turned any failed refresh into a fake "no
-      // conversations" state that destroyed a good offline cache. Reference
-      // data (contacts/assignable agents) is still cleared here — rows fall
-      // back to meta.sender names until the refetch lands.
-      await dispatch(clearAllContacts());
+      // succeeds. Reference data (contacts) is also left in place — the fetch
+      // upserts fresh copies of every row's contact, and clearing first used to
+      // blank every row's name/thumbnail mid-refresh.
       await dispatch(clearAssignableAgents());
       await fetchConversations(currentFilters, 1, { replaceExisting: true });
       setHasInitialFetchCompleted(true);
@@ -290,8 +293,13 @@ const ConversationList = () => {
     }
   }, [isFlashListReady]);
 
-  const allConversations = useAppSelector(state =>
-    getFilteredConversations(state, filters, userId),
+  const allConversations = useAppSelector(
+    state => getFilteredConversations(state, filters, userId),
+    // Every store dispatch that touches any conversation entity produces a fresh
+    // array here; the content-compare keeps unrelated updates (presence, typing,
+    // labels, an unchanged-order entity edit) from re-rendering the list. Rows
+    // are individually memoized and update through their own subscriptions.
+    shallowEqual,
   );
 
   // Show a loader while the initial fetch is in flight (or pending start) so the empty
@@ -300,11 +308,13 @@ const ConversationList = () => {
   // instead of masquerading as an empty account.
   const shouldShowEmptyLoader =
     allConversations.length === 0 && (isConversationsLoading || !hasInitialFetchCompleted);
-  // The error state is reserved for authenticated sessions: an unauthenticated
-  // user is being routed to Login (effect above / 401 interceptor) and must
-  // never see the "couldn't load" retry screen.
-  const shouldShowError =
-    conversationError !== null && !shouldShowEmptyLoader && isLoggedIn && authHeaders !== null;
+
+  const handlePullRefresh = useCallback(() => {
+    if (shouldShowEmptyLoader) {
+      return;
+    }
+    handleRefresh();
+  }, [shouldShowEmptyLoader, handleRefresh]);
 
   // An unusable session (logged out, or credentials missing) has no meaningful
   // content here — the logout effect is swapping the tree to AuthStack → Login.
@@ -318,99 +328,77 @@ const ConversationList = () => {
     );
   }
 
-  if (shouldShowError) {
-    return (
-      <Animated.ScrollView
-        style={tailwind.style('flex-1')}
-        contentContainerStyle={tailwind.style('flex-1 justify-center', `pb-[${tabBarHeight}px]`)}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}>
-        <Animated.View style={tailwind.style('items-center px-8')}>
-          <EmptyStateIcon />
-          <Animated.Text
-            style={tailwind.style('pt-6 text-md tracking-[0.32px] text-gray-800 text-center')}>
-            {i18n.t('CONVERSATION.LOAD_ERROR')}
-          </Animated.Text>
-          <Pressable
-            onPress={handleRefresh}
-            style={tailwind.style('mt-4 rounded-lg bg-gray-800 py-2 px-6')}>
-            <Text style={tailwind.style('text-snow text-sm')}>
-              {i18n.t('CONVERSATION.NOT_FOUND.RETRY')}
-            </Text>
-          </Pressable>
-        </Animated.View>
-      </Animated.ScrollView>
-    );
-  }
-
+  // Everything below renders ONE stable tree: the FlashList is always mounted for
+  // a usable session, and loader/empty/error are overlays. Swapping top-level
+  // branches used to unmount the whole list on every connection flip, refresh or
+  // filter change, blanking it and resetting the scroll position.
   const offlineBanner = !isConnected ? (
-    <Animated.View
-      style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
+    <View style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
       <Text style={tailwind.style('text-xs text-gray-800')}>{i18n.t('CONNECTION.OFFLINE')}</Text>
-    </Animated.View>
+    </View>
   ) : null;
 
-  if (offlineBanner && !shouldShowEmptyLoader && allConversations.length > 0) {
-    return (
-      <Animated.View style={tailwind.style('flex-1')}>
-        {offlineBanner}
-        <AnimatedFlashList
-          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
-          showsVerticalScrollIndicator={false}
-          data={allConversations}
-          onScrollBeginDrag={handleScrollBeginDrag}
-          onEndReached={handleOnEndReached}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            <ConversationsListFooter
-              visible={!isAllConversationsFetched && isFlashListReady}
-              tabBarHeight={tabBarHeight}
-            />
-          }
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          renderItem={handleRender}
-          contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
-        />
-      </Animated.View>
-    );
-  }
+  const showEmptyState = !shouldShowEmptyLoader && allConversations.length === 0;
+  // The error state is reserved for authenticated sessions (guaranteed past the
+  // early return above). With cached rows on screen the list stays up — the
+  // failure is retried through pull-to-refresh — the full-screen retry state is
+  // for an empty pool only.
+  const showEmptyError = showEmptyState && conversationError !== null;
 
-  return shouldShowEmptyLoader ? (
-    <Animated.View
-      style={tailwind.style('flex-1 items-center justify-center', `pb-[${tabBarHeight}px]`)}>
-      <ActivityIndicator />
-    </Animated.View>
-  ) : allConversations.length === 0 ? (
-    <Animated.ScrollView
-      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
-      contentContainerStyle={tailwind.style(
-        'flex-1 items-center justify-center',
-        `pb-[${tabBarHeight}px]`,
-      )}>
-      <EmptyStateIcon />
-      <Animated.Text style={tailwind.style('pt-6 text-md  tracking-[0.32px] text-gray-800')}>
-        {i18n.t('CONVERSATION.EMPTY')}
-      </Animated.Text>
-    </Animated.ScrollView>
-  ) : (
-    <AnimatedFlashList
-      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
-      showsVerticalScrollIndicator={false}
-      data={allConversations}
-      onScrollBeginDrag={handleScrollBeginDrag}
-      onEndReached={handleOnEndReached}
-      onEndReachedThreshold={0.5}
-      ListFooterComponent={
-        <ConversationsListFooter
-          visible={!isAllConversationsFetched && isFlashListReady}
-          tabBarHeight={tabBarHeight}
-        />
-      }
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      renderItem={handleRender}
-      contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
-    />
+  return (
+    <View style={tailwind.style('flex-1')}>
+      {offlineBanner}
+      <FlashList
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handlePullRefresh} />}
+        showsVerticalScrollIndicator={false}
+        data={allConversations}
+        keyExtractor={handleKeyExtractor}
+        onScrollBeginDrag={handleScrollBeginDrag}
+        onEndReached={handleOnEndReached}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          <ConversationsListFooter
+            visible={!isAllConversationsFetched && isFlashListReady}
+            tabBarHeight={tabBarHeight}
+          />
+        }
+        renderItem={handleRender}
+        contentContainerStyle={tailwind.style(`pb-[${tabBarHeight - 1}px]`)}
+      />
+      {shouldShowEmptyLoader ? (
+        <View
+          pointerEvents="none"
+          style={tailwind.style(
+            'absolute inset-0 items-center justify-center bg-white',
+            `pb-[${tabBarHeight}px]`,
+          )}>
+          <ActivityIndicator />
+        </View>
+      ) : null}
+      {showEmptyState ? (
+        <View
+          pointerEvents="box-none"
+          style={tailwind.style(
+            'absolute inset-0 items-center justify-center bg-white',
+            `pb-[${tabBarHeight}px]`,
+          )}>
+          <EmptyStateIcon />
+          <Animated.Text
+            style={tailwind.style('pt-6 text-md tracking-[0.32px] text-gray-800 text-center px-8')}>
+            {showEmptyError ? i18n.t('CONVERSATION.LOAD_ERROR') : i18n.t('CONVERSATION.EMPTY')}
+          </Animated.Text>
+          {showEmptyError ? (
+            <Pressable
+              onPress={handleRefresh}
+              style={tailwind.style('mt-4 rounded-lg bg-gray-800 py-2 px-6')}>
+              <Text style={tailwind.style('text-snow text-sm')}>
+                {i18n.t('CONVERSATION.NOT_FOUND.RETRY')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 };
 

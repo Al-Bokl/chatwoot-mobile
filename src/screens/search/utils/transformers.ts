@@ -21,7 +21,6 @@ export function transformSearchConversation(conversation: unknown): Conversation
   const meta: Record<string, unknown> = {
     sender: transformed.contact ? transformContact(transformed.contact) : null,
     assignee: transformed.agent ? camelcaseKeys(transformed.agent, { deep: true }) : null,
-    team: null,
     hmacVerified: null,
     channel: inbox?.channelType || null,
   };

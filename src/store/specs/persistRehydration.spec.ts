@@ -104,4 +104,39 @@ describe('legacy persisted-state keys are stripped before the reducer', () => {
       jest.useRealTimers();
     }
   });
+
+  it('migrate hook resolves to the full migrated slices + restored auth, never the inner promise (device regression)', async () => {
+    // Regression for the device-only `Unexpected keys "_x", "_y", "_z", "_A"`
+    // warning: the persist migrate hook used to pass `migratePersistedState`'s
+    // PROMISE into `restoreAuthFromSecureStorage`, which spread it into the
+    // payload. On the core-js runtime the polyfilled promise instance carries
+    // own enumerable internal fields that then landed in the state tree; native
+    // promises (jest) spread clean, which is why the earlier e2e spec above
+    // could not catch it. Driving the exported hook directly with the junk
+    // blob and asserting the owned slices survive fails on the old code.
+    const blob = {
+      settings: { installationUrl: 'https://chat.albokl.com' },
+      conversations: { ids: [7], entities: { 7: { id: 7 } } },
+      _persist: { version: 5, rehydrated: false },
+      _x: { junk: true },
+      _y: [1, 2],
+      _z: 'junk',
+      _A: null,
+    };
+
+    const { migratePersistedStateAndRestoreAuth } = require('../index');
+    const migrated = (await migratePersistedStateAndRestoreAuth(blob, 5)) as Record<
+      string,
+      unknown
+    >;
+
+    // No exotic keys (promise internals or legacy garbage) survive.
+    expect(Object.keys(migrated)).toEqual(expect.not.arrayContaining(['_x', '_y', '_z', '_A']));
+    // The migrated slices are present at the TOP level, not nested under a
+    // leaked promise-internal key.
+    expect((migrated.settings as { installationUrl: string }).installationUrl).toBe(
+      'https://chat.albokl.com',
+    );
+    expect((migrated.conversations as { ids: number[] }).ids).toEqual([7]);
+  });
 });

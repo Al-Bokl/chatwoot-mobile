@@ -1,6 +1,4 @@
 export const SCREENS = {
-  LOGIN: 'Login',
-  CONFIG_URL: 'ConfigureURL',
   CONVERSATION: 'ConversationScreen',
   SETTINGS: 'SettingsScreen',
   CHAT: 'ChatScreen',
@@ -74,8 +72,6 @@ export const LANGUAGES = {
   ar: 'Arabic',
   en: 'English',
 };
-
-export const SSO_CALLBACK_URL = 'chatwootapp://auth/saml';
 
 export const CONVERSATION_PRIORITY_ORDER = {
   urgent: 1,

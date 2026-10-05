@@ -31,7 +31,6 @@ import { settingsActions } from '@/store/settings/settingsActions';
 import { selectChatwootVersion } from '@/store/settings/settingsSelectors';
 import { checkServerSupport } from '@/utils/serverUtils';
 import { inboxActions } from '@/store/inbox/inboxActions';
-import { labelActions } from '@/store/label/labelActions';
 import actionCableConnector from '@/utils/actionCable';
 import { setCurrentState } from '@/store/conversation/conversationHeaderSlice';
 import AnalyticsHelper from '@/utils/analyticsUtils';
@@ -87,7 +86,6 @@ const Tabs = () => {
     dispatch(authActions.getProfile());
     dispatch(inboxActions.fetchInboxes());
     initActionCable();
-    dispatch(labelActions.fetchLabels());
     dispatch(setCurrentState('none'));
     dispatch(clearSelection());
     dispatch(customAttributeActions.index());
@@ -160,7 +158,6 @@ const Tabs = () => {
       return;
     }
     dispatch(inboxActions.fetchInboxes());
-    dispatch(labelActions.fetchLabels());
     dispatch(customAttributeActions.index());
     initActionCable();
     // eslint-disable-next-line react-hooks/exhaustive-deps

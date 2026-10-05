@@ -55,6 +55,26 @@ const stripEphemeralSlices = createTransform(
   (subState: unknown) => subState,
 );
 
+/**
+ * The persist migrate hook: strips unknown keys and restores the auth slice.
+ *
+ * redux-persist awaits whatever this returns, but the two steps must still be
+ * composed with an `await`: `migratePersistedState` is async, and handing its
+ * PROMISE to `restoreAuthFromSecureStorage` makes the auth restore spread the
+ * promise object into the payload — on a core-js-polyfilled runtime those
+ * promise instances carry own enumerable internal fields, which surfaced on
+ * devices as the recurring `Unexpected keys "_x", "_y", "_z", "_A"` reducer
+ * warning (native promises spread clean, which is why jest masked it).
+ * Exported for the rehydration regression spec.
+ */
+export const migratePersistedStateAndRestoreAuth = async (
+  state: unknown,
+  version: number,
+): Promise<unknown> =>
+  restoreAuthFromSecureStorage(
+    (await migratePersistedState(state, version)) as unknown as Record<string, unknown> | undefined,
+  );
+
 const persistConfig = {
   key: 'Root',
   version: CURRENT_VERSION,
@@ -67,10 +87,7 @@ const persistConfig = {
   // over it). 30 s still bounds a genuinely hung storage (PersistGate lifts
   // with defaults) while letting slow-but-working devices rehydrate in full.
   timeout: 30000,
-  migrate: (state: unknown, version: number) =>
-    restoreAuthFromSecureStorage(
-      migratePersistedState(state, version) as unknown as Record<string, unknown> | undefined,
-    ) as unknown as Promise<unknown>,
+  migrate: migratePersistedStateAndRestoreAuth,
 };
 
 const middlewares: Middleware[] = [

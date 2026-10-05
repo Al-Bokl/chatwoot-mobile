@@ -1,22 +1,18 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Text, Platform, Pressable, ScrollView } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { Text, Pressable, ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 // import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import DeviceInfo from 'react-native-device-info';
-import ChatWootWidget from '@chatwoot/react-native-widget';
-import { useSelector } from 'react-redux';
 import * as Application from 'expo-application';
+import { useSelector } from 'react-redux';
 import { Account, AvailabilityStatus, Theme } from '@/types';
 import { switchAccount } from '@/utils/accountUtils';
 
 import { RecentSearches } from '@/screens/search/utils/recentSearches';
 import i18n from 'i18n';
-import { HELP_URL } from '@/constants/url';
-import { openURL } from '@/utils/urlUtils';
 import { tailwind } from '@/theme';
 import { ScreenStatusBar } from '@/components-next/common';
 
@@ -35,7 +31,7 @@ import { UserAvatar } from './components/UserAvatar';
 
 import { LANGUAGES } from '@/constants';
 import { useRefsContext } from '@/context';
-import { ChatwootIcon, NotificationIcon, SwitchIcon, TranslateIcon } from '@/svg-icons';
+import { NotificationIcon, SwitchIcon, TranslateIcon } from '@/svg-icons';
 import { GenericListType } from '@/types';
 
 import { useHaptic, useTabBarHeight } from '@/utils';
@@ -49,11 +45,7 @@ import {
 } from '@/store/auth/authSelectors';
 import { logout } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
-import {
-  selectLocale,
-  selectIsChatwootCloud,
-  selectTheme,
-} from '@/store/settings/settingsSelectors';
+import { selectLocale, selectTheme } from '@/store/settings/settingsSelectors';
 import { settingsActions } from '@/store/settings/settingsActions';
 import { setLocale, setTheme } from '@/store/settings/settingsSlice';
 
@@ -78,15 +70,8 @@ const SettingsScreen = () => {
 
   // const { bottom } = useSafeAreaInsets();
 
-  const [showWidget, toggleWidget] = useState(false);
   const user = useSelector(selectUser);
-  const {
-    name,
-    email,
-    avatar_url: avatarUrl,
-    identifier_hash: identifierHash,
-    account_id: activeAccountId,
-  } = user || {};
+  const { name, email, avatar_url: avatarUrl, account_id: activeAccountId } = user || {};
 
   // Refetch when the active account changes; notification settings are account-scoped.
   useEffect(() => {
@@ -99,28 +84,10 @@ const SettingsScreen = () => {
     userPermissions.includes(permission),
   );
 
-  const userDetails = {
-    identifier: email,
-    name,
-    avatar_url: avatarUrl,
-    email,
-    identifier_hash: identifierHash,
-  };
-
-  const customAttributes = {
-    originatedFrom: 'mobile-app',
-    appName,
-    appVersion: appVersionDetails,
-    deviceId: DeviceInfo.getDeviceId(),
-    packageName: appName,
-    operatingSystem: Platform.OS, // android/ios
-  };
-
-  const isChatwootCloud = useAppSelector(selectIsChatwootCloud);
   // The Support section is restricted to Super Admins.
   const isSuperAdminUser = useAppSelector(selectIsSuperAdmin);
 
-  const chatwootInstance = isChatwootCloud ? `${appName} cloud` : `${appName} self-hosted`;
+  const chatwootInstance = `${appName} self-hosted`;
 
   const accounts = useSelector(selectAccounts) || [];
 
@@ -185,18 +152,6 @@ const SettingsScreen = () => {
     languagesModalSheetRef.current?.dismiss();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLocale]);
-
-  const openHelpCenter = () => {
-    openURL({ URL: HELP_URL });
-  };
-
-  // const openSystemSettings = () => {
-  //   if (Platform.OS === 'ios') {
-  //     Linking.openURL('app-settings:');
-  //   } else {
-  //     Linking.openSettings();
-  //   }
-  // };
 
   const onClickLogout = useCallback(async () => {
     await AsyncStorage.removeItem('cwCookie');
@@ -265,25 +220,6 @@ const SettingsScreen = () => {
     ...(isSuperAdminUser ? [switchAccountEntry] : []),
   ];
 
-  const supportList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.READ_DOCS'),
-      icon: <SwitchIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: openHelpCenter,
-    },
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.CHAT_WITH_US'),
-      icon: <ChatwootIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: () => toggleWidget(true),
-    },
-  ];
-
   return (
     <SafeAreaView edges={['top']} style={tailwind.style('flex-1 bg-white font-inter-normal-20')}>
       <ScreenStatusBar />
@@ -314,11 +250,6 @@ const SettingsScreen = () => {
         <Animated.View style={tailwind.style('pt-6')}>
           <SettingsList sectionTitle={i18n.t('SETTINGS.PREFERENCES')} list={preferencesList} />
         </Animated.View>
-        {isSuperAdminUser ? (
-          <Animated.View style={tailwind.style('pt-6')}>
-            <SettingsList sectionTitle={i18n.t('SETTINGS.SUPPORT')} list={supportList} />
-          </Animated.View>
-        ) : null}
         <Animated.View style={tailwind.style('pt-6 mx-4')}>
           <Button
             variant="secondary"
@@ -374,19 +305,6 @@ const SettingsScreen = () => {
           <DebugActions />
         </Sheet>
       ) : null}
-      {!!process.env.EXPO_PUBLIC_ALBOKL_WEBSITE_TOKEN &&
-        !!process.env.EXPO_PUBLIC_ALBOKL_BASE_URL &&
-        !!showWidget && (
-          <ChatWootWidget
-            websiteToken={process.env.EXPO_PUBLIC_ALBOKL_WEBSITE_TOKEN}
-            locale={i18n.locale?.startsWith('ar') ? 'ar' : 'en'}
-            baseUrl={process.env.EXPO_PUBLIC_ALBOKL_BASE_URL}
-            closeModal={() => toggleWidget(false)}
-            isModalVisible={showWidget}
-            user={userDetails}
-            customAttributes={customAttributes}
-          />
-        )}
     </SafeAreaView>
   );
 };

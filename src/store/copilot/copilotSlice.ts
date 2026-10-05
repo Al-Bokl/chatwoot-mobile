@@ -67,10 +67,8 @@ const copilotSlice = createSlice({
 
 export const selectIsGenerating = (state: RootState) => state.copilot.isGenerating;
 export const selectGeneratedContent = (state: RootState) => state.copilot.generatedContent;
-export const selectShowCopilotEditor = (state: RootState) => state.copilot.showEditor;
 export const selectOriginalContent = (state: RootState) => state.copilot.originalContent;
 export const selectFollowUpContext = (state: RootState) => state.copilot.followUpContext;
-export const selectCopilotError = (state: RootState) => state.copilot.error;
 export const selectIsCopilotActive = (state: RootState) =>
   state.copilot.showEditor || state.copilot.isGenerating;
 

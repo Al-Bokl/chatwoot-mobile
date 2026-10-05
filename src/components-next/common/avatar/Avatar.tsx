@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ImageProps,
   ImageSourcePropType,
@@ -90,6 +90,13 @@ export interface AvatarProps extends ViewProps {
    * The Avatar Channel Indicator, more likely for
    */
   channel: Channel;
+  /**
+   * Identity of the image content, forwarded to expo-image's `recyclingKey`.
+   * In recycled lists (FlashList rows) a changed key resets the view before the
+   * next image loads, so a recycled avatar never shows the previous row's
+   * photo. Key by the thumbnail URL (or any per-owner stable value).
+   */
+  recyclingKey?: string | null;
 }
 
 export const Avatar: React.FC<Partial<AvatarProps>> = props => {
@@ -103,13 +110,27 @@ export const Avatar: React.FC<Partial<AvatarProps>> = props => {
     imageProps = {},
     channel,
     style,
+    recyclingKey,
     ...boxProps
   } = props;
 
   const isSquared = squared;
-  const isSourceAvailable = !!src;
+  const srcUri = typeof src === 'object' && src !== null && 'uri' in src ? src.uri : undefined;
 
-  const [imageAvailable, setImageAvailable] = useState(isSourceAvailable);
+  // A failed image must fall back to initials — but the fallback must also
+  // recover when a valid URL shows up later on the same instance (recycled row,
+  // contact whose thumbnail resolves after a refresh). Availability therefore
+  // tracks the current source in both directions instead of latching on the
+  // value seen at mount. An empty URI starts on initials directly, without the
+  // onError round-trip.
+  const [imageAvailable, setImageAvailable] = useState(Boolean(srcUri));
+
+  useEffect(() => {
+    if (srcUri) {
+      setImageAvailable(true);
+    }
+  }, [srcUri]);
+
   const loadFallback = () => setImageAvailable(false);
 
   return (
@@ -128,6 +149,7 @@ export const Avatar: React.FC<Partial<AvatarProps>> = props => {
           imageProps={imageProps}
           src={src as ImageURISource}
           squared={isSquared}
+          recyclingKey={recyclingKey}
           handleFallback={loadFallback}
         />
       ) : name ? (

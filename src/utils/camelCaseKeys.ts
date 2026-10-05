@@ -5,14 +5,11 @@ import {
   Conversation,
   Message,
   ConversationMeta,
-  Label,
   ConversationListMeta,
   Agent,
-  Team,
   TypingData,
   CustomAttribute,
   CannedResponse,
-  Macro,
 } from '@/types';
 import type { Inbox } from '@/types/Inbox';
 
@@ -61,20 +58,12 @@ export const transformConversationListMeta = (meta: any): ConversationListMeta =
   return camelcaseKeys(meta, { deep: true }) as unknown as ConversationListMeta;
 };
 
-export const transformLabel = (label: any): Label => {
-  return camelcaseKeys(label, { deep: true }) as unknown as Label;
-};
-
 export const transformConversationMeta = (meta: any): ConversationMeta => {
   return camelcaseKeys(meta, { deep: true }) as unknown as ConversationMeta;
 };
 
 export const transformInboxAgent = (agent: any): Agent => {
   return camelcaseKeys(agent, { deep: true }) as unknown as Agent;
-};
-
-export const transformTeam = (team: any): Team => {
-  return camelcaseKeys(team, { deep: true }) as unknown as Team;
 };
 
 export const transformTypingData = (typingData: any): TypingData => {
@@ -85,14 +74,6 @@ export const transformCustomAttribute = (customAttribute: any): CustomAttribute 
   return camelcaseKeys(customAttribute, { deep: true }) as unknown as CustomAttribute;
 };
 
-export const transformAgent = (agent: any): Agent => {
-  return camelcaseKeys(agent, { deep: true }) as unknown as Agent;
-};
-
 export const transformCannedResponse = (cannedResponse: any): CannedResponse => {
   return camelcaseKeys(cannedResponse, { deep: true }) as unknown as CannedResponse;
-};
-
-export const transformMacro = (macro: any): Macro => {
-  return camelcaseKeys(macro, { deep: true }) as unknown as Macro;
 };

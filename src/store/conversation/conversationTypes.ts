@@ -6,7 +6,7 @@ import type {
 } from '@/types/common/ConversationStatus';
 import type { Message } from '@/types/Message';
 import { MESSAGE_STATUS, MESSAGE_TYPES } from '@/constants';
-import { Agent, ConversationPriority, Team } from '@/types';
+import { Agent } from '@/types';
 import type { TemplateSendParams } from '@/types/MessageTemplate';
 
 export interface ConversationListAPIResponse {
@@ -170,34 +170,16 @@ export interface BulkActionPayload {
   type: string;
   ids: number[];
   fields?: BulkActionFields;
-  labels?: BulkActionLabels;
 }
 
 export interface BulkActionFields {
   status?: ConversationStatus;
   assignee_id?: number;
-  team_id?: number;
-}
-
-export interface BulkActionLabels {
-  add: string[];
 }
 
 export interface AssigneePayload {
   conversationId: number;
   assigneeId?: number;
-  teamId?: number;
-}
-
-export interface AssignTeamPayload {
-  conversationId: number;
-  teamId: number;
-}
-
-export interface AssignTeamAPIResponse {
-  data: {
-    payload: Team;
-  };
 }
 
 export interface AssigneeAPIResponse {
@@ -236,11 +218,6 @@ export interface MarkMessageReadOrUnreadResponse {
   unreadCount: number;
 }
 
-export interface ConversationLabelPayload {
-  conversationId: number;
-  labels: string[];
-}
-
 export interface DeleteMessagePayload {
   conversationId: number;
   messageId: number;
@@ -254,11 +231,6 @@ export interface TypingPayload {
   conversationId: number;
   typingStatus: 'off' | 'on';
   isPrivate: boolean;
-}
-
-export interface TogglePriorityPayload {
-  conversationId: number;
-  priority: ConversationPriority;
 }
 
 export interface RetryMessagePayload {

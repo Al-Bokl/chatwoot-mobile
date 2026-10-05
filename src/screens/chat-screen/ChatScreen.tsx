@@ -31,16 +31,13 @@ import { ScreenStatusBar } from '@/components-next/common';
 import { ActivityIndicator, Pressable } from 'react-native';
 import i18n from '@/i18n';
 import { StackActions, useNavigation } from '@react-navigation/native';
-import { MacrosList } from './components/macros/MacrosList';
 import { WhatsAppTemplatesList } from './components/whatsapp-templates';
-import { macroActions } from '@/store/macro/macroActions';
 
 export const ChatWindow = (props: ChatScreenProps) => {
   return (
     <Animated.View style={tailwind.style('flex-1')}>
       <MessagesListContainer />
       <ReplyBoxContainer />
-      <MacrosList conversationId={props.route.params.conversationId} />
       <WhatsAppTemplatesList conversationId={props.route.params.conversationId} />
     </Animated.View>
   );
@@ -93,11 +90,6 @@ const ChatScreen = (props: ChatScreenProps) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, accountId]);
-
-  useEffect(() => {
-    dispatch(macroActions.fetchMacros());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountId]);
 
   // Reading a conversation clears it from the local Unread view (the web
   // dashboard does the same). The server-side read state is still only persisted

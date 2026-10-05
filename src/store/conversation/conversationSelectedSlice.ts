@@ -60,13 +60,17 @@ export const selectSelectedIds = createSelector([selectSelected], selected =>
   Object.keys(selected).map(Number),
 );
 
-export const selectSelectedConversations = createSelector([selectSelected], selected =>
-  Object.values(selected),
-);
-
+// Boolean projection per row: subscribing to the selection map itself re-rendered
+// every list row whenever any conversation was toggled in or out of the selection.
+// One shared parameterized instance (see selectTypingUsersByConversationId for the
+// interleaving-safety rationale of that pattern).
 export const selectIsConversationSelected = createSelector(
   [selectSelected, (_state: RootState, conversationId: number) => conversationId],
   (selected, conversationId) => conversationId in selected,
+);
+
+export const selectSelectedConversations = createSelector([selectSelected], selected =>
+  Object.values(selected),
 );
 
 export const selectSelectedInboxes = createSelector([selectSelectedConversations], selected => [

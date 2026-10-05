@@ -1,12 +1,8 @@
 /* eslint-disable react/display-name */
 import React, { memo, useCallback, useMemo, useRef } from 'react';
-import { Platform } from 'react-native';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
-  FadeIn,
-  LinearTransition,
-  SlideInDown,
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
@@ -19,14 +15,13 @@ import { useAppDispatch, useAppSelector } from '@/hooks';
 import { Conversation } from '@/types';
 import {
   toggleSelection,
-  selectSelected,
+  selectIsConversationSelected,
   clearSelection,
 } from '@/store/conversation/conversationSelectedSlice';
 import { selectCurrentState, setCurrentState } from '@/store/conversation/conversationHeaderSlice';
 import { selectInboxById } from '@/store/inbox/inboxSelectors';
 import { selectContactById } from '@/store/contact/contactSelectors';
 import { selectTypingUsersByConversationId } from '@/store/conversation/conversationTypingSlice';
-import { selectAllLabels } from '@/store/label/labelSelectors';
 
 import { isContactTyping, getLastMessage, getTypingUsersText } from '@/utils';
 import { AnimatedNativeView } from '@/components-next/native-components';
@@ -36,11 +31,10 @@ import { tailwind } from '@/theme';
 
 type ConversationItemContainerProps = {
   conversationItem: Conversation;
-  index: number;
 };
 
 export const ConversationItemContainer = memo((props: ConversationItemContainerProps) => {
-  const { conversationItem, index } = props;
+  const { conversationItem } = props;
   // meta.sender is null when the contact is missing (e.g. deleted); destructuring
   // it directly throws inside the render of every list row and blanks the app via
   // the root error boundary.
@@ -49,7 +43,6 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     id,
     priority,
     unreadCount,
-    labels,
     timestamp,
     inboxId,
     lastNonActivityMessage,
@@ -69,14 +62,15 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   const dispatch = useAppDispatch();
 
   // Selectors
-  const allLabels = useAppSelector(selectAllLabels);
   const contact = useAppSelector(state => (contactId ? selectContactById(state, contactId) : null));
   const inbox = useAppSelector(state => selectInboxById(state, inboxId));
   // Parameterized (stable) selector: a factory selector returned a fresh instance —
   // and a fresh `[]` fallback reference — per render, re-rendering every row on
   // every store dispatch.
   const typingUsers = useAppSelector(state => selectTypingUsersByConversationId(state, id));
-  const selected = useAppSelector(selectSelected);
+  // Boolean projection: subscribing to the whole selection map re-rendered every
+  // row whenever any conversation was toggled.
+  const isSelected = useAppSelector(state => selectIsConversationSelected(state, id));
   const currentState = useAppSelector(selectCurrentState);
 
   // Guards against a double-tap pushing two ChatScreen instances (two mounts,
@@ -84,7 +78,6 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   const isNavigatingRef = useRef(false);
 
   const { availabilityStatus, name: contactName, thumbnail: contactThumbnail } = contact || {};
-  const isSelected = useMemo(() => id in selected, [selected, id]);
   const isTyping = useMemo(
     () => (contactId != null ? isContactTyping(typingUsers, contactId) : false),
     [typingUsers, contactId],
@@ -94,8 +87,8 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
   const lastMessage = getLastMessage(conversationItem);
 
   const onLongPressAction = useCallback(() => {
-    // Selection mode is open to every role; ActionTabs decides which bulk actions
-    // each role sees (regular users get only the read-status toggle).
+    // Selection mode is open to every role; the action bar shows the single
+    // read/unread toggle for everyone.
     dispatch(clearSelection());
     dispatch(setCurrentState('Select'));
   }, [dispatch]);
@@ -132,7 +125,6 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     isTyping,
     availabilityStatus: availabilityStatus || 'offline',
     priority,
-    labels,
     timestamp,
     inbox: inbox || null,
     lastNonActivityMessage,
@@ -147,7 +139,6 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
       status,
     },
     additionalAttributes,
-    allLabels,
     typingText: typingText as string | undefined,
   };
 
@@ -176,18 +167,11 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
 
   return (
     <GestureDetector gesture={Gesture.Race(tapGesture, longPressGesture)}>
-      <AnimatedNativeView
-        entering={
-          Platform.OS === 'ios'
-            ? SlideInDown.delay(index * 20)
-                .springify()
-                .mass(1)
-                .damping(15)
-                .stiffness(70)
-            : FadeIn
-        }
-        layout={LinearTransition.springify().mass(1).damping(21).stiffness(115)}
-        style={[tailwind.style('flex-1'), tappedCellStyle]}>
+      {/* Entry/layout transitions intentionally omitted: on a recycled list they
+      fire for every scrolled-in or reordered row, dominate frame time and let
+      stale (pre-recycling) content stay visible mid-animation. The tap
+      feedback below is the preserved row animation. */}
+      <AnimatedNativeView style={[tailwind.style('flex-1'), tappedCellStyle]}>
         <ConversationItem {...viewProps} />
       </AnimatedNativeView>
     </GestureDetector>

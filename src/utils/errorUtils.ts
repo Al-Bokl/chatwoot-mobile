@@ -52,18 +52,6 @@ const errorHandler: ErrorHandler = (e, isFatal) => {
   }
 };
 
-export default {
-  init(): void {
-    // TODO: Enable this later
-    // setNativeExceptionHandler(exceptionString => {
-    //   Sentry.captureException(new Error(exceptionString), {
-    //     logger: 'NativeExceptionHandler',
-    //   });
-    // }, false);
-    // setJSExceptionHandler(errorHandler, false);
-  },
-};
-
 /**
  * Maps API errors to a user-presentable message. Authentication failures must
  * never surface raw Axios strings ("AxiosError: Request failed with status

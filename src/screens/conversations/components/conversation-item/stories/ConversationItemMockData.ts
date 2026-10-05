@@ -42,14 +42,6 @@ export const conversation = {
   appliedSla: null,
   additionalAttributes: {},
   appliedSlaConversationDetails: {},
-  labels: [],
-  allLabels: [
-    { color: '#28AD21', description: '', id: 1, showOnSidebar: true, title: 'billing' },
-    { color: '#9C5311', description: '', id: 2, showOnSidebar: true, title: 'lead' },
-    { color: '#F85DE2', description: '', id: 3, showOnSidebar: true, title: 'premium-customer' },
-    { color: '#8F6EF2', description: '', id: 4, showOnSidebar: true, title: 'software' },
-    { color: '#A53326', description: '', id: 5, showOnSidebar: true, title: 'delivery' },
-  ],
 };
 
 export const conversationWithOneLineMessage = {
@@ -92,10 +84,7 @@ export const conversationWithSLA = {
   },
 };
 
-export const conversationWithLabelAndSLA = {
-  ...conversationWithSLA,
-  labels: ['billing', 'lead', 'premium-customer', 'software', 'delivery'],
-};
+export const conversationWithLabelAndSLA = conversationWithSLA;
 
 export const conversationWithAgentAndUnreadCount = {
   ...conversation,
@@ -137,11 +126,6 @@ export const conversationWithNonEnglishContact = {
   },
 };
 
-export const conversationWithMoreLabels = {
-  ...conversationWithLabelAndSLA,
-  labels: ['billing', 'lead', 'premium-customer', 'software', 'delivery', 'test'],
-};
-
 export const conversationWithMarkdownMessage = {
   ...conversation,
   lastMessage: {
@@ -162,7 +146,7 @@ export const conversationWithNewLineMessage = {
 };
 
 export const conversationWithAllFields = {
-  ...conversationWithMoreLabels,
+  ...conversation,
   isSelected: false,
   unreadCount: 2,
   priority: 'high' as ConversationPriority,

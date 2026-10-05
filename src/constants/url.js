@@ -1,11 +1,5 @@
 export const URL_TYPE = 'https://';
 
-export const API_URL = 'api/v1/';
-
-export const HELP_URL = 'https://albokl.com/contact/';
-
-export const GRAVATAR_URL = 'https://www.gravatar.com/avatar/';
-
 export const REPLY_POLICY = {
   FACEBOOK: 'https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/',
   TWILIO_WHATSAPP:

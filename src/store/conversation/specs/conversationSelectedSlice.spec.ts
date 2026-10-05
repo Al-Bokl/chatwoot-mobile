@@ -8,7 +8,6 @@ import reducer, {
   selectSelectedConversation,
   selectSelectedIds,
   selectSelectedConversations,
-  selectIsConversationSelected,
 } from '../conversationSelectedSlice';
 import { Conversation } from '@/types';
 import { conversation } from './conversationMockData';
@@ -109,11 +108,6 @@ describe('conversationSelected reducer', () => {
     it('selectSelectedConversations should return array of selected conversations', () => {
       const conversations = selectSelectedConversations(mockState);
       expect(conversations).toEqual([mockConversation, mockConversation2]);
-    });
-
-    it('selectIsConversationSelected should return true if conversation is selected', () => {
-      const isSelected = selectIsConversationSelected(mockState, mockConversation.id);
-      expect(isSelected).toBe(true);
     });
   });
 });

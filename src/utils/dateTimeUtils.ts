@@ -1,11 +1,4 @@
-import {
-  differenceInDays,
-  differenceInSeconds,
-  format,
-  formatDistanceToNow,
-  fromUnixTime,
-  isSameDay,
-} from 'date-fns';
+import { differenceInDays, differenceInSeconds, format, fromUnixTime, isSameDay } from 'date-fns';
 import type { Locale } from 'date-fns';
 import { arSA, enUS } from 'date-fns/locale';
 import i18n from '@/i18n';
@@ -17,11 +10,6 @@ import { UnixTimestamp } from '@/types';
 const arabicLocale = arSA;
 
 export const getDateLocale = (): Locale => (isRTLLocale(i18n.locale) ? arabicLocale : enUS);
-
-export const formatRelativeTime = (time: number) => {
-  const unixTime = fromUnixTime(time);
-  return formatDistanceToNow(unixTime, { addSuffix: true, locale: getDateLocale() });
-};
 
 const SHORT_UNITS: [string, number][] = [
   ['TIME.YEAR', 31536000],

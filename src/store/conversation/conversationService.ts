@@ -17,9 +17,6 @@ import type {
   MarkMessageReadPayload,
   MarkMessageReadAPIResponse,
   MuteOrUnmuteConversationPayload,
-  ConversationLabelPayload,
-  AssignTeamPayload,
-  AssignTeamAPIResponse,
   DeleteMessagePayload,
   DeleteMessageAPIResponse,
   TypingPayload,
@@ -28,7 +25,6 @@ import type {
   ConversationResponse,
   MarkMessageReadOrUnreadResponse,
   ToggleConversationStatusAPIResponse,
-  TogglePriorityPayload,
   TranslateMessagePayload,
   TranslateMessageAPIResponse,
   RetryMessagePayload,
@@ -149,22 +145,13 @@ export class ConversationService {
     await apiService.post('bulk_actions', payload);
   }
   static async assignConversation(payload: AssigneePayload): Promise<AssigneeAPIResponse> {
-    const { conversationId, assigneeId, teamId } = payload;
+    const { conversationId, assigneeId } = payload;
     const params = {
       assignee_id: assigneeId,
-      team_id: teamId,
     };
     const response = await apiService.post<AssigneeAPIResponse>(
       `conversations/${conversationId}/assignments`,
       params,
-    );
-    return response.data;
-  }
-
-  static async assignTeam(payload: AssignTeamPayload): Promise<AssignTeamAPIResponse> {
-    const { conversationId, teamId } = payload;
-    const response = await apiService.post<AssignTeamAPIResponse>(
-      `conversations/${conversationId}/assignments?team_id=${teamId}`,
     );
     return response.data;
   }
@@ -209,11 +196,6 @@ export class ConversationService {
     await apiService.post(`conversations/${conversationId}/unmute`);
   }
 
-  static async addOrUpdateConversationLabels(payload: ConversationLabelPayload): Promise<void> {
-    const { conversationId, labels } = payload;
-    await apiService.post(`conversations/${conversationId}/labels`, { labels });
-  }
-
   static async deleteMessage(payload: DeleteMessagePayload): Promise<DeleteMessageAPIResponse> {
     const { conversationId, messageId } = payload;
     const response = await apiService.delete<DeleteMessageAPIResponse>(
@@ -228,11 +210,6 @@ export class ConversationService {
       typing_status: typingStatus,
       is_private: isPrivate,
     });
-  }
-
-  static async togglePriority(payload: TogglePriorityPayload): Promise<void> {
-    const { conversationId, priority } = payload;
-    await apiService.post(`conversations/${conversationId}/toggle_priority`, { priority });
   }
 
   static async translateMessage(

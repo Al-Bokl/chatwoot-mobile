@@ -10,21 +10,17 @@ import type {
   ToggleConversationStatusPayload,
   BulkActionPayload,
   AssigneePayload,
-  AssignTeamPayload,
-  AssignTeamAPIResponse,
   AssigneeAPIResponse,
   MarkMessagesUnreadPayload,
   MarkMessageReadPayload,
   MarkMessageReadOrUnreadResponse,
   MuteOrUnmuteConversationPayload,
-  ConversationLabelPayload,
   DeleteMessagePayload,
   DeleteMessageAPIResponse,
   TypingPayload,
   ToggleConversationStatusResponse,
   SendMessageAPIResponse,
   SendMessagePayload,
-  TogglePriorityPayload,
   TranslateMessagePayload,
   TranslateMessageAPIResponse,
   PendingMessage,
@@ -244,20 +240,6 @@ export const conversationActions = {
       }
     },
   ),
-  assignTeam: createAsyncThunk<AssignTeamAPIResponse, AssignTeamPayload>(
-    'conversations/assignTeam',
-    async (payload, { rejectWithValue }) => {
-      try {
-        return await ConversationService.assignTeam(payload);
-      } catch (error) {
-        const { response } = error as AxiosError<ApiErrorResponse>;
-        if (!response) {
-          throw error;
-        }
-        return rejectWithValue(response.data);
-      }
-    },
-  ),
   markMessagesUnread: createAsyncThunk<
     MarkMessageReadOrUnreadResponse,
     MarkMessagesUnreadPayload,
@@ -306,12 +288,6 @@ export const conversationActions = {
     await ConversationService.unmuteConversation(payload);
     return { conversationId: payload.conversationId };
   }),
-  addOrUpdateConversationLabels: createAsyncThunk<void, ConversationLabelPayload>(
-    'conversations/addOrUpdateConversationLabels',
-    async (payload, { rejectWithValue }) => {
-      await ConversationService.addOrUpdateConversationLabels(payload);
-    },
-  ),
   deleteMessage: createAsyncThunk<DeleteMessageAPIResponse, DeleteMessagePayload>(
     'conversations/deleteMessage',
     async (payload, { rejectWithValue }) => {
@@ -322,12 +298,6 @@ export const conversationActions = {
     'conversations/toggleTyping',
     async (payload, { rejectWithValue }) => {
       return await ConversationService.toggleTyping(payload);
-    },
-  ),
-  togglePriority: createAsyncThunk<void, TogglePriorityPayload>(
-    'conversations/togglePriority',
-    async (payload, { rejectWithValue }) => {
-      return await ConversationService.togglePriority(payload);
     },
   ),
   translateMessage: createAsyncThunk<

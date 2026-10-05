@@ -5,7 +5,7 @@ import { store } from '@/store';
 
 const cable = new Cable({});
 const channelName = 'RoomChannel';
-const PRESENCE_INTERVAL = 20000;
+export const PRESENCE_INTERVAL = 20000;
 
 export interface ActionCableEvent<T = unknown> {
   event: string;
@@ -17,6 +17,15 @@ class BaseActionCableConnector {
   protected accountId: number;
   private consumer: ReturnType<typeof ActionCable.createConsumer>;
   private presenceInterval: ReturnType<typeof setInterval> | null;
+  // Mirrors the last channel-level connection event. The consumer's
+  // ConnectionMonitor is supposed to retry forever, but its loop can stall
+  // (observed on-device: the banner stayed up for minutes with the app in the
+  // foreground), so the presence heartbeat re-arms the socket via
+  // reconnectIfDisconnected whenever this flag says we are down.
+  private connected = false;
+  // Set by disconnect(): a deliberately torn-down consumer must never be
+  // re-armed by the heartbeat (a logged-out session stays logged out).
+  private tornDown = false;
 
   constructor(pubSubToken: string, webSocketUrl: string, accountId: number, userId: number) {
     const connectActionCable = ActionCable.createConsumer(webSocketUrl);
@@ -47,6 +56,7 @@ class BaseActionCableConnector {
     this.accountId = accountId;
 
     this.presenceInterval = setInterval(() => {
+      this.reconnectIfDisconnected();
       cable.channel(channelName).perform('update_presence');
     }, PRESENCE_INTERVAL);
   }
@@ -65,14 +75,34 @@ class BaseActionCableConnector {
   resumePresence = (): void => {
     this.pausePresence();
     this.presenceInterval = setInterval(() => {
+      this.reconnectIfDisconnected();
       cable.channel(channelName).perform('update_presence');
     }, PRESENCE_INTERVAL);
   };
 
   disconnect = (): void => {
     this.pausePresence();
+    this.tornDown = true;
+    this.connected = false;
     if (this.consumer) {
       this.consumer.disconnect();
+    }
+  };
+
+  /**
+   * Re-arms the websocket after an outage. `reopen()` is safe on every socket
+   * state: an active socket is closed and reopened after the reopen delay, and
+   * a dead one goes straight back to `open()`.
+   */
+  reconnectIfDisconnected = (): void => {
+    if (this.connected || this.tornDown || !this.consumer) {
+      return;
+    }
+    try {
+      this.consumer.connection.reopen();
+    } catch {
+      // The underlying socket was already torn down; the next heartbeat or
+      // foreground transition retries.
     }
   };
 
@@ -90,6 +120,8 @@ class BaseActionCableConnector {
   };
 
   protected handleConnected = (): void => {
+    this.connected = true;
+    this.tornDown = false;
     // Consumers reconcile state missed during an outage on the disconnected →
     // connected transition (see connectionSlice + ConversationScreen).
     store.dispatch(cableConnected());
@@ -100,6 +132,7 @@ class BaseActionCableConnector {
   };
 
   protected handleDisconnected = (): void => {
+    this.connected = false;
     store.dispatch(cableDisconnected());
     if (__DEV__) {
       // eslint-disable-next-line no-console

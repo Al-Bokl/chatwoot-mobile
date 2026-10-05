@@ -2,30 +2,10 @@ import i18n from '@/i18n';
 import {
   formatDate,
   formatShortRelativeTime,
-  formatRelativeTime,
   unixTimestampToReadableTime,
 } from '@/utils/dateTimeUtils';
 
 const NOW = new Date(Date.UTC(2023, 1, 14)).valueOf();
-
-describe('formatRelativeTime', () => {
-  beforeEach(() => {
-    // eslint-disable-next-line no-undef
-    Date.now = jest.fn(() => NOW);
-    i18n.locale = 'en';
-  });
-
-  it('returns an English relative string in the en locale', () => {
-    expect(formatRelativeTime(1612971343)).toEqual('about 2 years ago');
-  });
-
-  it('returns an Arabic relative string in the ar locale', () => {
-    i18n.locale = 'ar';
-    const value = formatRelativeTime(1612971343);
-    // date-fns Arabic uses grammatical numbers (e.g. عامين for two years)
-    expect(value).toContain('منذ');
-  });
-});
 
 describe('formatShortRelativeTime', () => {
   beforeEach(() => {

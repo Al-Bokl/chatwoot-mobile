@@ -9,20 +9,16 @@ import conversationHeaderSlice from '@/store/conversation/conversationHeaderSlic
 import conversationActionSlice from '@/store/conversation/conversationActionSlice';
 import conversationSlice from '@/store/conversation/conversationSlice';
 import inboxSlice from '@/store/inbox/inboxSlice';
-import labelReducer from '@/store/label/labelSlice';
 import contactSlice from '@/store/contact/contactSlice';
 import assignableAgentSlice from '@/store/assignable-agent/assignableAgentSlice';
 import conversationTypingSlice from '@/store/conversation/conversationTypingSlice';
 import sendMessageSlice from '@/store/conversation/sendMessageSlice';
 import audioPlayerSlice from '@/store/conversation/audioPlayerSlice';
-import teamSlice from '@/store/team/teamSlice';
-import contactLabelSlice from '@/store/contact/contactLabelSlice';
 import contactConversationSlice from '@/store/contact/contactConversationSlice';
 import customAttributeSlice from '@/store/custom-attribute/customAttributeSlice';
 import localRecordedAudioCacheSlice from '@/store/conversation/localRecordedAudioCacheSlice';
 
 import cannedResponseSlice from '@/store/canned-response/cannedResponseSlice';
-import macroSlice from '@/store/macro/macroSlice';
 import searchSlice from '@/store/search/searchSlice';
 import copilotSlice from '@/store/copilot/copilotSlice';
 
@@ -36,15 +32,11 @@ export const appReducer = combineReducers({
   conversations: conversationSlice,
   conversationAction: conversationActionSlice,
   contacts: contactSlice,
-  labels: labelReducer,
   inboxes: inboxSlice,
   assignableAgents: assignableAgentSlice,
   conversationTyping: conversationTypingSlice,
   sendMessage: sendMessageSlice,
   audioPlayer: audioPlayerSlice,
-  teams: teamSlice,
-  macros: macroSlice,
-  contactLabels: contactLabelSlice,
   contactConversations: contactConversationSlice,
   customAttributes: customAttributeSlice,
   cannedResponses: cannedResponseSlice,

@@ -57,7 +57,6 @@ describe('conversation reducer', () => {
       ...conversation,
       status: 'open' as const,
       updatedAt: 100,
-      labels: ['billing'],
       priority: 'high' as const,
     };
 
@@ -82,7 +81,6 @@ describe('conversation reducer', () => {
     expect(state.entities[conversation.id]?.status).toBe('resolved');
     expect(state.entities[conversation.id]?.updatedAt).toBe(100);
     expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
-    expect(state.entities[conversation.id]?.labels).toEqual(['billing']);
     expect(state.entities[conversation.id]?.priority).toBe('high');
   });
 
@@ -97,14 +95,12 @@ describe('conversation reducer', () => {
       ...conversation,
       status: 'resolved' as const,
       updatedAt: 100,
-      labels: ['confirmed'],
     };
 
     const staleConversation = {
       ...conversation,
       status: 'open' as const,
       updatedAt: 100,
-      labels: ['stale'],
     };
 
     let state = conversationReducer(undefined, addConversation(initialConversation));
@@ -129,14 +125,12 @@ describe('conversation reducer', () => {
     expect(state.entities[conversation.id]?.status).toBe('resolved');
     expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
     expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBe('open');
-    expect(state.entities[conversation.id]?.labels).toEqual(['confirmed']);
 
     state = conversationReducer(state, updateConversation(staleConversation));
 
     expect(state.entities[conversation.id]?.status).toBe('resolved');
     expect(state.entities[conversation.id]?.localStatusUpdatedAt).toBe(100);
     expect(state.entities[conversation.id]?.localStatusPreviousStatus).toBe('open');
-    expect(state.entities[conversation.id]?.labels).toEqual(['stale']);
   });
 
   it('accepts equal-timestamp status updates that are not stale pre-toggle echoes', () => {

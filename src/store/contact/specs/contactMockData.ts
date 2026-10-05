@@ -20,5 +20,3 @@ export const conversation = {
     sender: contact,
   },
 };
-
-export const mockContactLabelsResponse = { data: { payload: ['label1', 'label2'] } };

@@ -6,7 +6,8 @@ import { cx } from '@/utils';
 
 import { AvatarProps } from './Avatar';
 
-interface AvatarImageProps extends Pick<AvatarProps, 'imageProps' | 'src' | 'squared' | 'size'> {
+interface AvatarImageProps
+  extends Pick<AvatarProps, 'imageProps' | 'src' | 'squared' | 'size' | 'recyclingKey'> {
   handleFallback: () => void;
 }
 
@@ -15,6 +16,7 @@ export const AvatarImage: React.FC<AvatarImageProps> = ({
   src,
   squared,
   size,
+  recyclingKey,
   handleFallback,
 }) => {
   const onError = () => {
@@ -35,6 +37,7 @@ export const AvatarImage: React.FC<AvatarImageProps> = ({
   return (
     <Image
       source={src}
+      recyclingKey={recyclingKey}
       style={[
         avatarTheme.borderRadius.size[size],
         tailwind.style(cx(avatarTheme.image, !squared ? avatarTheme.circular : '')),

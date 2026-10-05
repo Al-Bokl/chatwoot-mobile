@@ -40,9 +40,3 @@ export type PrimaryActor = {
   additionalAttributes: ConversationAdditionalAttributes;
   conversationId: number;
 };
-
-export interface NotificationMeta {
-  unreadCount: number;
-  count: number;
-  currentPage: string;
-}

@@ -27,50 +27,14 @@
     "PASSWORD_ERROR": "Enter a valid password",
     "LOGIN": "Sign In",
     "LOGIN_LOADING": "Signing In...",
-    "LOGIN_VIA_SSO": "Login via SSO",
-    "SSO_AUTH_FAILED": "SSO authentication failed. Please check your credentials and try again.",
-    "SSO_INVALID_RESPONSE": "Invalid SSO response. Please try again.",
-    "SSO_UNEXPECTED_ERROR": "An unexpected error occurred during SSO login. Please try again.",
     "FORGOT_PASSWORD": "Forgot your password?",
     "CHANGE_LANGUAGE": "Change language",
-    "CHANGE_URL": "Change URL",
-    "MFA_SETUP_REQUIRED": {
-      "TITLE": "Two-factor authentication required",
-      "MESSAGE": "Your account requires two-factor authentication. Sign in on the web to set it up, then come back here.",
-      "OPEN_WEB": "Open web app",
-      "DISMISS": "OK"
-    },
-    "OR": "OR"
+    "CHANGE_URL": "Change URL"
   },
   "FORGOT_PASSWORD": {
     "RESET_HERE": "Reset password",
     "TITLE": "Forgot Password?",
     "SUB_TITLE": "Don't worry! We got your back"
-  },
-  "MFA": {
-    "TITLE": "Two-Factor Authentication",
-    "CANCEL": "Cancel and return to login",
-    "EMAIL": {
-      "TITLE": "Check your email",
-      "DESCRIPTION": "You're signing in from a new device.",
-      "INSTRUCTIONS": "Enter the 6-digit code from your email",
-      "REMEMBER_DEVICE": "Don't ask again on this device for 30 days"
-    },
-    "TABS": {
-      "AUTHENTICATOR_APP": "Authenticator App",
-      "BACKUP_CODE": "Backup Code"
-    },
-    "INSTRUCTIONS": {
-      "AUTHENTICATOR": "Enter 6-digit code from your authenticator app",
-      "BACKUP": "Enter one of your backup codes"
-    },
-    "PLACEHOLDERS": {
-      "BACKUP_CODE": "Enter backup code"
-    },
-    "BUTTONS": {
-      "VERIFY": "Verify",
-      "VERIFYING": "Verifying..."
-    }
   },
   "CONVERSATION": {
     "HEADER": {
@@ -438,34 +402,8 @@
       "PHOTOS": "Photos",
       "CAMERA": "Camera",
       "ATTACH_FILE": "Attach File",
-      "MACROS": "Macros",
       "WHATSAPP_TEMPLATES": "WhatsApp Templates"
     }
-  },
-  "CONVERSATION_TEAMS": {
-    "TITLE": "Assign team",
-    "SELECT_TEAM": "Select team",
-    "NO_RESULT": "No team found"
-  },
-  "CONVERSATION_LABELS": {
-    "TITLE": "Conversation Labels",
-    "ADD_LABEL": "Add Labels",
-    "EMPTY_LIST": "Please add labels to your account",
-    "NO_LABEL": "No labels assigned",
-    "UPDATE_LABEL": "Label updated successfully",
-    "SELECTED": "Selected",
-    "NOT_SELECTED": "No labels selected",
-    "NO_RESULT": "No labels found"
-  },
-  "CONTACT_LABELS": {
-    "TITLE": "Contact Labels",
-    "ADD_LABEL": "Add Labels",
-    "EMPTY_LIST": "Please add labels to your account",
-    "NO_LABEL": "No labels assigned",
-    "UPDATE_LABEL": "Label updated successfully",
-    "SELECTED": "Selected",
-    "NOT_SELECTED": "No labels selected",
-    "NO_RESULT": "No labels found"
   },
   "CONVERSATION_AGENTS": {
     "TITLE": "Assign agent",
@@ -474,11 +412,6 @@
   },
   "AGENT": {
     "TITLE": "Select Agent"
-  },
-  "TEAMS": {
-    "TITLE": "Select Team",
-    "EMPTY": "Please add teams to your account to assign conversations to teams.",
-    "CHANGE_TEAMS": "Conversation team changed"
   },
   "ERRORS": {
     "COMMON_ERROR": "Could not connect to the server. Please try again later.",
@@ -529,29 +462,6 @@
       "NRT": "Next response time",
       "RT": "Resolution time"
     }
-  },
-  "MACRO": {
-    "TITLE": "Macros",
-    "SELECT_MACRO": "Select macro",
-    "ACTIONS": {
-      "RUN": "Run",
-      "ASSIGN_TEAM": "Assign a team",
-      "ASSIGN_AGENT": "Assign an agent",
-      "ADD_LABEL": "Add a label",
-      "REMOVE_LABEL": "Remove a label",
-      "REMOVE_ASSIGNED_TEAM": "Remove assigned team",
-      "SEND_EMAIL_TRANSCRIPT": "Send an email transcript",
-      "MUTE_CONVERSATION": "Mute conversation",
-      "SNOOZE_CONVERSATION": "Snooze conversation",
-      "RESOLVE_CONVERSATION": "Resolve conversation",
-      "SEND_ATTACHMENT": "Send attachment",
-      "SEND_MESSAGE": "Send a message",
-      "ADD_PRIVATE_NOTE": "Add a private note",
-      "CHANGE_PRIORITY": "Change Priority"
-    },
-    "EXECUTION_SUCCESS": "Macro executed successfully",
-    "EXECUTION_ERROR": "Macro execution failed",
-    "NO_MACROS": "No macros found"
   },
   "CONTENT_TEMPLATE": {
     "TITLE": "Templates",

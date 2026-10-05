@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Dimensions, PermissionsAndroid, Platform, Pressable } from 'react-native';
+import { Alert, PermissionsAndroid, Platform, Pressable, useWindowDimensions } from 'react-native';
 import AudioRecorderPlayer, {
   RecordBackType,
   AVEncodingOption,
@@ -24,8 +24,6 @@ import {
 import { convertAacToWav } from '@/utils/audioConverter';
 
 import i18n from '@/i18n';
-
-const RecorderSegmentWidth = Dimensions.get('screen').width - 8 - 80 - 12;
 
 const ARPlayer = new AudioRecorderPlayer();
 
@@ -71,6 +69,8 @@ export const AudioRecorder = ({
 }) => {
   const localRecordedAudioCacheFilePaths = useAppSelector(selectLocalRecordedAudioCacheFilePaths);
   const dispatch = useAppDispatch();
+  // Reactive width: a module-level Dimensions read kept the portrait width in landscape.
+  const recorderSegmentWidth = useWindowDimensions().width - 8 - 80 - 12;
   const [isSending, setIsSending] = useState(false);
 
   const { setIsVoiceRecorderOpen } = useChatWindowContext();
@@ -235,7 +235,7 @@ export const AudioRecorder = ({
       <Animated.View
         style={tailwind.style(
           'bg-blue-800 px-3 py-[7px] rounded-2xl min-h-9 flex flex-row items-center justify-between mx-1.5',
-          `w-[${RecorderSegmentWidth}px]`,
+          `w-[${recorderSegmentWidth}px]`,
         )}>
         <Pressable onPress={toggleRecorder} hitSlop={12}>
           {isAudioRecording ? (

@@ -33,26 +33,6 @@ describe('conversationAction reducer', () => {
 
       expect(nextState.currentActionState).toBe('Status');
     });
-
-    it('should set the action state to Label', () => {
-      const initialState = {
-        currentActionState: 'Status',
-      } as ActionState;
-
-      const nextState = conversationActionReducer(initialState, setActionState('Label'));
-
-      expect(nextState.currentActionState).toBe('Label');
-    });
-
-    it('should set the action state to TeamAssign', () => {
-      const initialState = {
-        currentActionState: 'Label',
-      } as ActionState;
-
-      const nextState = conversationActionReducer(initialState, setActionState('TeamAssign'));
-
-      expect(nextState.currentActionState).toBe('TeamAssign');
-    });
   });
 
   describe('resetActionState', () => {

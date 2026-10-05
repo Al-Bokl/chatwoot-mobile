@@ -8,7 +8,6 @@ import {
   conversationWithAttachment,
   conversationWithOutgoingMessage,
   conversationWithNonEnglishContact,
-  conversationWithMoreLabels,
   conversationWithAllFields,
   conversationWithMarkdownMessage,
   conversationWithNewLineMessage,
@@ -80,20 +79,6 @@ export const AllVariants: Story = {
         }}
         currentState="none"
       />
-      <Title title="Conversation with more labels" />
-      <ConversationItem
-        {...conversationWithMoreLabels}
-        isSelected={false}
-        unreadCount={2}
-        availabilityStatus="offline"
-        inboxId={1}
-        senderName="Floyd Alexander Milesmorrales"
-        assignee={{
-          id: 1,
-          name: 'John Doe',
-        }}
-        currentState="none"
-      />
       <Title title="Conversation with one line message" />
       <ConversationItem
         {...conversationWithOneLineMessage}
@@ -143,17 +128,6 @@ export const AllVariants: Story = {
           id: 1,
           name: 'John Doe',
         }}
-      />
-      <Title title="Conversation with labels" />
-      <ConversationItem
-        {...conversation}
-        isSelected={false}
-        labels={['billing', 'lead']}
-        unreadCount={2}
-        availabilityStatus="offline"
-        inboxId={1}
-        assignee={null}
-        currentState="none"
       />
       <Title title="Conversation with assigned agent" />
       <ConversationItem

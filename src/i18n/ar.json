@@ -29,48 +29,12 @@
     "LOGIN_LOADING": "جارٍ تسجيل الدخول...",
     "FORGOT_PASSWORD": "نسيت كلمة المرور؟",
     "CHANGE_LANGUAGE": "تغيير اللغة",
-    "CHANGE_URL": "تغيير رابط الخادم",
-    "OR": "أو",
-    "LOGIN_VIA_SSO": "تسجيل الدخول عبر SSO",
-    "SSO_AUTH_FAILED": "فشل تسجيل الدخول عبر SSO. تحقق من بياناتك وأعد المحاولة.",
-    "SSO_INVALID_RESPONSE": "استجابة SSO غير صالحة. الرجاء المحاولة مرة أخرى.",
-    "SSO_UNEXPECTED_ERROR": "حدث خطأ غير متوقع أثناء تسجيل الدخول عبر SSO. الرجاء المحاولة مرة أخرى.",
-    "MFA_SETUP_REQUIRED": {
-      "TITLE": "يلزم المصادقة الثنائية",
-      "MESSAGE": "يتطلب حسابك تفعيل المصادقة الثنائية. سجّل الدخول على الويب لتفعيلها ثم عد إلى التطبيق.",
-      "OPEN_WEB": "فتح تطبيق الويب",
-      "DISMISS": "حسنًا"
-    }
+    "CHANGE_URL": "تغيير رابط الخادم"
   },
   "FORGOT_PASSWORD": {
     "RESET_HERE": "إعادة تعيين كلمة المرور",
     "TITLE": "هل نسيت كلمة المرور؟",
     "SUB_TITLE": "لا تقلق، سنهتم بذلك"
-  },
-  "MFA": {
-    "TITLE": "المصادقة الثنائية",
-    "CANCEL": "إلغاء والعودة إلى تسجيل الدخول",
-    "EMAIL": {
-      "TITLE": "تحقق من بريدك الإلكتروني",
-      "DESCRIPTION": "أنت تسجّل الدخول من جهاز جديد.",
-      "INSTRUCTIONS": "أدخل رمز التحقق المكوّن من 6 أرقام من بريدك الإلكتروني",
-      "REMEMBER_DEVICE": "لا تسألني مرة أخرى على هذا الجهاز لمدة 30 يومًا"
-    },
-    "TABS": {
-      "AUTHENTICATOR_APP": "تطبيق المصادقة",
-      "BACKUP_CODE": "رمز النسخ الاحتياطي"
-    },
-    "INSTRUCTIONS": {
-      "AUTHENTICATOR": "أدخل رمز التحقق المكوّن من 6 أرقام من تطبيق المصادقة",
-      "BACKUP": "أدخل أحد رموز النسخ الاحتياطي الخاصة بك"
-    },
-    "PLACEHOLDERS": {
-      "BACKUP_CODE": "أدخل رمز النسخ الاحتياطي"
-    },
-    "BUTTONS": {
-      "VERIFY": "تحقق",
-      "VERIFYING": "جارٍ التحقق..."
-    }
   },
   "CONVERSATION": {
     "HEADER": {
@@ -438,34 +402,8 @@
       "PHOTOS": "الصور",
       "CAMERA": "الكاميرا",
       "ATTACH_FILE": "إرفاق ملف",
-      "MACROS": "الماكرو",
       "WHATSAPP_TEMPLATES": "قوالب واتساب"
     }
-  },
-  "CONVERSATION_TEAMS": {
-    "TITLE": "تعيين فريق",
-    "SELECT_TEAM": "اختيار فريق",
-    "NO_RESULT": "لم يتم العثور على فريق"
-  },
-  "CONVERSATION_LABELS": {
-    "TITLE": "وسوم المحادثة",
-    "ADD_LABEL": "إضافة وسم جديد",
-    "EMPTY_LIST": "يرجى إضافة وسوم إلى حسابك",
-    "NO_LABEL": "لم يتم تعيين أي وسوم",
-    "UPDATE_LABEL": "تم تحديث الوسم بنجاح",
-    "SELECTED": "محدد",
-    "NOT_SELECTED": "لا توجد وسوم محددة",
-    "NO_RESULT": "لم يتم العثور على وسوم"
-  },
-  "CONTACT_LABELS": {
-    "TITLE": "وسوم جهة الاتصال",
-    "ADD_LABEL": "إضافة وسم",
-    "EMPTY_LIST": "يرجى إضافة وسوم إلى حسابك",
-    "NO_LABEL": "لم يتم تعيين أي وسوم",
-    "UPDATE_LABEL": "تم تحديث الوسم بنجاح",
-    "SELECTED": "محدد",
-    "NOT_SELECTED": "لا توجد وسوم محددة",
-    "NO_RESULT": "لم يتم العثور على وسوم"
   },
   "CONVERSATION_AGENTS": {
     "TITLE": "تعيين وكيل",
@@ -474,11 +412,6 @@
   },
   "AGENT": {
     "TITLE": "اختر وكيلًا"
-  },
-  "TEAMS": {
-    "TITLE": "اختيار فريق",
-    "EMPTY": "الرجاء إضافة فريق إلى حسابك لتعيين المحادثات للفرق.",
-    "CHANGE_TEAMS": "تم تغيير فريق المحادثة"
   },
   "ERRORS": {
     "COMMON_ERROR": "تعذّر الاتصال بالخادم. الرجاء المحاولة مرة أخرى.",
@@ -529,29 +462,6 @@
       "NRT": "وقت الاستجابة التالي",
       "RT": "زمن الحل"
     }
-  },
-  "MACRO": {
-    "TITLE": "الماكرو",
-    "SELECT_MACRO": "اختر ماكرو",
-    "ACTIONS": {
-      "RUN": "تشغيل",
-      "ASSIGN_TEAM": "تعيين فريق",
-      "ASSIGN_AGENT": "تعيين وكيل",
-      "ADD_LABEL": "إضافة وسم",
-      "REMOVE_LABEL": "إزالة وسم",
-      "REMOVE_ASSIGNED_TEAM": "إزالة الفريق المعيّن",
-      "SEND_EMAIL_TRANSCRIPT": "إرسال نسخة من المحادثة بالبريد",
-      "MUTE_CONVERSATION": "كتم المحادثة",
-      "SNOOZE_CONVERSATION": "تأجيل المحادثة",
-      "RESOLVE_CONVERSATION": "إغلاق المحادثة",
-      "SEND_ATTACHMENT": "إرسال مرفق",
-      "SEND_MESSAGE": "إرسال رسالة",
-      "ADD_PRIVATE_NOTE": "إضافة ملاحظة خاصة",
-      "CHANGE_PRIORITY": "تغيير الأولوية"
-    },
-    "EXECUTION_SUCCESS": "تم تنفيذ الماكرو بنجاح",
-    "EXECUTION_ERROR": "فشل تنفيذ الماكرو",
-    "NO_MACROS": "لم يتم العثور على أي ماكرو"
   },
   "CONTENT_TEMPLATE": {
     "TITLE": "القوالب",

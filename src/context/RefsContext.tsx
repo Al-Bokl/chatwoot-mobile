@@ -9,8 +9,6 @@ interface RefsContextType {
   actionsModalSheetRef: React.RefObject<SheetRef | null>;
   languagesModalSheetRef: React.RefObject<SheetRef | null>;
   themeModalSheetRef: React.RefObject<SheetRef | null>;
-  addLabelSheetRef: React.RefObject<SheetRef | null>;
-  macrosListSheetRef: React.RefObject<SheetRef | null>;
   notificationPreferencesSheetRef: React.RefObject<SheetRef | null>;
   switchAccountSheetRef: React.RefObject<SheetRef | null>;
   debugActionsSheetRef: React.RefObject<SheetRef | null>;
@@ -41,8 +39,6 @@ const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNo
   const languagesModalSheetRef = useRef<SheetRef>(null);
   const themeModalSheetRef = useRef<SheetRef>(null);
   const notificationPreferencesSheetRef = useRef<SheetRef>(null);
-  const addLabelSheetRef = useRef<SheetRef>(null);
-  const macrosListSheetRef = useRef<SheetRef>(null);
   const switchAccountSheetRef = useRef<SheetRef>(null);
   const debugActionsSheetRef = useRef<SheetRef>(null);
   const messageListRef = useRef<FlashListRef<Message | { date: string }>>(null);
@@ -60,8 +56,6 @@ const RefsProvider: React.FC<Partial<RefsContextType & { children: React.ReactNo
     languagesModalSheetRef,
     themeModalSheetRef,
     notificationPreferencesSheetRef,
-    addLabelSheetRef,
-    macrosListSheetRef,
     switchAccountSheetRef,
     debugActionsSheetRef,
     messageListRef,

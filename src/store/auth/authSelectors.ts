@@ -11,8 +11,6 @@ export const selectUser = createSelector(selectAuth, auth => auth.user);
 
 export const selectIsLoggingIn = createSelector(selectAuth, auth => auth.uiFlags.isLoggingIn);
 
-export const selectAuthError = createSelector(selectAuth, auth => auth.error);
-
 export const selectLoggedIn = createSelector(selectAuth, auth => auth.user !== null);
 
 export const selectUserId = createSelector(selectAuth, auth => auth.user?.id);
@@ -22,11 +20,6 @@ export const selectPubSubToken = createSelector(selectAuth, auth => auth.user?.p
 export const selectUserThumbnail = createSelector(selectAuth, auth => auth.user?.avatar_url);
 
 export const selectUserName = createSelector(selectAuth, auth => auth.user?.name);
-
-export const selectResetPasswordLoading = createSelector(
-  selectAuth,
-  auth => auth.uiFlags.isResettingPassword,
-);
 
 export const selectAccounts = createSelector(selectAuth, auth => auth.user?.accounts);
 
@@ -51,15 +44,4 @@ export const selectCurrentUserAccount = createSelector(selectAuth, auth => {
   return currentAccount;
 });
 
-export const selectMfaToken = createSelector(selectAuth, auth => auth.mfaToken);
-
-export const selectIsMfaRequired = createSelector(selectAuth, auth => auth.mfaToken !== null);
-
 export const selectIsSuperAdmin = createSelector(selectUser, user => isSuperAdmin(user));
-
-export const selectVerificationChannel = createSelector(
-  selectAuth,
-  auth => auth.verificationChannel,
-);
-
-export const selectIsVerifyingMfa = createSelector(selectAuth, auth => auth.uiFlags.isVerifyingMfa);

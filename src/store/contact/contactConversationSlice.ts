@@ -1,5 +1,4 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { RootState } from '@/store';
 import { contactConversationActions } from './contactConversationActions';
 import { Conversation } from '@/types';
 interface ContactConversationState {
@@ -24,7 +23,5 @@ const contactConversationSlice = createSlice({
     );
   },
 });
-
-export const selectContactConversations = (state: RootState) => state.contactConversations.records;
 
 export default contactConversationSlice.reducer;

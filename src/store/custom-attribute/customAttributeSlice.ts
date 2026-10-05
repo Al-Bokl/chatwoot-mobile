@@ -45,12 +45,4 @@ export const getContactCustomAttributes = createSelector(
     ),
 );
 
-export const getConversationCustomAttributes = createSelector(
-  [selectAllCustomAttributes],
-  customAttributes =>
-    customAttributes.filter(
-      customAttribute => customAttribute.attributeModel === 'conversation_attribute',
-    ),
-);
-
 export default customAttributeSlice.reducer;

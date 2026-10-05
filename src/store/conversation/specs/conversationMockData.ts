@@ -13,7 +13,6 @@ export const conversation: Conversation = {
   customAttributes: {},
   firstReplyCreatedAt: 1,
   inboxId: 1,
-  labels: [],
   lastActivityAt: 1,
   muted: false,
   priority: 'low',
@@ -45,7 +44,6 @@ export const conversation: Conversation = {
       email: '',
       customAttributes: {},
     },
-    team: null,
     hmacVerified: false,
     channel: 'Channel::Whatsapp',
   },
@@ -78,5 +76,4 @@ export const smallCaseConversation = {
   custom_attributes: {},
   first_reply_created_at: 1,
   inbox_id: 1,
-  labels: [],
 };
