@@ -1,14 +1,15 @@
-import { subscribeDistributorMessages } from 'expo-unified-push';
-
 import { apiService } from '@/services/APIService';
 import { getStore } from '@/store/storeAccessor';
 import { getOrCreateDeviceId } from '@/utils/deviceIdentity';
+import { Platform } from 'react-native';
+// Type-only import: erased at compile time, so nothing native loads on iOS.
+import type { CallbackData } from 'expo-unified-push';
 
 import {
   notificationRegistrationService,
   type DeregistrationContext,
 } from './NotificationRegistrationService';
-import { createUnifiedPushProvider } from './unifiedPushProvider';
+import { createUnifiedPushProvider, getUnifiedPushModule } from './unifiedPushProvider';
 
 // Rollout gate: the null provider stays the default until this is explicitly
 // enabled (dev builds first, then internal users, then default on). Unsetting
@@ -26,16 +27,25 @@ const fetchVapidPublicKey = async (): Promise<string | null> => {
  * Persistent distributor-event handling, alive while the flag is on (it is
  * subscribed once per process, independent of login state):
  * - `registered`: the endpoint may be fresh or rotated — re-POST the
- *   subscription while signed in (idempotent upsert on the device id).
+ *   subscription while signed in (idempotent upsert on the device id). Events
+ *   caused by the full registration flow are skipped there (`registerDevice`
+ *   syncs them itself), so the backend gets exactly one POST per event.
  * - `unregistered`: the distributor lost our registration — full re-register.
  * - `registrationFailed`: transient backoff is handled by the next app start;
  *   the connector rotates the token natively.
  */
-const handleDistributorEvent: Parameters<typeof subscribeDistributorMessages>[0] = event => {
+const handleDistributorEvent: (event: CallbackData) => void = event => {
   if (!isLoggedIn()) {
     return;
   }
   if (event.action === 'registered') {
+    // The in-flight registration flow (registerDevice → acquireRegistration)
+    // syncs its own `registered` events; posting here too would duplicate the
+    // subscription call. Rotated endpoints arriving outside that flow are
+    // still handled below.
+    if (notificationRegistrationService.isAcquiringRegistration()) {
+      return;
+    }
     void (async () => {
       try {
         const deviceId = await getOrCreateDeviceId();
@@ -75,13 +85,19 @@ let initialized = false;
  * never blocks — push is an enhancement, not a requirement.
  */
 export const initializePushNotifications = (): void => {
-  if (!PUSH_ENABLED || initialized) {
+  // expo-unified-push is Android-only; its module loader is lazy so this must
+  // never even subscribe on iOS.
+  if (!PUSH_ENABLED || initialized || Platform.OS !== 'android') {
+    return;
+  }
+  const expoUnifiedPush = getUnifiedPushModule();
+  if (!expoUnifiedPush) {
     return;
   }
   initialized = true;
 
   notificationRegistrationService.setProvider(createUnifiedPushProvider(fetchVapidPublicKey));
-  subscribeDistributorMessages(handleDistributorEvent);
+  expoUnifiedPush.subscribeDistributorMessages(handleDistributorEvent);
 
   void (async () => {
     try {
