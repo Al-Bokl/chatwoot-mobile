@@ -28,7 +28,6 @@
     "LOGIN": "تسجيل الدخول",
     "LOGIN_LOADING": "جارٍ تسجيل الدخول...",
     "FORGOT_PASSWORD": "نسيت كلمة المرور؟",
-    "CHANGE_LANGUAGE": "تغيير اللغة",
     "CHANGE_URL": "تغيير رابط الخادم"
   },
   "FORGOT_PASSWORD": {
@@ -78,39 +77,12 @@
         }
       }
     },
-    "ASSIGNEE": {
-      "LABELS": {
-        "SEARCH_LABELS": "ابحث عن الوسوم"
-      },
-      "AGENTS": {
-        "SEARCH_AGENT": "البحث عن وكلاء"
-      },
-      "STATUS": {
-        "HEADER_TITLE": "تعيين الحالة",
-        "TITLE": "تصفية حسب الحالة",
-        "OPTIONS": {
-          "OPEN": "مفتوحة",
-          "PENDING": "قيد الانتظار",
-          "SNOOZED": "مؤجلة",
-          "RESOLVED": "محلولة",
-          "ALL": "الكل"
-        }
-      }
-    },
-    "DEFAULT_HEADER_TITLE": "المحادثات",
     "EMPTY": "لا توجد محادثات هنا.",
     "LOAD_ERROR": "تعذّر تحميل المحادثات. تحقّق من اتصالك وحاول مرة أخرى.",
     "TODAY": "اليوم",
     "YESTERDAY": "الأمس",
     "TYPE_MESSAGE": "اكتب رسالة",
-    "ALL_CONVERSATION_LOADED": "تم تحميل كافة المحادثات",
-    "ASSIGN": "تعيين المحادثة",
     "FILE_SIZE_LIMIT": "الملف يتجاوز الحجم المسموح - 5 ميغابايت",
-    "SHARE": "مشاركة",
-    "DETAILS": "التفاصيل",
-    "LABELS": "وسوم المحادثة",
-    "ASSIGNED_AGENT": "الوكيل المعيّن",
-    "TEAM": "الفريق",
     "PRIVATE_MSG_INPUT": "ستكون هذه الملاحظة مرئية للوكلاء فقط",
     "UNSUPPORTED_MESSAGE": "هذه الرسالة غير مدعومة. يمكنك عرضها في تطبيق فيسبوك أو إنستغرام.",
     "NOT_FOUND": {
@@ -125,53 +97,10 @@
       "CC": "نسخة إلى",
       "BCC": "نسخة مخفية إلى"
     },
-    "SELF_ASSIGN": "تعيين المحادثة إليّ",
-    "UN_ASSIGN": "إلغاء تعيين المحادثة",
-    "CONVERSATION_NOT_FOUND": "تعذّرت مزامنة المحادثة",
-    "MARK_AS_PENDING": "وضع علامة قيد الانتظار",
-    "SNOOZE_UNTIL": "تأجيل حتى",
-    "SNOOZE_UNTIL_NEXT_REPLY": "حتى الرد القادم",
-    "SNOOZE_UNTIL_TOMORROW": "حتى الغد",
-    "SNOOZE_UNTIL_NEXT_WEEK": "حتى الأسبوع القادم",
-    "SNOOZE": "تأجيل المحادثة",
-    "CHANGE_PRIORITY": "تغيير الأولوية",
-    "MESSAGES": "الرسائل",
-    "UNDEFINED_VARIABLES_TITLE": "متغيرات غير معرفة",
-    "UNDEFINED_VARIABLES_CLOSE": "إغلاق",
-    "DELETE_MESSAGE_TITLE": "هل أنت متأكد من أنك تريد حذف هذه الرسالة؟",
-    "DELETE_MESSAGE_SUB_TITLE": "لا يمكن التراجع عن هذا الإجراء.",
     "COPY_MESSAGE": "تم نسخ الرسالة إلى الحافظة",
     "STORY_NOT_AVAILABLE": "هذه القصة لم تعد متوفرة",
     "DELETE_MESSAGE_SUCCESS": "تم حذف الرسالة بنجاح",
     "NO_CONTENT": "لم يتم العثور على محتوى",
-    "ASSIGN_CHANGE": "تم تغيير الوكيل المسؤول عن المحادثة",
-    "TEAM_CHANGE": "تم تغيير فريق المحادثة",
-    "STATUS_CHANGE": "تم تغيير حالة المحادثة",
-    "PRIORITY_CHANGE": "تم تغيير أولوية المحادثة",
-    "PARTICIPANT_CHANGE": "تم تغيير مشاركي المحادثة",
-    "CHANGE_STATUS": "تغيير الحالة",
-    "SEARCH_TEAM": "البحث عن فريق",
-    "PRIORITY": {
-      "TITLE": "الأولوية",
-      "OPTIONS": {
-        "NONE": "لا شيء",
-        "URGENT": "عاجلة",
-        "HIGH": "عالية",
-        "MEDIUM": "متوسطة",
-        "LOW": "منخفضة"
-      },
-      "CHANGE_PRIORITY": {
-        "SELECT_PLACEHOLDER": "لا شيء",
-        "INPUT_PLACEHOLDER": "تحديد الأولوية",
-        "NO_RESULTS": "لم يتم العثور على نتائج",
-        "SUCCESSFUL": "تم تغيير أولوية المحادثة %{conversationId} إلى %{priority}",
-        "FAILED": "تعذّر تغيير الأولوية، الرجاء المحاولة مرة أخرى."
-      }
-    },
-    "ITEM": {
-      "ASSIGN": "تعيين",
-      "STATUS": "الحالة"
-    },
     "ATTACHMENTS": {
       "image": {
         "CONTENT": "رسالة صورة"
@@ -204,27 +133,10 @@
     },
     "DELETE_MESSAGE_CONFIRM": "حذف هذه الرسالة؟ لا يمكن التراجع عن هذا الإجراء.",
     "EMAIL_HEADER": {
-      "FROM": "من",
       "TO": "إلى",
       "BCC": "نسخة مخفية إلى",
       "CC": "نسخة إلى",
-      "SUBJECT": "الموضوع",
-      "EXPAND": "عرض البريد كاملاً"
-    },
-    "ACTIONS": {
-      "ASSIGNEE": {
-        "EMPTY": "غير معيّنة",
-        "ASSIGN": "تعيين",
-        "EDIT": "تعديل"
-      },
-      "TEAM": {
-        "EMPTY": "لا يوجد فريق معيّن",
-        "ASSIGN": "تعيين"
-      },
-      "PRIORITY": {
-        "EMPTY": "لا توجد أولوية محددة",
-        "EDIT": "تعديل"
-      }
+      "SUBJECT": "الموضوع"
     },
     "FORWARD_MESSAGE": {
       "TITLE": "إعادة توجيه الرسالة",
@@ -259,36 +171,18 @@
     "VIEW_TRANSLATED": "عرض الترجمة"
   },
   "FILTER": {
-    "ALL_INBOXES": "كل صناديق الوارد",
-    "FILTER_BY_ASSIGNEE_TYPE": "تصفية حسب التعيين",
-    "FILTER_BY_CONVERSATION_STATUS": "تصفية حسب حالة المحادثة",
-    "SORT_BY": "ترتيب حسب",
-    "FILTER_BY_INBOX": "تصفية حسب صندوق الوارد",
-    "HEADER_TITLE": "تصفية المحادثات",
-    "CHOOSE_INBOX": "اختر صندوق الوارد",
-    "CHOOSE_STATUS": "حالة المحادثة",
-    "OPEN": "مفتوحة",
-    "RESOLVED": "محلولة",
-    "BOT": "الروبوت",
-    "SUBMIT": "تطبيق",
-    "PENDING": "قيد الانتظار",
-    "SNOOZED": "مؤجلة"
+    "ALL_INBOXES": "كل صناديق الوارد"
   },
   "SETTINGS": {
     "HEADER_TITLE": "الإعدادات",
     "SET_AVAILABILITY": "تعيين التوفر",
     "CHANGE_AVAILABILITY": "تعيين التوفر",
     "PREFERENCES": "التفضيلات",
-    "ABOUT": "حول",
-    "SUPPORT": "الدعم",
     "SWITCH_ACCOUNT": "تبديل الحساب",
     "CHANGE_LANGUAGE": "تغيير اللغة",
     "NOTIFICATIONS": "الإشعارات",
     "NOTIFICATION_PREFERENCES": "تفضيلات الإشعارات",
-    "READ_DOCS": "قراءة المستندات",
-    "CHAT_WITH_US": "تحدّث إلينا",
     "LOGOUT": "تسجيل الخروج",
-    "SUBMIT": "إرسال",
     "SET_LANGUAGE": "تغيير اللغة",
     "DEBUG_ACTIONS": "إجراءات التصحيح",
     "CHANGE_THEME": "المظهر",
@@ -300,44 +194,6 @@
     "LOGOUT_CONFIRM_DESCRIPTION": "ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى محادثاتك.",
     "LOGOUT_CONFIRM_CANCEL": "إلغاء",
     "LOGOUT_CONFIRM_LOGOUT": "تسجيل الخروج"
-  },
-  "NOTIFICATION": {
-    "HEADER_TITLE": "الإشعارات",
-    "INBOX": "صندوق الوارد",
-    "EMPTY": "لا توجد إشعارات بعد.",
-    "EMPTY_MORE_TEXT": "بمجرد أن تبدأ في تلقي الإشعارات، ستظهر هنا.",
-    "ALL_NOTIFICATION_LOADED": "تم تحميل كافة الإشعارات",
-    "MARK_ALL": "وضع علامة مقروء على الكل",
-    "CANCEL": "إلغاء",
-    "DELETE": "حذف",
-    "TYPES": {
-      "CONVERSATION_MENTION": "تمت الإشارة إليك في محادثة",
-      "CONVERSATION_CREATION": "تم إنشاء محادثة جديدة",
-      "CONVERSATION_ASSIGNMENT": "تم تعيين محادثة لك",
-      "ASSIGNED_CONVERSATION_NEW_MESSAGE": "رسالة جديدة في محادثة معيّنة لك",
-      "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "رسالة جديدة في محادثة تشارك فيها",
-      "SLA_MISSED_FIRST_RESPONSE": "تجاوزت المحادثة هدف الرد الأول",
-      "SLA_MISSED_NEXT_RESPONSE": "تجاوزت المحادثة هدف الرد التالي",
-      "SLA_MISSED_RESOLUTION": "تجاوزت المحادثة هدف الحل"
-    },
-    "FILTERS": {
-      "SORT_BY": {
-        "TITLE": "ترتيب حسب",
-        "OPTIONS": {
-          "ASC": "الأقدم",
-          "DESC": "الأحدث"
-        }
-      }
-    },
-    "ALERTS": {
-      "MARK_AS_READ": "تم وضع علامة مقروء على الإشعار",
-      "MARK_AS_UNREAD": "تم وضع علامة غير مقروء على الإشعار",
-      "SNOOZE": "تم تأجيل الإشعار",
-      "DELETE": "تم حذف الإشعار",
-      "MARK_ALL_READ": "تم وضع علامة مقروء على جميع الإشعارات",
-      "DELETE_ALL": "تم حذف كل الإشعارات",
-      "DELETE_ALL_READ": "تم حذف كل الإشعارات المقروءة"
-    }
   },
   "AVAILABILITY": {
     "ONLINE": "متصل",
@@ -357,52 +213,14 @@
     "CONVERSATION_SLA_MISSED_NEXT_RESPONSE": "تجاوزت محادثة هدف الرد التالي لاتفاقية مستوى الخدمة",
     "CONVERSATION_SLA_MISSED_RESOLUTION": "تجاوزت محادثة هدف الحل لاتفاقية مستوى الخدمة"
   },
-  "CONVERSATION_DETAILS": {
-    "TITLE": "السمات",
-    "BROWSER": "المتصفح",
-    "OPERATING_SYSTEM": "نظام التشغيل",
-    "INITIATED_AT": "بدأت في",
-    "INITIATED_FROM": "بدأت من",
-    "IP_ADDRESS": "عنوان IP",
-    "CONVERSATION_ID": "معرف المحادثة",
-    "CLIPBOARD_SUCCESS": "تم نسخ الكود إلى الحافظة بنجاح"
-  },
   "CONTACT_DETAILS": {
-    "TITLE": "تفاصيل جهة الاتصال",
     "EMAIL": "البريد الإلكتروني",
-    "PHONE_NUMBER": "رقم الهاتف",
     "CALL": "اتصال",
     "PHONE": "الهاتف",
     "LOCATION": "الموقع",
     "COMPANY": "الشركة",
     "CONTACT_ATTRIBUTES": "سمات جهة الاتصال",
     "VALUE_UNAVAILABLE": "غير متوفر"
-  },
-  "CONVERSATION_PARTICIPANTS": {
-    "TITLE": "المشاركون",
-    "TOTAL_PARTICIPANTS_TEXT": "يشارك في المحادثة %{count} مشاركين.",
-    "TOTAL_PARTICIPANT_TEXT": "يشارك في المحادثة مشارك واحد.",
-    "NO_PARTICIPANTS_TEXT": "لا يوجد مشاركون.",
-    "WATCH_CONVERSATION": "الانضمام إلى المحادثة",
-    "YOU_ARE_WATCHING": "أنت مشترك",
-    "NO_RECORDS_FOUND": "لم يتم العثور على نتائج",
-    "SELECT_PARTICIPANTS": "اختر مشاركًا",
-    "ADD_PARTICIPANTS": "إضافة مشاركين",
-    "REMAINING_PARTICIPANTS_TEXT": "آخرون",
-    "REMAINING_PARTICIPANT_TEXT": "آخر",
-    "ADD_PARTICIPANT": "إضافة مشارك"
-  },
-  "CONTACT_ATTRIBUTES": {
-    "TITLE": "سمات جهة الاتصال"
-  },
-  "CONVERSATION_ACTION": {
-    "TITLE": "الإجراءات",
-    "OPTIONS": {
-      "OPEN": "مفتوحة",
-      "PENDING": "قيد الانتظار",
-      "SNOOZED": "مؤجلة",
-      "RESOLVED": "محلولة"
-    }
   },
   "CONVERSATION_ATTACHMENT": {
     "OPTIONS": {
@@ -412,28 +230,14 @@
       "WHATSAPP_TEMPLATES": "قوالب واتساب"
     }
   },
-  "CONVERSATION_AGENTS": {
-    "TITLE": "تعيين وكيل",
-    "SELECT_AGENT": "اختر وكيلًا",
-    "NO_RESULT": "لم يتم العثور على وكيل"
-  },
-  "AGENT": {
-    "TITLE": "اختر وكيلًا"
-  },
   "ERRORS": {
     "COMMON_ERROR": "تعذّر الاتصال بالخادم. الرجاء المحاولة مرة أخرى.",
-    "OfFLINE": "يجب عليك التوصيل بشبكة Wi-Fi، أو بشبكة البيانات للاتصال مجدداً",
-    "CANNOT_FETCH": "حدث خطأ أثناء جلب المعلومات، الرجاء المحاولة مرة أخرى",
     "AUTH": "اسم المستخدم / كلمة المرور غير صحيحة. الرجاء المحاولة مرة أخرى",
-    "NO_ACCOUNTS_MESSAGE": "ليس لديك حق الوصول إلى أي حسابات",
     "SESSION_EXPIRED": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
     "UNABLE_TO_OPEN_LINK": "تعذّر فتح هذا الرابط",
     "UNEXPECTED_TITLE": "حدث خطأ ما",
     "UNEXPECTED_DESCRIPTION": "واجه التطبيق مشكلة غير متوقعة. يمكنك المحاولة مرة أخرى دون إعادة التشغيل.",
     "TRY_AGAIN": "حاول مرة أخرى"
-  },
-  "SUCCESS": {
-    "AUTH": "تم تسجيل الدخول بنجاح"
   },
   "SERVER_UPGRADE": {
     "TITLE": "يلزم ترقية الخادم",
@@ -471,8 +275,6 @@
     }
   },
   "CONTENT_TEMPLATE": {
-    "TITLE": "القوالب",
-    "SELECT_TEMPLATE": "اختر قالب واتساب",
     "VARIABLES": "المتغيرات",
     "SEND": "إرسال",
     "NO_TEMPLATES": "لا توجد قوالب متاحة",
@@ -482,7 +284,6 @@
     "VIDEO_URL": "رابط الفيديو",
     "DOCUMENT_URL": "رابط المستند",
     "MEDIA_URL": "رابط الوسائط",
-    "IMAGE_URL_PLACEHOLDER": "https://...",
     "MEDIA_URL_PLACEHOLDER": "https://...",
     "IMAGE_PREVIEW_FAILED": "تعذّر تحميل الصورة من الرابط",
     "DOCUMENT_NAME": "اسم المستند",
@@ -544,7 +345,6 @@
     "SEND_MESSAGE": "إرسال رسالة",
     "SEND_PRIVATE_NOTE": "إرسال ملاحظة خاصة",
     "TABS_CONVERSATIONS": "قائمة المحادثات",
-    "TABS_NOTIFICATIONS": "صندوق الإشعارات",
     "TABS_SETTINGS": "الإعدادات",
     "BACK": "رجوع",
     "SEARCH": "البحث في المحادثات",

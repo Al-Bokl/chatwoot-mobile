@@ -7,6 +7,13 @@ const cable = new Cable({});
 const channelName = 'RoomChannel';
 export const PRESENCE_INTERVAL = 20000;
 
+// Function references already wrapped with a tornDown guard (see
+// BaseActionCableConnector.installTeardownGuards). Keyed by function identity:
+// a fresh function (a new lib Connection, or a reset test double) is guarded
+// anew, while an already-guarded function is never wrapped again — re-wrapping
+// would capture the wrapper as its own "original" and recurse forever.
+const guardedConnectionFns = new WeakSet<object>();
+
 export interface ActionCableEvent<T = unknown> {
   event: string;
   data: T;
@@ -33,12 +40,20 @@ class BaseActionCableConnector {
   private connected = false;
   // Set by disconnect(): a deliberately torn-down consumer must never be
   // re-armed by the heartbeat or revived by the lib's own timers (a logged-out
-  // session stays logged out).
+  // session stays logged out). The connection.open/reopen guards installed at
+  // adoption time (installTeardownGuards) read this flag when they fire, so
+  // every delayed open — including timers scheduled before disconnect() —
+  // becomes a no-op the moment this flag flips.
   private tornDown = false;
 
   constructor(pubSubToken: string, webSocketUrl: string, accountId: number, userId: number) {
     const connectActionCable = ActionCable.createConsumer(webSocketUrl);
     this.consumer = connectActionCable;
+    // Guard the connection BEFORE anything can drive or capture it: the
+    // channel setup below runs subscriptions.create → ensureActiveConnection
+    // → connection.open(), and the lib schedules its delayed opens from these
+    // very function references.
+    this.installTeardownGuards();
 
     const channel = cable.setChannel(
       channelName,
@@ -109,6 +124,46 @@ class BaseActionCableConnector {
     this.subscription.removeListener?.('disconnected', this.handleDisconnected);
   };
 
+  // Wraps connection.open/reopen with a tornDown guard — once per function
+  // reference, at adoption time. This is what actually neutralizes the lib's
+  // delayed opens: Connection#reopen schedules `setTimeout(@open, 500)`
+  // capturing the connection.open reference at SCHEDULE time, and the
+  // ConnectionMonitor keeps an untracked 200ms visibility timer that resolves
+  // connection.reopen() later. Swapping the properties during disconnect()
+  // cannot reach a timer that already holds the pre-swap reference — it would
+  // still invoke the original open and resurrect the socket. A wrapper
+  // installed here IS the reference those timers capture, and it checks
+  // tornDown when it fires: the moment disconnect() flips the flag, every
+  // scheduled open becomes a no-op.
+  private installTeardownGuards = (): void => {
+    const connection = this.consumer?.connection;
+    if (!connection) {
+      return;
+    }
+    if (typeof connection.open === 'function' && !guardedConnectionFns.has(connection.open)) {
+      const originalOpen = connection.open.bind(connection);
+      const guardedOpen = (): boolean => {
+        if (this.tornDown) {
+          return false;
+        }
+        return originalOpen();
+      };
+      guardedConnectionFns.add(guardedOpen);
+      connection.open = guardedOpen;
+    }
+    if (typeof connection.reopen === 'function' && !guardedConnectionFns.has(connection.reopen)) {
+      const originalReopen = connection.reopen.bind(connection);
+      const guardedReopen = (): void => {
+        if (this.tornDown) {
+          return;
+        }
+        originalReopen();
+      };
+      guardedConnectionFns.add(guardedReopen);
+      connection.reopen = guardedReopen;
+    }
+  };
+
   disconnect = (): void => {
     this.pausePresence();
     this.tornDown = true;
@@ -134,10 +189,10 @@ class BaseActionCableConnector {
     if (this.consumer) {
       this.consumer.disconnect();
     }
-    // 4. Neutralize any timer the lib already scheduled (the 200ms visibility
-    //    reopen, or the 500ms delayed open that connection.reopen() defers on
-    //    an untracked timeout): post-teardown both paths become no-ops, so no
-    //    code path can resurrect this consumer.
+    // 4. Belt-and-braces on top of the stable guards installed at adoption
+    //    time: every delayed open the lib already scheduled captured one of
+    //    those guarded wrappers (which now no-op on tornDown), and direct
+    //    calls on this connection instance additionally hit these bare no-ops.
     if (connection) {
       connection.reopen = () => {};
       connection.open = () => {};

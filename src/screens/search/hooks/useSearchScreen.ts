@@ -104,7 +104,7 @@ export function useSearchScreen() {
         debouncedSearchRef.current.cancel();
       }
     };
-  }, [dispatch, accountId]);
+  }, [dispatch, accountId, cancelInFlightSearches]);
 
   const handleSearchChange = useCallback(
     (text: string) => {
@@ -174,7 +174,7 @@ export function useSearchScreen() {
       });
       setExpandedSections(newExpanded);
     },
-    [dispatch, accountId],
+    [dispatch, cancelInFlightSearches],
   );
 
   const handleClearRecentSearches = useCallback(async () => {
@@ -330,7 +330,7 @@ export function useSearchScreen() {
         handleLoadMore(sectionId);
       };
     },
-    [handleLoadMore, sectionData, searchText, query],
+    [handleLoadMore, sectionData, query],
   );
 
   const getItemsToShow = useCallback(
@@ -368,7 +368,7 @@ export function useSearchScreen() {
         return () => clearTimeout(timer);
       }
     }
-  }, [activeTab]);
+  }, [activeTab, listRefs]);
 
   return {
     searchText,

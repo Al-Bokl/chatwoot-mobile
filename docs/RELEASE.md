@@ -56,7 +56,7 @@ Two distinct mechanisms; both must be right or crashes arrive invisible.
    `createBundleReleaseJsAndAssets_SentryUpload` ("Auth token is required for
    this request") — the failure is loud by design so releases can't ship
    unsymbolicated by accident. On a machine that legitimately has no token,
-   set `SENTRY_DISABLE_AUTO_UPLOAD=1` in the same shell to skip the upload
+   set `SENTRY_DISABLE_AUTO_UPLOAD=true` in the same shell to skip the upload
    explicitly (accepting unsymbolicated crashes for that build). The value
    must be exactly `true` — the gradle script compares
    `System.getenv('SENTRY_DISABLE_AUTO_UPLOAD') != 'true'`, so `=1` does not
@@ -83,11 +83,19 @@ Two distinct mechanisms; both must be right or crashes arrive invisible.
 | `signing/albokl-release.keystore` | the release keystore itself |
 
 - The `with-android-signing.js` config plugin injects a check into
-  `android/app/build.gradle`: if a `release` Gradle task is requested and
-  `signing/keystore.properties` is missing, the build throws a
-  **`GradleException` at configuration time**. This loud failure is intentional
-  — never "fix" it by letting a release build fall back to the debug keystore.
-  Debug builds assemble without it.
+  `android/app/build.gradle`: release-producing tasks (any `assemble*Release`
+  / `bundle*Release`, including via umbrella `build`/`assemble` invocations —
+  the guard is attached to the tasks themselves, not the invocation string)
+  throw a **`GradleException`** when `signing/keystore.properties` is missing.
+  This loud failure is intentional — never "fix" it by letting a release build
+  fall back to the debug keystore. Debug builds assemble without it.
+- **EAS cloud interaction:** EAS cloud builders do not have the gitignored
+  `signing/` directory, so the injected guard will fail a cloud release build
+  unless EAS-managed credentials are configured to satisfy it (or the
+  properties file is provided via EAS secrets). Decide this deliberately per
+  release channel: local APK distribution = this keystore + this guard; EAS
+  cloud = EAS credentials, and the guard's failure message will name the
+  missing file if the two approaches are ever mixed.
 - The existence check deliberately lives in the generated Gradle (not the
   plugin), so prebuild output is identical on machines with and without
   credentials (see section 8, reproducibility).
@@ -220,12 +228,11 @@ the plugin. `--clean` wipes `android/` and `ios/`; never hand-edit them, change
 
 ## Known gaps at the time of this runbook
 
-- **C2 regression:** `app.config.ts` carries the "disables Android auto-backup"
-  comment, but the actual `allowBackup: false` property is absent from the
-  top-level `android` block (it used to sit inside `expo-build-properties`,
-  where the AllowBackup mod ignores it). The generated manifest still shows
-  `android:allowBackup="true"` — restore the property before release, or
-  verification step 2 fails.
-- The checked-in `android/` is stale vs `app.config.ts` (`versionCode 1`, one
-  combined `<data>` element in the https filter). `pnpm generate` fixes both —
-  do not verify against the stale tree.
+- ~~C2 regression (allowBackup)~~ — **resolved and verified**: `allowBackup:
+  false` lives in the top-level `android` block of `app.config.ts`, and the
+  generated manifest + a built release APK were verified with
+  `android:allowBackup="false"` (aapt2).
+- The checked-in `android/` can still go stale vs `app.config.ts` between
+  edits. Always run the prebuild step above and verify the GENERATED output
+  (versionCode, `<data>` elements in the https filter, `allowBackup`) —
+  never verify against a tree you did not just regenerate.

@@ -56,6 +56,8 @@ jest.mock('../NotificationRegistrationService', () => ({
   notificationRegistrationService: {
     setProvider: jest.fn(),
     isAcquiringRegistration: jest.fn(() => false),
+    markPendingResync: jest.fn(),
+    requestSync: jest.fn(async () => undefined),
     syncRegistration: jest.fn(async () => undefined),
     registerDevice: jest.fn(async () => null),
     unregisterDevice: jest.fn(async () => undefined),
@@ -119,8 +121,8 @@ describe('pushBootstrap', () => {
     eventListeners.forEach(listener => listener(registeredEvent));
     await flush();
 
-    expect(service.syncRegistration).toHaveBeenCalledTimes(1);
-    expect(service.syncRegistration).toHaveBeenCalledWith(
+    expect(service.requestSync).toHaveBeenCalledTimes(1);
+    expect(service.requestSync).toHaveBeenCalledWith(
       {
         providerId: 'unifiedpush',
         subscriptionType: 'unifiedpush',
@@ -135,7 +137,22 @@ describe('pushBootstrap', () => {
     );
   });
 
-  it('skips `registered` events while a full registration flow is syncing them', async () => {
+  it('forwards concurrent duplicate `registered` events to the service coalescer', async () => {
+    const { pushBootstrap, service } = loadBootstrap();
+    pushBootstrap.initializePushNotifications();
+    await flush();
+
+    // Double dispatch of the same event: the listener forwards every event;
+    // collapsing them into one backend POST is the service's job.
+    eventListeners.forEach(listener => listener(registeredEvent));
+    eventListeners.forEach(listener => listener(registeredEvent));
+    await flush();
+
+    expect(service.requestSync).toHaveBeenCalledTimes(2);
+    expect(service.markPendingResync).not.toHaveBeenCalled();
+  });
+
+  it('coalesces (never drops) a `registered` event emitted while a flow is in flight', async () => {
     const { pushBootstrap, service } = loadBootstrap();
     (service.isAcquiringRegistration as jest.Mock).mockReturnValue(true);
     pushBootstrap.initializePushNotifications();
@@ -144,9 +161,38 @@ describe('pushBootstrap', () => {
     eventListeners.forEach(listener => listener(registeredEvent));
     await flush();
 
-    // registerDevice (in flight) owns this event; the persistent listener must
-    // not post a duplicate subscription.
-    expect(service.syncRegistration).not.toHaveBeenCalled();
+    // The in-flight flow owns this window: the event is handed to the
+    // service's pending-resync (re-synced once at settle) instead of being
+    // skipped — previously it was dropped, losing rotated endpoints.
+    expect(service.markPendingResync).toHaveBeenCalledTimes(1);
+    expect(service.markPendingResync).toHaveBeenCalledWith(
+      {
+        providerId: 'unifiedpush',
+        subscriptionType: 'unifiedpush',
+        subscriptionAttributes: {
+          endpoint: 'https://ntfy.sh/topic/rotated',
+          p256dh: 'pk',
+          auth: 'au',
+          distributor: 'unknown',
+        },
+      },
+      'dev-1',
+    );
+    expect(service.requestSync).not.toHaveBeenCalled();
+  });
+
+  it('sends `unregistered` down the full re-register path even during a flow', async () => {
+    const { pushBootstrap, service } = loadBootstrap();
+    (service.isAcquiringRegistration as jest.Mock).mockReturnValue(true);
+    pushBootstrap.initializePushNotifications();
+    await flush();
+
+    eventListeners.forEach(listener => listener({ action: 'unregistered', data: {} }));
+    await flush();
+
+    // Always forwarded: the service coalesces it into one trailing re-register
+    // when the in-flight flow settles.
+    expect(service.registerDevice).toHaveBeenCalledWith('dev-1');
   });
 
   it('re-registers after `unregistered` events', async () => {
@@ -196,6 +242,35 @@ describe('pushBootstrap', () => {
     await flush();
 
     expect(expoUnifiedPush.subscribeDistributorMessages).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs a full registration flow on every bootstrap', async () => {
+    const { pushBootstrap, service } = loadBootstrap();
+
+    pushBootstrap.initializePushNotifications();
+    await flush();
+
+    expect(service.registerDevice).toHaveBeenCalledTimes(1);
+    expect(service.registerDevice).toHaveBeenCalledWith('dev-1');
+  });
+
+  it('re-syncs on a fresh bootstrap after a simulated mid-flow death', async () => {
+    // Previous session: a flow was in flight (e.g. stuck acquiring) when the
+    // process died — its in-flight/coalescing state lived only in memory.
+    const dead = loadBootstrap();
+    (dead.service.isAcquiringRegistration as jest.Mock).mockReturnValue(true);
+    dead.pushBootstrap.initializePushNotifications();
+    await flush();
+    expect(dead.service.registerDevice).toHaveBeenCalledTimes(1);
+
+    // Fresh process: a brand-new module registry; none of the dead session's
+    // state survives, and bootstrap unconditionally re-registers.
+    const fresh = loadBootstrap();
+    (fresh.service.isAcquiringRegistration as jest.Mock).mockReturnValue(false);
+    fresh.pushBootstrap.initializePushNotifications();
+    await flush();
+
+    expect(fresh.service.registerDevice).toHaveBeenCalledTimes(1);
   });
 
   it('teardown deregisters with snapshotted credentials when provided', async () => {

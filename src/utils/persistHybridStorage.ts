@@ -101,7 +101,7 @@ const deleteSecureChunked = async (key: string) => {
 const writeChains = new Map<string, Promise<void>>();
 const pendingCacheWrites = new Map<
   string,
-  { value: string; timer: ReturnType<typeof setTimeout> }
+  { value: string; timer: ReturnType<typeof setTimeout>; resolve: (value: Promise<void>) => void }
 >();
 const lastWriteAt = new Map<string, number>();
 // Per-key memo of the last string successfully persisted to AsyncStorage. Only
@@ -129,6 +129,12 @@ const cancelPendingCacheWrite = (key: string) => {
   if (pending) {
     clearTimeout(pending.timer);
     pendingCacheWrites.delete(key);
+    // The cleared timer callback held the caller's only resolve; settle it
+    // through the per-key write chain so an awaited setItem neither hangs
+    // forever nor resolves before every operation already queued ahead of the
+    // cancellation has landed. (The caller's own value is moot here — it was
+    // superseded by a newer write or dropped for a removeItem.)
+    pending.resolve(enqueueWrite(key, async () => {}));
   }
 };
 
@@ -211,7 +217,10 @@ export const hybridStorage = {
         pendingCacheWrites.delete(key);
         resolve(writeCacheNow(key, value));
       }, CACHE_WRITE_THROTTLE_MS - elapsed);
-      pendingCacheWrites.set(key, { value, timer });
+      // `resolve` is also kept in the pending entry so a supersede (newer
+      // value) or a flush can settle this promise instead of orphaning it in
+      // the cleared timer callback.
+      pendingCacheWrites.set(key, { value, timer, resolve });
     });
   },
 
@@ -243,7 +252,9 @@ export const hybridStorage = {
  * A pending entry whose string equals lastWrittenValues (writeCacheNow's memo)
  * is dropped as a genuine no-op: the memo only holds values already accepted by
  * AsyncStorage, so there is nothing left to force. Flushes of genuinely new
- * values bypass the throttle timer entirely.
+ * values bypass the throttle timer entirely, and the previously-pending
+ * setItem caller (whose resolve lived in the cleared timer callback) is settled
+ * against the forced write, so awaiting it tracks what actually hit disk.
  */
 export const flushPendingCacheWrites = (): Promise<void> => {
   const pending = [...pendingCacheWrites.entries()];
@@ -251,10 +262,15 @@ export const flushPendingCacheWrites = (): Promise<void> => {
     clearTimeout(entry.timer);
     pendingCacheWrites.delete(key);
   });
+  const forcedWrites = pending.map(([key, entry]) => {
+    const write = writeCacheNow(key, entry.value);
+    entry.resolve(write);
+    return write;
+  });
   // Individual write failures are already reported to Sentry inside
   // writeCacheNow; flushing must stay resolve-always so callers (AppState,
   // logout) can't produce unhandled rejections.
-  return Promise.allSettled(pending.map(([key, entry]) => writeCacheNow(key, entry.value))).then(
-    () => Promise.allSettled([...writeChains.values()]).then(() => undefined),
+  return Promise.allSettled(forcedWrites).then(() =>
+    Promise.allSettled([...writeChains.values()]).then(() => undefined),
   );
 };

@@ -7,8 +7,11 @@ const path = require('path');
 // lost. This plugin injects a release signingConfig that reads
 // `<repo>/signing/keystore.properties` (outside android/, gitignored), so the
 // signing identity persists across every regeneration. When the properties
-// file is absent (fresh clones, CI), release builds fail loudly at Gradle
-// configuration time instead of silently falling back to the debug keystore;
+// file is absent (fresh clones, CI), release builds fail loudly — at Gradle
+// configuration time when the invocation itself names a release task, and at
+// release-task execution time otherwise (umbrella invocations such as
+// `build`, `assemble`, `check` or EAS pull in release-variant tasks without
+// naming them) — instead of silently falling back to the debug keystore;
 // debug builds keep assembling without it. Passwords live only in the
 // gitignored properties file and in the generated (gitignored) build.gradle —
 // never in source control.
@@ -35,6 +38,8 @@ if (keystorePropsFile.exists()) {
 }
 // Release builds must never silently fall back to the debug keystore: fail
 // loudly when the credentials file is missing. Debug builds are unaffected.
+// Fast path: when the invocation itself names a release task, fail here at
+// configuration time, before anything executes.
 if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') } && !keystorePropsFile.exists()) {
     throw new GradleException(
         "${MARKER}: a release build was requested, but ${PROPS_RELATIVE} is missing. " +
@@ -42,6 +47,27 @@ if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
             "(storeFile, storePassword, keyAlias, keyPassword; keystore lives alongside it in signing/). " +
             "Provide that file and retry. Debug builds do not require it."
     )
+}
+// Umbrella invocations ('gradlew build', 'assemble', 'check', EAS) reach
+// release-variant tasks whose top-level names never mention "release", so the
+// fast-fail above cannot see them. Guard the tasks themselves instead: every
+// assemble*/bundle* task for a release variant re-checks the file just before
+// executing and throws when it is missing. The matcher is case-insensitive
+// and covers flavored variants (e.g. assembleProdRelease, bundleProdRelease);
+// debug tasks are never matched, and with the file present this is a no-op.
+afterEvaluate {
+    tasks.matching { it.name ==~ /(?i)(assemble|bundle).*release/ }.configureEach { task ->
+        task.doFirst {
+            if (!keystorePropsFile.exists()) {
+                throw new GradleException(
+                    "${MARKER}: task \${task.name} would produce a release artifact, but ${PROPS_RELATIVE} is missing. " +
+                        "Release builds must be signed with the release keystore configured in ${PROPS_RELATIVE} " +
+                        "(storeFile, storePassword, keyAlias, keyPassword; keystore lives alongside it in signing/). " +
+                        "Provide that file and retry. Debug builds do not require it."
+                )
+            }
+        }
+    }
 }
 // <<< ${MARKER}`;
 
