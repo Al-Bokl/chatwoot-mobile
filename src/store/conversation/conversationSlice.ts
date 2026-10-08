@@ -1,4 +1,4 @@
-import { createSlice, createEntityAdapter, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createEntityAdapter } from '@reduxjs/toolkit';
 import { Conversation } from '@/types/Conversation';
 import { conversationActions } from './conversationActions';
 import { findPendingMessageIndex, resolveConversationActivityAt } from '@/utils/conversationUtils';
@@ -266,16 +266,6 @@ const conversationSlice = createSlice({
         conversation.timestamp = activityFields.timestamp;
       }
     },
-    // Local read-while-viewing: opening the conversation clears its unread state
-    // client-side (the Unread list stops showing it) while the server-side read
-    // state still persists only via update_last_seen, matching the fork's
-    // read-on-reply design. Mirrors the web dashboard's markMessagesReadLocally.
-    clearLocalUnreadCount: (state, action: PayloadAction<number>) => {
-      const conversation = state.entities[action.payload];
-      if (conversation) {
-        conversation.unreadCount = 0;
-      }
-    },
   },
   extraReducers: builder => {
     builder
@@ -481,7 +471,6 @@ export const {
   updateConversationLastActivity,
   addOrUpdateMessage,
   addConversation,
-  clearLocalUnreadCount,
 } = conversationSlice.actions;
 
 export default conversationSlice.reducer;

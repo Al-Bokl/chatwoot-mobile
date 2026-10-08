@@ -22,7 +22,6 @@ import { NotificationService, MarkAsReadPayload } from '@/store/notification/not
 import { PrimaryActorType } from '@/types/Notification';
 import { assignableAgentActions } from '@/store/assignable-agent/assignableAgentActions';
 import { conversationActions } from '@/store/conversation/conversationActions';
-import { clearLocalUnreadCount } from '@/store/conversation/conversationSlice';
 import { TAB_BAR_HEIGHT } from '@/constants';
 import { ErrorIcon } from '@/svg-icons';
 import { Button } from '@/components-next';
@@ -89,16 +88,6 @@ const ChatScreen = (props: ChatScreenProps) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, accountId]);
-
-  // Reading a conversation clears it from the local Unread view (the web
-  // dashboard does the same). The server-side read state is still only persisted
-  // by an outgoing message, matching this fork's read-on-reply design.
-  useEffect(() => {
-    if (conversation?.unreadCount) {
-      dispatch(clearLocalUnreadCount(conversationId));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation?.unreadCount, conversationId]);
 
   useEffect(() => {
     if (primaryActorId && primaryActorType) {

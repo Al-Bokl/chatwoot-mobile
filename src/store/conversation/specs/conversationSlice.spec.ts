@@ -334,4 +334,54 @@ describe('per-conversation message cache cap', () => {
     expect(ids.has(21)).toBe(true);
     expect(ids.has(MAX_MESSAGES_PER_CONVERSATION)).toBe(true);
   });
+
+  it('updates unreadCount and agentLastSeenAt when markMessageRead fulfills', () => {
+    const unreadConversation = {
+      ...conversation,
+      unreadCount: 4,
+      agentLastSeenAt: 100,
+    };
+    let state = conversationReducer(undefined, addConversation(unreadConversation));
+
+    state = conversationReducer(
+      state,
+      conversationActions.markMessageRead.fulfilled(
+        {
+          conversationId: unreadConversation.id,
+          unreadCount: 0,
+          agentLastSeenAt: 200,
+        },
+        'request-id',
+        { conversationId: unreadConversation.id },
+      ),
+    );
+
+    expect(state.entities[unreadConversation.id]?.unreadCount).toBe(0);
+    expect(state.entities[unreadConversation.id]?.agentLastSeenAt).toBe(200);
+  });
+
+  it('updates unreadCount and agentLastSeenAt when markMessagesUnread fulfills', () => {
+    const readConversation = {
+      ...conversation,
+      unreadCount: 0,
+      agentLastSeenAt: 200,
+    };
+    let state = conversationReducer(undefined, addConversation(readConversation));
+
+    state = conversationReducer(
+      state,
+      conversationActions.markMessagesUnread.fulfilled(
+        {
+          conversationId: readConversation.id,
+          unreadCount: 3,
+          agentLastSeenAt: 150,
+        },
+        'request-id',
+        { conversationId: readConversation.id },
+      ),
+    );
+
+    expect(state.entities[readConversation.id]?.unreadCount).toBe(3);
+    expect(state.entities[readConversation.id]?.agentLastSeenAt).toBe(150);
+  });
 });

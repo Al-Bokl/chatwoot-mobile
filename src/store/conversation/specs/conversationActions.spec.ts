@@ -16,6 +16,8 @@ jest.mock('../conversationService', () => ({
     retryMessage: jest.fn(),
     sendMessage: jest.fn(),
     forwardMessage: jest.fn(),
+    markMessageRead: jest.fn(),
+    markMessagesUnread: jest.fn(),
   },
 }));
 
@@ -221,5 +223,102 @@ describe('conversationActions.forwardMessage', () => {
     const payloads = addOrUpdateMessagePayloads(dispatch);
     expect(payloads).toHaveLength(1);
     expect(payloads[0].conversationId).toBe(5);
+  });
+});
+
+describe('conversationActions.sendMessage read-on-reply behavior', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const runSendThunk = async (
+    payload: { conversationId: number; message: string; private?: boolean },
+    unreadCount?: number,
+  ) => {
+    const dispatch = jest.fn();
+    (ConversationService.sendMessage as jest.Mock).mockResolvedValueOnce({
+      id: 99,
+      conversation_id: payload.conversationId,
+      content: payload.message,
+      echo_id: 'echo-123',
+    });
+    const markReadSpy = jest.spyOn(conversationActions, 'markMessageRead');
+    const thunk = conversationActions.sendMessage(payload as never);
+    await thunk(
+      dispatch,
+      () => ({
+        conversations: {
+          ids: unreadCount === undefined ? [] : [payload.conversationId],
+          entities: unreadCount === undefined ? {} : { [payload.conversationId]: { unreadCount } },
+        },
+      }),
+      undefined,
+    );
+    return { dispatch, markReadSpy };
+  };
+
+  it('marks conversation as read when sending a public reply to an unread conversation', async () => {
+    const { markReadSpy } = await runSendThunk(
+      { conversationId: 1, message: 'Hello customer', private: false },
+      2,
+    );
+    expect(markReadSpy).toHaveBeenCalledTimes(1);
+    expect(markReadSpy).toHaveBeenCalledWith({ conversationId: 1 });
+  });
+
+  it('does NOT mark conversation as read when sending a public reply to an already read conversation', async () => {
+    const { markReadSpy } = await runSendThunk(
+      { conversationId: 1, message: 'Follow up', private: false },
+      0,
+    );
+    expect(markReadSpy).not.toHaveBeenCalled();
+  });
+
+  it('does NOT mark conversation as read when sending a private note even if unread', async () => {
+    const { markReadSpy } = await runSendThunk(
+      { conversationId: 1, message: 'Internal note', private: true },
+      4,
+    );
+    expect(markReadSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('conversationActions explicit read/unread actions', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('markMessageRead calls ConversationService.markMessageRead with payload', async () => {
+    (ConversationService.markMessageRead as jest.Mock).mockResolvedValueOnce({
+      conversationId: 1,
+      unreadCount: 0,
+      agentLastSeenAt: 1234567,
+    });
+    const dispatch = jest.fn();
+    const thunk = conversationActions.markMessageRead({ conversationId: 1 });
+    const result = await thunk(dispatch, () => ({}), undefined);
+    expect(ConversationService.markMessageRead).toHaveBeenCalledWith({ conversationId: 1 });
+    expect(result.payload).toEqual({
+      conversationId: 1,
+      unreadCount: 0,
+      agentLastSeenAt: 1234567,
+    });
+  });
+
+  it('markMessagesUnread calls ConversationService.markMessagesUnread with payload', async () => {
+    (ConversationService.markMessagesUnread as jest.Mock).mockResolvedValueOnce({
+      conversationId: 1,
+      unreadCount: 1,
+      agentLastSeenAt: 1234567,
+    });
+    const dispatch = jest.fn();
+    const thunk = conversationActions.markMessagesUnread({ conversationId: 1 });
+    const result = await thunk(dispatch, () => ({}), undefined);
+    expect(ConversationService.markMessagesUnread).toHaveBeenCalledWith({ conversationId: 1 });
+    expect(result.payload).toEqual({
+      conversationId: 1,
+      unreadCount: 1,
+      agentLastSeenAt: 1234567,
+    });
   });
 });
