@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import camelcaseKeys from 'camelcase-keys';
+import { getUnixTime, parseISO } from 'date-fns';
 import {
   Contact,
   Conversation,
@@ -13,6 +14,62 @@ import {
 } from '@/types';
 import type { Inbox } from '@/types/Inbox';
 
+// Conversation timestamp fields the app consumes as numeric Unix SECONDS
+// (UnixTimestamp). The backend sends epoch integers on today's endpoints, but
+// Rails' default datetime serialization (ISO-8601 strings) leaks through on
+// fields/endpoints that skip the explicit .to_i (e.g. snoozed_until,
+// first_reply_created_at on realtime payloads) and on any older payload a
+// deployed build may still produce. A string reaching the sort comparator or
+// the stale-update guard silently breaks ordering (NaN comparisons), so every
+// ingress path normalizes through toUnixTimestamp.
+export const CONVERSATION_TIMESTAMP_KEYS = [
+  'lastActivityAt',
+  'createdAt',
+  'updatedAt',
+  'timestamp',
+  'agentLastSeenAt',
+  'assigneeLastSeenAt',
+  'contactLastSeenAt',
+  'firstReplyCreatedAt',
+  'waitingSince',
+  'snoozedUntil',
+] as const;
+
+/**
+ * Accepts the epoch number the API normally sends or an ISO-8601 string and
+ * returns Unix seconds. Numbers pass through untouched (getUnixTime would
+ * reinterpret a raw epoch as milliseconds); unparsable input returns null so
+ * callers can keep their own fallback instead of persisting NaN.
+ */
+export const toUnixTimestamp = (value: unknown): number | null => {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const seconds = getUnixTime(parseISO(value));
+    return Number.isFinite(seconds) ? seconds : null;
+  }
+  return null;
+};
+
+// Rewrites ISO-string values on the timestamp keys above in place. The input
+// is always a freshly built object (camelcaseKeys output / a spread), so no
+// caller-held state is mutated; unparsable strings are left as-is.
+const normalizeConversationTimestamps = (
+  conversation: Record<string, unknown>,
+): Record<string, unknown> => {
+  for (const key of CONVERSATION_TIMESTAMP_KEYS) {
+    const value = conversation[key];
+    if (typeof value === 'string') {
+      const normalized = toUnixTimestamp(value);
+      if (normalized != null) {
+        conversation[key] = normalized;
+      }
+    }
+  }
+  return conversation;
+};
+
 export const transformConversation = (conversation: any): Conversation => {
   // Exclude the heavy arrays from the deep camelCase clone: `messages` is merged
   // separately by addOrUpdateMessage (already camelCased per message) and
@@ -23,7 +80,7 @@ export const transformConversation = (conversation: any): Conversation => {
 
   const transformed = camelcaseKeys(rest, { deep: true }) as unknown as Conversation;
 
-  return {
+  const withMessages = {
     ...transformed,
     // The list endpoint omits messages for some conversations, while selectors
     // and reducers index into the array unconditionally. Messages still need
@@ -39,7 +96,13 @@ export const transformConversation = (conversation: any): Conversation => {
           }),
         }
       : {}),
-  } as Conversation;
+  };
+
+  // Timestamp fields are normalized to numeric Unix seconds in one place so the
+  // sort comparator and stale-update guard never see ISO strings (see above).
+  return normalizeConversationTimestamps(
+    withMessages as unknown as Record<string, unknown>,
+  ) as unknown as Conversation;
 };
 
 export const transformContact = (contact: any): Contact => {

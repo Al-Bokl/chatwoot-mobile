@@ -15,7 +15,7 @@ type LastActivityTimeProps = {
 };
 
 export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
-  const [lastActivityTime, setLastActivityTime] = useState(formatShortRelativeTime(timestamp));
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     const getRefreshTime = () => {
@@ -25,15 +25,14 @@ export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
       return MINUTE_IN_MS;
     };
 
-    // One tracked timer, re-armed by the callback itself. The previous version
-    // chained untracked setTimeouts, so cleanup only cancelled the first tick and
-    // every rendered row accumulated an eternal timer (plus setState-after-unmount).
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const tick = () => {
-      setLastActivityTime(formatShortRelativeTime(timestamp));
-      timer = setTimeout(tick, getRefreshTime());
+    const scheduleTick = () => {
+      timer = setTimeout(() => {
+        setTick(prev => prev + 1);
+        scheduleTick();
+      }, getRefreshTime());
     };
-    timer = setTimeout(tick, getRefreshTime());
+    scheduleTick();
 
     return () => {
       if (timer) {
@@ -42,6 +41,8 @@ export const LastActivityTime = ({ timestamp }: LastActivityTimeProps) => {
       }
     };
   }, [timestamp]);
+
+  const lastActivityTime = formatShortRelativeTime(timestamp);
 
   return (
     <NativeView>

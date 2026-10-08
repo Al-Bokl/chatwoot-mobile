@@ -53,6 +53,32 @@ describe('conversationFilter reducer', () => {
       expect(nextState.filters.sort_by).toBe(defaultFilterState.sort_by);
       expect(nextState.filters.inbox_id).toBe(defaultFilterState.inbox_id);
     });
+
+    it('forces sort_by to default last_activity_at_desc even if an external sort value is passed', () => {
+      const nextState = conversationFilterReducer(
+        { filters: defaultFilterState },
+        setFilters({ key: 'sort_by', value: 'priority_desc' }),
+      );
+      expect(nextState.filters.sort_by).toBe('last_activity_at_desc');
+    });
+
+    it('normalizes sort_by to last_activity_at_desc on REHYDRATE', () => {
+      const rehydratedState = conversationFilterReducer(
+        { filters: defaultFilterState },
+        {
+          type: 'persist/REHYDRATE',
+          payload: {
+            conversationFilter: {
+              filters: {
+                ...defaultFilterState,
+                sort_by: 'created_at_asc',
+              },
+            },
+          },
+        },
+      );
+      expect(rehydratedState.filters.sort_by).toBe('last_activity_at_desc');
+    });
   });
 
   describe('resetFilters', () => {
@@ -83,32 +109,57 @@ describe('conversationFilter reducer', () => {
     });
   });
 
-  describe('resetFilterStateToSafe (sort migration)', () => {
-    it('translates persisted legacy sort values to the current backend scheme', () => {
+  describe('resetFilterStateToSafe (sort normalization)', () => {
+    it('normalizes legacy created_at and priority persisted values to last_activity_at_desc', () => {
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'created_at' }, [], true).sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'created_at_asc' }, [], true)
+          .sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'created_at_desc' }, [], true)
+          .sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'priority' }, [], true).sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'priority_asc' }, [], true)
+          .sort_by,
+      ).toBe('last_activity_at_desc');
+      expect(
+        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'priority_desc' }, [], true)
+          .sort_by,
+      ).toBe('last_activity_at_desc');
+    });
+
+    it('normalizes legacy aliases and unknown values to last_activity_at_desc', () => {
       expect(
         resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'latest' }, [], true).sort_by,
       ).toBe('last_activity_at_desc');
       expect(
         resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'sort_on_created_at' }, [], true)
           .sort_by,
-      ).toBe('created_at_asc');
+      ).toBe('last_activity_at_desc');
       expect(
         resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'sort_on_priority' }, [], true)
           .sort_by,
-      ).toBe('priority_desc');
-    });
-
-    it('keeps current backend sort values untouched', () => {
-      expect(
-        resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'created_at_desc' }, [], true)
-          .sort_by,
-      ).toBe('created_at_desc');
-    });
-
-    it('resets unknown sort values to the default instead of sending them to the API', () => {
+      ).toBe('last_activity_at_desc');
       expect(
         resetFilterStateToSafe({ ...defaultFilterState, sort_by: 'nonsense' }, [], true).sort_by,
-      ).toBe(defaultFilterState.sort_by);
+      ).toBe('last_activity_at_desc');
+    });
+
+    it('preserves last_activity_at_desc as the only supported sort mode', () => {
+      expect(
+        resetFilterStateToSafe(
+          { ...defaultFilterState, sort_by: 'last_activity_at_desc' },
+          [],
+          true,
+        ).sort_by,
+      ).toBe('last_activity_at_desc');
     });
   });
 });

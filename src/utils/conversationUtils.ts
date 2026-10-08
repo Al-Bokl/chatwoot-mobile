@@ -7,6 +7,36 @@ import type { FilterState } from '@/store/conversation/conversationFilterSlice';
 import type { ConversationPayload } from '@/store/conversation/conversationTypes';
 import { PendingMessage } from '@/store/conversation/conversationTypes';
 import { formatDate } from '@/utils/dateTimeUtils';
+import { toUnixTimestamp } from '@/utils/camelCaseKeys';
+
+/**
+ * The list row renders `conversation.timestamp`, while the Latest sort orders by
+ * `conversation.lastActivityAt`. Both are projections of the backend's single
+ * `last_activity_at`, so they must always agree — a path that moves one without
+ * the other makes a row display "now" while sorting among day-old rows, which is
+ * exactly what "Latest is not descending" looks like.
+ *
+ * This resolves either projection to one finite activity time: the newer of the
+ * two when both are usable, the surviving one when only one is present (legacy
+ * persisted entities and partial payloads can carry either), and null when
+ * neither is. Callers that mutate must write both fields back so the projections
+ * cannot drift apart; the sort comparator reads through this so a malformed value
+ * can never yield NaN, which Array#sort treats as "equal" and turns into a
+ * partially unordered list.
+ */
+export const resolveConversationActivityAt = (
+  conversation: Pick<Conversation, 'lastActivityAt' | 'timestamp'>,
+): number | null => {
+  const lastActivityAt = toUnixTimestamp(conversation.lastActivityAt);
+  const timestamp = toUnixTimestamp(conversation.timestamp);
+  if (lastActivityAt == null) {
+    return timestamp;
+  }
+  if (timestamp == null) {
+    return lastActivityAt;
+  }
+  return Math.max(lastActivityAt, timestamp);
+};
 
 // Regular users get a reduced status filter: the everything view plus the
 // server-filtered unread view. Super Admins keep every status.

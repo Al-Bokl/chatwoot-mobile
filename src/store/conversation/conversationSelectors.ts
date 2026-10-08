@@ -2,8 +2,7 @@ import { createDraftSafeSelector, createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
 import { conversationAdapter } from './conversationSlice';
 import { FilterState } from '@/store/conversation/conversationFilterSlice';
-import { CONVERSATION_PRIORITY_ORDER } from '@/constants';
-import { shouldApplyFilters } from '@/utils/conversationUtils';
+import { resolveConversationActivityAt, shouldApplyFilters } from '@/utils/conversationUtils';
 import type { Conversation } from '@/types';
 import { MESSAGE_TYPES } from '@/constants';
 
@@ -69,40 +68,23 @@ export const getFilteredConversations = createDraftSafeSelector(
     (_, __, userId: number | undefined) => userId,
   ],
   (ids, entities, filters, userId) => {
-    const { assignee_type: assigneeType, sort_by: sortBy } = filters;
-    let sortType = filters.sort_by; // Create mutable variable
+    const { assignee_type: assigneeType } = filters;
 
-    type SortComparator = {
-      last_activity_at_desc: (a: Conversation, b: Conversation) => number;
-      created_at_asc: (a: Conversation, b: Conversation) => number;
-      priority_desc: (a: Conversation, b: Conversation) => number;
-    };
-
-    const comparator: SortComparator = {
-      last_activity_at_desc: (a, b) => b.lastActivityAt - a.lastActivityAt,
-      created_at_asc: (a, b) => a.createdAt - b.createdAt,
-      priority_desc: (a, b) => {
-        const priorityA = a.priority || 'low';
-        const priorityB = b.priority || 'low';
-        return CONVERSATION_PRIORITY_ORDER[priorityA] - CONVERSATION_PRIORITY_ORDER[priorityB];
-      },
-    };
-
-    // Type guard to ensure sortBy is a valid key of comparator
-    const isValidSortBy = (sort: string): sort is keyof SortComparator => {
-      return sort in comparator;
-    };
-
-    if (!isValidSortBy(sortBy)) {
-      // Default to 'last_activity_at_desc' if invalid sortBy
-      sortType = 'last_activity_at_desc';
-    }
+    // Latest activity ordering (the only supported sort mode):
+    // Read the activity time through the resolver, which falls back between the
+    // two projections and returns null (never NaN) for a value it cannot parse.
+    // A raw subtraction on a missing/invalid field yields NaN, and Array#sort
+    // treats NaN as "equal" — leaving the array only partly ordered, i.e. a
+    // visibly non-descending "Latest" list. Unusable times sort last via 0; equal
+    // times keep insertion order (Array#sort is stable), which is the order the
+    // server returned them in.
+    const sortByActivityDesc = (a: Conversation, b: Conversation) =>
+      (resolveConversationActivityAt(b) ?? 0) - (resolveConversationActivityAt(a) ?? 0);
 
     // Ids can outlive their record, so entries without one are dropped before
     // sorting. The copy keeps the sort off the memoized ids array.
     const sortedConversations = ids.map(id => entities[id]).filter(Boolean);
-    const sortFn = comparator[sortType as keyof SortComparator];
-    sortedConversations.sort(sortFn);
+    sortedConversations.sort(sortByActivityDesc);
 
     // Single pass: status/inbox/assignee checks share one iteration instead of a
     // sort pass plus one filter pass per assignee branch over the full pool.

@@ -1,5 +1,5 @@
 import { BaseFilterOption } from '../FilterBar';
-import { AssigneeOptions, SortOptions, StatusOptions } from '@/types';
+import { AssigneeOptions, StatusOptions } from '@/types';
 
 export const ConversationFilterOptions: BaseFilterOption[] = [
   {
@@ -11,10 +11,5 @@ export const ConversationFilterOptions: BaseFilterOption[] = [
     type: 'status',
     options: StatusOptions,
     defaultFilter: 'Open',
-  },
-  {
-    type: 'sort_by',
-    options: SortOptions,
-    defaultFilter: 'Latest',
   },
 ];

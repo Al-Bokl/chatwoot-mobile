@@ -120,8 +120,10 @@ describe('backup-restored legacy storage shapes', () => {
     expect(written._y).toBeUndefined();
     expect(written._z).toBeUndefined();
     expect(written._A).toBeUndefined();
-    // Slices are stored serialized; _persist must carry the CURRENT version.
-    expect(JSON.parse(written._persist).version).toBe(5);
+    // Slices are stored serialized; _persist must carry the CURRENT version
+    // (starts fresh on the single-prefix legacy row, then re-persists at the
+    // current schema version — see CURRENT_VERSION in store/index.ts).
+    expect(JSON.parse(written._persist).version).toBe(6);
   });
 
   it('ancient multi-row legacy keys next to a current-format row are ignored (e2e)', async () => {

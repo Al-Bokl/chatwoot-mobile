@@ -216,6 +216,22 @@ describe('persistMigrate', () => {
     expect(result.auth).toEqual(state.auth);
   });
 
+  it('normalizes legacy sort_by in persisted filter state to last_activity_at_desc', async () => {
+    const state = {
+      ...baseState(6),
+      conversationFilter: {
+        filters: {
+          ...defaultFilterState,
+          sort_by: 'created_at_asc',
+        },
+      },
+    };
+
+    const result = await migratePersistedState(state, 6);
+
+    expect(result.conversationFilter.filters.sort_by).toBe('last_activity_at_desc');
+  });
+
   it('versions older than v2 start fresh', async () => {
     const result = await migratePersistedState(baseState(1), 5);
 

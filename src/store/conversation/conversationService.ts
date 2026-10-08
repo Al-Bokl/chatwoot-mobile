@@ -47,6 +47,11 @@ export class ConversationService {
     };
     const response = await apiService.get<ConversationListAPIResponse>('conversations', {
       params,
+      // The list is the heaviest authenticated endpoint (payload caches for a
+      // full page of conversations); the 20s instance default is tight enough
+      // that a slow response silently freezes the list on its persisted
+      // snapshot. Give it explicit headroom.
+      timeout: 60000,
     });
     const {
       data: { payload: conversations, meta },

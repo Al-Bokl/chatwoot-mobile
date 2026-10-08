@@ -49,6 +49,7 @@ describe('ConversationService', () => {
         page: 1,
         sort_by: 'last_activity_at_desc',
       },
+      timeout: 60000,
     });
     expect(result).toEqual({
       conversations: conversationListResponse.data.payload.map(transformConversation),
@@ -78,6 +79,7 @@ describe('ConversationService', () => {
         sort_by: 'last_activity_at_desc',
         unread: true,
       },
+      timeout: 60000,
     });
   });
 

@@ -19,6 +19,7 @@ import {
   transformConversation,
   transformTypingData,
   transformContact,
+  toUnixTimestamp,
 } from './camelCaseKeys';
 import { logout, setCurrentUserAvailability } from '@/store/auth/authSlice';
 import { showToast } from '@/utils/toastUtils';
@@ -64,8 +65,12 @@ class ActionCableConnector extends BaseActionCableConnector {
   onMessageCreated = (data: Message) => {
     const message = transformMessage(data);
     const { conversation, conversationId } = message;
-    const lastActivityAt = conversation?.lastActivityAt;
-    // An undefined lastActivityAt would poison the sort comparator (NaN ordering).
+    // The nested conversation payload carries last_activity_at, but it can be
+    // absent (older backend events) or an ISO string; the message's own created_at
+    // is that message's activity time, so it is the fallback — either way the
+    // conversation repositions immediately instead of waiting for a refetch.
+    const lastActivityAt =
+      toUnixTimestamp(conversation?.lastActivityAt) ?? toUnixTimestamp(message.createdAt);
     if (lastActivityAt != null && conversationId != null) {
       store.dispatch(updateConversationLastActivity({ lastActivityAt, conversationId }));
     }
@@ -85,6 +90,16 @@ class ActionCableConnector extends BaseActionCableConnector {
 
   onMessageUpdated = (data: Message) => {
     const message = transformMessage(data);
+    const { conversation, conversationId } = message;
+    // An edit does not usually change activity, but the server may bump
+    // last_activity_at on some updates (e.g. an attachment finishing upload). The
+    // nested conversation carries it when it does; forwarding it here keeps the
+    // edit path from moving the row's displayed time without moving the sort key.
+    const lastActivityAt =
+      toUnixTimestamp(conversation?.lastActivityAt) ?? toUnixTimestamp(message.createdAt);
+    if (lastActivityAt != null && conversationId != null) {
+      store.dispatch(updateConversationLastActivity({ lastActivityAt, conversationId }));
+    }
     store.dispatch(addOrUpdateMessage(message));
   };
 

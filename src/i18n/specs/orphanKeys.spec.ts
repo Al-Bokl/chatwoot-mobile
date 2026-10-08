@@ -27,7 +27,7 @@ type LocaleTree = Record<string, unknown>;
  *      - `AVAILABILITY.*`                  (AvailabilityStatusList.tsx)
  *      - `SLA.*`                           (SLAIndicator.tsx, ChatHeaderContainer.tsx)
  *      - `NOTIFICATION_PREFERENCE.*`       (NotificationPreferences.tsx)
- *      - `CONVERSATION.FILTERS.*`          (FilterBar, Status/AssigneeType/SortByFilters)
+ *      - `CONVERSATION.FILTERS.*`          (FilterBar, Status/AssigneeTypeFilters)
  *      - `CONVERSATION.ATTACHMENTS.*`      (ConversationLastMessage.tsx)
  *
  * 4. Constant-array allowlist — key-shaped arrays that are not named

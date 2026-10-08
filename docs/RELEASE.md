@@ -29,11 +29,15 @@ ios: { buildNumber: '2' },     // string, monotonic — bump EVERY release
 - `expo prebuild` (`pnpm generate`) propagates these into the generated natives:
   `versionCode` → `android/app/build.gradle`, `buildNumber` → `CFBundleVersion`
   and `version` → `CFBundleShortVersionString` in `ios/*/Info.plist`.
-- **EAS cloud builds auto-increment separately** (`eas.json`:
-  `appVersionSource: "remote"`, production profile `autoIncrement: true`) — that
-  counter lives on EAS servers. The local bump is still mandatory: local
-  (`--local`) builds ship the values baked by prebuild. Never lower either value;
-  Android refuses an update with a lower `versionCode`.
+- **EAS builds auto-increment separately** (`eas.json`:
+  `appVersionSource: "remote"`, production profile `autoIncrement: true`) —
+  with a remote version source, EVERY `eas build` (cloud and `--local`) reads
+  and increments the counter on EAS servers and IGNORES the `versionCode` /
+  `buildNumber` baked by prebuild. Those baked values only govern the raw
+  `./gradlew assembleRelease` path. Keep the two counters from diverging:
+  run `eas build:version:sync` (or bump the EAS remote version) so a
+  gradlew-built APK and an EAS-built AAB of the same release agree. Never
+  lower either value; Android refuses an update with a lower `versionCode`.
 - `android/` and `ios/` are generated and can be stale relative to
   `app.config.ts` — always run `pnpm generate` as part of the release, then
   sanity-check the generated `versionCode`/`versionName`.
@@ -120,6 +124,7 @@ EXPO_PUBLIC_ALBOKL_BASE_URL       (login-screen backend default)
 EXPO_PUBLIC_MINIMUM_SERVER_VERSION
 EXPO_PUBLIC_PROJECT_ID            (read by app.config.ts extra.eas)
 EXPO_PUBLIC_APP_SLUG              (has a fallback; set for cleanliness)
+EXPO_PUBLIC_JUNE_SDK_KEY          (analytics — omit to ship without it)
 ```
 
 Local release builds use the repo scripts instead — `dotenv -c` loads `.env`
@@ -145,8 +150,10 @@ Output artifacts (`*.aab`) are gitignored.
 - `EXPO_PUBLIC_UNIFIEDPUSH_ENABLED=true` must be present in **every** build that
   must receive push (see section 6). Unsetting it is the complete rollback.
 - Only `.env.example` is tracked; the `.env*` gitignore rule covers the rest.
-  On a fresh clone, recreate `.env.development` / `.env.prd` from
-  `.env.example` (URLs only, no secrets) and `.env` for personal values.
+  On a fresh clone, recreate `.env.development` / `.env.prd` /
+  **`.env.production`** from `.env.example` (URLs and the
+  `EXPO_PUBLIC_UNIFIEDPUSH_ENABLED=true` line — no secrets; without it local
+  release builds silently ship without push) and `.env` for personal values.
 
 ## 6. Push (UnifiedPush) prerequisites
 

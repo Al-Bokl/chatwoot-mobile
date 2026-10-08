@@ -4,11 +4,11 @@ import { selectAllInboxes } from '@/store/inbox/inboxSelectors';
 import { BottomSheetType, setBottomSheetState } from '@/store/conversation/conversationHeaderSlice';
 import { selectFilters } from '@/store/conversation/conversationFilterSlice';
 import { BaseFilterOption, FilterBar } from '@/components-next';
-import { AssigneeOptions, StatusOptions, SortOptions } from '@/types/common/ConversationStatus';
+import { AssigneeOptions, StatusOptions } from '@/types/common/ConversationStatus';
 import { selectIsSuperAdmin } from '@/store/auth/authSelectors';
 import i18n from '@/i18n';
 
-// Assignee type and sort order are admin-level controls. The status filter is
+// Assignee type is an admin-level control. The status filter is
 // available to every user — regular users get only the All and Unread options
 // (see getStatusFilterOptions) — and the inbox filter stays for everyone.
 export const ConversationFilterOptions: BaseFilterOption[] = [
@@ -21,11 +21,6 @@ export const ConversationFilterOptions: BaseFilterOption[] = [
     type: 'status',
     options: StatusOptions,
     defaultFilter: 'Open',
-  },
-  {
-    type: 'sort_by',
-    options: SortOptions,
-    defaultFilter: 'Latest',
   },
 ];
 

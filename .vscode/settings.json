@@ -8,5 +8,11 @@
     "**/android/.gradle/**": true,
     "**/ios/Pods/**": true,
     "**/ios/build/**": true
-  }
+  },
+  "remote.portsAttributes": {
+    "8081": {
+      "onAutoForward": "silent"
+    }
+  },
+  "debug.javascript.autoAttachFilter": "disabled"
 }

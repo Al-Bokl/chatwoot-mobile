@@ -26,7 +26,6 @@ export const FilterBar: Story = {
     selectedFilters: {
       assignee_type: 'me',
       status: 'open',
-      sort_by: 'latest',
     },
     onFilterPress: () => {},
   },

@@ -24,6 +24,7 @@ import { selectContactById } from '@/store/contact/contactSelectors';
 import { selectTypingUsersByConversationId } from '@/store/conversation/conversationTypingSlice';
 
 import { isContactTyping, getLastMessage, getTypingUsersText } from '@/utils';
+import { resolveConversationActivityAt } from '@/utils/conversationUtils';
 import { AnimatedNativeView } from '@/components-next/native-components';
 import i18n from '@/i18n';
 
@@ -126,7 +127,7 @@ export const ConversationItemContainer = memo((props: ConversationItemContainerP
     isTyping,
     availabilityStatus: availabilityStatus || 'offline',
     priority,
-    timestamp,
+    timestamp: resolveConversationActivityAt(conversationItem) ?? timestamp ?? 0,
     inbox: inbox || null,
     lastNonActivityMessage,
     lastMessage,

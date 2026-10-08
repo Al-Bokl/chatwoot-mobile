@@ -17,7 +17,6 @@ import {
   ConversationItemContainer,
   ConversationHeader,
   StatusFilters,
-  SortByFilters,
   InboxFilters,
   AssigneeTypeFilters,
 } from './components';
@@ -359,9 +358,24 @@ const ConversationList = () => {
   // for an empty pool only.
   const showEmptyError = showEmptyState && conversationError !== null;
 
+  // A failed refresh with cached rows used to be fully silent (the full-screen
+  // error above is reserved for an empty pool), so the list could sit on a
+  // days-old persisted snapshot with no hint — reported as "recent
+  // conversations not appearing". Surface it on the existing banner row;
+  // the offline banner already covers the network-down cause.
+  const staleDataBanner =
+    conversationError !== null && allConversations.length > 0 && !offlineBanner ? (
+      <View style={tailwind.style('bg-amber-100 py-2 px-4 flex-row items-center justify-center')}>
+        <Text style={tailwind.style('text-xs text-gray-800')}>
+          {i18n.t('CONNECTION.STALE_LIST')}
+        </Text>
+      </View>
+    ) : null;
+
   return (
     <View style={tailwind.style('flex-1')}>
       {offlineBanner}
+      {staleDataBanner}
       <FlashList
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handlePullRefresh} />}
         showsVerticalScrollIndicator={false}
@@ -461,8 +475,6 @@ const ConversationScreen = () => {
     switch (currentBottomSheet) {
       case 'status':
         return 290;
-      case 'sort_by':
-        return 200;
       case 'assignee_type':
         return 200;
       default:
@@ -490,7 +502,6 @@ const ConversationScreen = () => {
         ) : (
           <>
             {currentBottomSheet === 'status' ? <StatusFilters /> : null}
-            {currentBottomSheet === 'sort_by' ? <SortByFilters /> : null}
             {currentBottomSheet === 'assignee_type' ? <AssigneeTypeFilters /> : null}
           </>
         )}

@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`LastActivityTime renders relative time on initial mount 1`] = `
+<View>
+  <Text
+    style={
+      {
+        "color": "hsl(0, 0%, 45%)",
+        "fontFamily": "Inter-420-20",
+        "fontSize": 14,
+        "letterSpacing": 0.32,
+        "lineHeight": 16,
+      }
+    }
+  >
+    6m
+  </Text>
+</View>
+`;

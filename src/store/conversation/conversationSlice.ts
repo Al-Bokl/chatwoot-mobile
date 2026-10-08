@@ -1,11 +1,12 @@
 import { createSlice, createEntityAdapter, PayloadAction } from '@reduxjs/toolkit';
 import { Conversation } from '@/types/Conversation';
 import { conversationActions } from './conversationActions';
-import { findPendingMessageIndex } from '@/utils/conversationUtils';
+import { findPendingMessageIndex, resolveConversationActivityAt } from '@/utils/conversationUtils';
 
 import { MESSAGE_STATUS, MESSAGE_TYPES } from '@/constants';
 import { Message } from '@/types/Message';
 import { PendingMessage } from './conversationTypes';
+import { toUnixTimestamp } from '@/utils/camelCaseKeys';
 
 export interface ConversationState {
   meta: {
@@ -61,13 +62,15 @@ const isOutdatedConversationUpdate = (
   existingConversation: Conversation | undefined,
   incomingConversation: Conversation,
 ) => {
-  const existingUpdatedAt = existingConversation?.updatedAt;
-  const incomingUpdatedAt = incomingConversation.updatedAt;
+  // Legacy persisted entities can carry ISO-string updatedAt while incoming
+  // payloads are numeric (or vice versa); the old typeof === 'number' guard
+  // made this comparison impossible across types, so stale realtime/fetch
+  // updates were never rejected. Normalize both sides before comparing.
+  const existingUpdatedAt = toUnixTimestamp(existingConversation?.updatedAt);
+  const incomingUpdatedAt = toUnixTimestamp(incomingConversation.updatedAt);
 
   return (
-    typeof existingUpdatedAt === 'number' &&
-    typeof incomingUpdatedAt === 'number' &&
-    incomingUpdatedAt < existingUpdatedAt
+    existingUpdatedAt != null && incomingUpdatedAt != null && incomingUpdatedAt < existingUpdatedAt
   );
 };
 
@@ -85,6 +88,36 @@ export const MAX_MESSAGES_PER_CONVERSATION = 300;
 // no 'pending' literal — a send being composed is 'progress'.
 const isProtectedFromTrimming = (message: Message) =>
   message.status === MESSAGE_STATUS.PROGRESS || message.status === MESSAGE_STATUS.FAILED;
+
+/**
+ * Resolves the activity-time fields a conversation should carry, keeping the two
+ * projections of `last_activity_at` in step: `timestamp` (what the row prints) and
+ * `lastActivityAt` (what the Latest comparator sorts on). Every writer of either
+ * field goes through this so no path can update one and leave the other behind —
+ * that divergence is what made rows display "now" while staying in a stale
+ * position. The candidate is clamped to the current activity time so a late or
+ * out-of-order event (an old message echo, a stale realtime payload) cannot drag a
+ * conversation back down the list; an entity whose activity time is unusable
+ * (legacy persisted slice) adopts the candidate wholesale. Returns null when
+ * neither side yields a usable time, leaving the entity untouched.
+ */
+const resolveActivityFields = (
+  target: Pick<Conversation, 'lastActivityAt' | 'timestamp'>,
+  candidate: unknown,
+): Pick<Conversation, 'lastActivityAt' | 'timestamp'> | null => {
+  const nextActivityAt = toUnixTimestamp(candidate);
+  const currentActivityAt = resolveConversationActivityAt(target);
+  const resolved =
+    nextActivityAt == null
+      ? currentActivityAt
+      : currentActivityAt == null
+        ? nextActivityAt
+        : Math.max(currentActivityAt, nextActivityAt);
+  if (resolved == null) {
+    return null;
+  }
+  return { lastActivityAt: resolved, timestamp: resolved };
+};
 
 /**
  * Bounds a conversation's messages array at MAX_MESSAGES_PER_CONVERSATION,
@@ -132,8 +165,14 @@ const conversationSlice = createSlice({
   reducers: {
     clearAllConversations: conversationAdapter.removeAll,
     addConversation: (state, action) => {
-      const conversation = action.payload;
-      conversationAdapter.addOne(state, conversation);
+      const conversation = action.payload as Conversation;
+      // A conversation that arrives carrying only one activity projection (or
+      // neither) is normalized on insert so it lands in its correct position
+      // immediately rather than sorting on NaN until the next fetch.
+      conversationAdapter.addOne(state, {
+        ...conversation,
+        ...(resolveActivityFields(conversation, undefined) ?? {}),
+      } as Conversation);
     },
     updateConversation: (state, action) => {
       const conversation = action.payload as Conversation;
@@ -144,13 +183,23 @@ const conversationSlice = createSlice({
           return;
         }
 
+        // conversation.updated / status_changed / assignee_changed payloads carry
+        // the activity time. Resolve it against the STORED entity (clamping to the
+        // newer of the two) so these events cannot reorder a row and re-label it
+        // out of step, and a partial or late payload cannot move it backwards.
+        const activityFields = existingConversation
+          ? resolveActivityFields(existingConversation, resolveConversationActivityAt(conversation))
+          : resolveActivityFields(conversation, undefined);
         const { messages, ...conversationAttributes } = conversation;
         conversationAdapter.updateOne(state, {
           id: conversation.id,
-          changes: conversationAttributes,
+          changes: { ...conversationAttributes, ...(activityFields ?? {}) },
         });
       } else {
-        conversationAdapter.addOne(state, conversation);
+        conversationAdapter.addOne(state, {
+          ...conversation,
+          ...(resolveActivityFields(conversation, undefined) ?? {}),
+        } as Conversation);
       }
     },
     addOrUpdateMessage: (state, action) => {
@@ -180,12 +229,23 @@ const conversationSlice = createSlice({
       else {
         conversation.messages.push(message as Message);
       }
-      conversation.timestamp = message.createdAt;
       // Only overwrite the unread count when the payload actually carries it — a
       // payload without the nested conversation must not silently clear unread.
       const incomingUnreadCount = (message as Message).conversation?.unreadCount;
       if (incomingUnreadCount != null) {
         conversation.unreadCount = incomingUnreadCount;
+      }
+      // Activity time moves both projections together. Writing only `timestamp`
+      // (the displayed field) left `lastActivityAt` — the field Latest sorts on —
+      // stale, so the row showed "now" while staying at its old position. The
+      // message's own createdAt is this event's activity time, so an entity
+      // arriving without either field (legacy persisted slice) still lands on the
+      // sorted axis. Resolving against the stored value means a late echo of an
+      // older message can never move a conversation backwards.
+      const activityFields = resolveActivityFields(conversation, message.createdAt);
+      if (activityFields) {
+        conversation.lastActivityAt = activityFields.lastActivityAt;
+        conversation.timestamp = activityFields.timestamp;
       }
       // In-flight ('progress') and failed sends of the current session sit at
       // the newest edge, so the just-added/updated message always survives.
@@ -197,7 +257,14 @@ const conversationSlice = createSlice({
       if (!conversation || lastActivityAt == null) {
         return;
       }
-      conversation.lastActivityAt = lastActivityAt;
+      // Mirror of addOrUpdateMessage: this path arrives from the realtime
+      // conversation payload, so it must move the display field too or the row
+      // would sort to the top while still printing its old time.
+      const activityFields = resolveActivityFields(conversation, lastActivityAt);
+      if (activityFields) {
+        conversation.lastActivityAt = activityFields.lastActivityAt;
+        conversation.timestamp = activityFields.timestamp;
+      }
     },
     // Local read-while-viewing: opening the conversation clears its unread state
     // client-side (the Unread list stops showing it) while the server-side read
