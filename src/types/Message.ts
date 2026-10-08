@@ -50,6 +50,25 @@ export type ForwardedMessageSource = {
   senderName: string;
 };
 
+// Normalized ad-referral payload stored at `content_attributes.referral`
+// (Facebook Messenger CTM ads, WhatsApp CTWA referrals). The API sends
+// snake_case keys; the store deep-camelizes messages on ingress, and
+// `normalizeMessageReferral` accepts both casings.
+export type MessageReferral = {
+  sourceType?: string;
+  sourceId?: string;
+  ref?: string;
+  sourceUrl?: string;
+  headline?: string;
+  body?: string;
+  mediaType?: string;
+  thumbnailUrl?: string;
+  imageUrl?: string;
+  mediaUrl?: string;
+  videoUrl?: string;
+  mediaContentType?: string;
+};
+
 export type MessageContentAttributes = {
   inReplyTo: number;
   inReplyToExternalId: null;
@@ -75,6 +94,7 @@ export type MessageContentAttributes = {
   contentType: ContentType;
   isUnsupported: boolean;
   translations?: Record<string, string>;
+  referral?: MessageReferral | null;
 };
 
 export interface Message {

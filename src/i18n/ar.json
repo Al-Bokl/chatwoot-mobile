@@ -143,6 +143,9 @@
       "ERROR": "فشلت إعادة توجيه الرسالة"
     },
     "FORWARDED_MESSAGE": "تم التوجيه",
+    "AD_REFERRAL": {
+      "AD": "إعلان"
+    },
     "SELECT_ACTION": "اختر إجراءً",
     "SEE_ON_MAP": "عرض على الخريطة",
     "PRIVATE_NOTE": "ملاحظة خاصة",

@@ -13,6 +13,7 @@ import {
   DeliveryStatus,
   TextBubble,
   ActivityBubble,
+  ReferralCard,
   // LocationBubble,
   // ImageBubble,
   // AudioBubble,
@@ -38,6 +39,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import { CopyIcon, Trash, ReplyIcon, TranslateIcon, ForwardIcon } from '@/svg-icons';
 import { setQuoteMessage } from '@/store/conversation/sendMessageSlice';
 import { inboxSupportsReplyTo, isAWhatsAppChannel } from '@/utils';
+import { getMessageReferral, shouldShowReferralCard } from '@/utils/referralUtils';
 import { MenuOption, MessageMenu } from '../message-menu';
 import { ForwardMessageSheet } from '../forward-message/ForwardMessageSheet';
 import { tailwind } from '@/theme';
@@ -547,6 +549,11 @@ const MessageComponentBase = (props: MessageComponentProps) => {
     const attachments = item.attachments;
     const isReplyMessage = item.contentAttributes?.inReplyTo;
     const isUnsupported = item.contentAttributes?.isUnsupported;
+    // Channel-agnostic ad-referral card (web parity): incoming messages
+    // carrying `content_attributes.referral` (Messenger CTM ads, WhatsApp CTWA)
+    // render the card above the bubble. No inbox/channel branching.
+    const referral = getMessageReferral(item);
+    const showReferralCard = shouldShowReferralCard(item);
     let messageContent;
 
     if (isUnsupported) {
@@ -566,11 +573,11 @@ const MessageComponentBase = (props: MessageComponentProps) => {
       );
     } else if (item.content) {
       messageContent = <TextBubble item={item} variant={variant()} />;
-    } else {
+    } else if (!showReferralCard) {
       return <View />;
     }
 
-    return (
+    const messageBubble = messageContent ? (
       <MessageWrapper
         item={item}
         orientation={orientation()}
@@ -586,7 +593,26 @@ const MessageComponentBase = (props: MessageComponentProps) => {
         canSendPublicReply={canSendPublicReply}>
         {messageContent}
       </MessageWrapper>
-    );
+    ) : null;
+
+    if (showReferralCard && referral) {
+      return (
+        <View
+          style={tailwind.style(
+            'my-[1px] gap-1',
+            orientation() === ORIENTATION.RIGHT ? 'items-end' : 'items-start',
+          )}>
+          <ReferralCard referral={referral} />
+          {messageBubble}
+        </View>
+      );
+    }
+
+    if (!messageBubble) {
+      return <View />;
+    }
+
+    return messageBubble;
   };
 
   return (

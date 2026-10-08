@@ -126,6 +126,9 @@
     },
     "DELETE_MESSAGE_CONFIRM": "Delete this message? This cannot be undone.",
     "FORWARDED_MESSAGE": "Forwarded",
+    "AD_REFERRAL": {
+      "AD": "Ad"
+    },
     "FORWARD_MESSAGE": {
       "TITLE": "Forward message",
       "SEARCH_PLACEHOLDER": "Search conversations",
